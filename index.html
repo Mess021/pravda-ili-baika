@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
 <title>Правда или байка</title>
+<meta name="description" content="Party game for friends in voice chat: tell true stories or bluff, others guess. Игра для компании в голосовом чате: правда или выдумка?">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -45,6 +46,10 @@ textarea{resize:vertical;min-height:110px}
 .chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);font-weight:600;font-size:14px}
 .chip.on{background:var(--amber);color:#2a1606;border-color:var(--amber)}
 .chip.ro{pointer-events:none}
+.chip.spicy.on{background:var(--lie);border-color:var(--lie);color:#fff}
+.langsw{position:absolute;top:14px;right:16px;display:flex;gap:4px}
+.langsw button{padding:5px 10px;border-radius:8px;font-weight:800;font-size:13px;color:var(--muted);border:1px solid transparent}
+.langsw button.on{color:var(--text);border-color:var(--line);background:var(--card)}
 .players{display:flex;flex-wrap:wrap;gap:8px}
 .pl{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-weight:600}
 .pl.off{opacity:.4}
@@ -87,7 +92,7 @@ textarea{resize:vertical;min-height:110px}
 .fly{position:absolute;bottom:60px;font-size:40px;animation:fly 2.4s ease-out forwards}
 .fly small{display:block;font-size:11px;text-align:center;color:var(--text);font-weight:800;text-shadow:0 1px 3px #000}
 @keyframes fly{0%{transform:translateY(0) scale(.6);opacity:0}10%{opacity:1;transform:translateY(-40px) scale(1.1)}100%{transform:translateY(-70vh) scale(1);opacity:0}}
-#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 .mvp{cursor:pointer;transition:border-color .15s}
 .mvp.on{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
@@ -97,12 +102,20 @@ textarea{resize:vertical;min-height:110px}
 .status{display:flex;gap:6px;flex-wrap:wrap}
 .status .pl{font-size:14px}
 .ok{color:var(--teal)}
-details summary{cursor:pointer;font-weight:800;list-style:none}
-details summary::-webkit-details-marker{display:none}
 ol.rules{padding-left:20px;margin:10px 0 0} ol.rules li{margin:6px 0}
 .crown{font-size:42px;text-align:center}
 .banner{padding:10px 14px;border-radius:12px;background:#ff4d6d22;border:1px solid var(--lie);font-weight:600}
+.note{padding:10px 14px;border-radius:12px;background:#ffb54714;border:1px solid #ffb54755;font-size:14px}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+/* обучение */
+.ov{position:fixed;inset:0;background:#0b0806e8;z-index:50;display:grid;place-items:center;padding:16px;backdrop-filter:blur(4px)}
+.slide{max-width:420px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 22px 20px;text-align:center;animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.slide .em{font-size:64px;line-height:1}
+.slide h2{font-size:24px;margin:14px 0 8px}
+.slide p{margin:0;color:var(--muted)}
+.dots{display:flex;justify-content:center;gap:6px;margin:18px 0 14px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)} .dots i.on{background:var(--amber)}
 @media (max-width:420px){.q .txt{font-size:22px}.code{font-size:44px}.logo h1{font-size:36px}.story{font-size:19px}}
 </style>
 </head>
@@ -113,6 +126,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <script>
 /* =====================================================================
    ВОПРОСЫ — редактируй свободно. Каждая строка в кавычках = один вопрос.
+   PACKS — русские, PACKS_EN — английские (ключи тем одинаковые).
    ===================================================================== */
 const PACKS = {
   fun: { name: 'Смешное', emoji: '😂', list: [
@@ -328,24 +342,317 @@ const PACKS = {
   ]},
 };
 
+const PACKS_EN = {
+  fun: { name: 'Funny', emoji: '😂', list: [
+    'The dumbest injury you ever got',
+    'The purchase you still regret',
+    'Your most awkward moment at work or school',
+    'The time you got completely lost',
+    'The weirdest food you have ever tried',
+    'The time someone mistook you for someone else',
+    'The worst gift you ever gave or received',
+    'How you embarrassed yourself in front of strangers',
+    'The strangest job or side gig you ever had',
+    'The most ridiculous way you broke something',
+    'Your most absurd argument',
+    'An animal encounter that did not go as planned',
+    'The time you ended up in the wrong place (wrong apartment, wrong train, wrong party)',
+    'The dumbest thing you did on a dare',
+    'Your worst cooking experiment',
+    'A message you sent to the wrong person',
+    'The time you lied and got caught',
+    'The weirdest place you ever fell asleep',
+    'When you tried to look cool and it backfired',
+    'The strangest neighbor you ever had',
+    'The most ridiculous reason you were late',
+    'A school story you still remember',
+    'The weirdest dream you remember',
+    'Something that happened in a taxi or on public transport',
+    'Something you lost and found in the most unexpected place',
+    'Your most epic fail in a game — real or video',
+    'Something you stole as a kid',
+    'How you ended up dealing with security, police or the principal',
+    'The weirdest compliment you ever got',
+    'The time you pretended to be an expert',
+    'Your worst haircut, tattoo or style experiment',
+    'The weirdest thing you ever bought online',
+    'The time you got stuck (in an elevator, a fence, a situation)',
+    'The strangest thing you ever found on the street',
+    'The time you laughed at the worst possible moment',
+    'The weirdest gift from a relative',
+    'The time you got scammed or tricked',
+    'The most absurd conversation with a stranger',
+    'Your worst trip or vacation',
+    'The time you broke something that wasn\'t yours and hid it',
+    'The most epic moment from your games together',
+    'The weirdest coworker you ever had',
+    'Your most ridiculous job interview',
+    'Something about people that drives you crazy — and when it happened',
+    'The most useless meeting you ever sat through',
+    'The time you posted in the wrong work chat',
+    'The strangest task a boss ever gave you',
+    'How you got out of work or school',
+    'The time your boss caught you',
+    'Your most embarrassing karaoke, dance floor or stage moment',
+    'The time autocorrect betrayed you',
+    'Your attempt to fix something yourself',
+    'Your weirdest habit',
+    'A sound or smell you hate — and where that hate comes from',
+    'The time you mixed up the day, time or place of a meeting',
+    'The most awkward video call with the camera on',
+    'The most absurd complaint from a customer or client',
+    'The time you were sure you were right — and you weren\'t',
+    'The most useless thing you bought because of an ad',
+    'Your most epic delivery fail',
+  ]},
+  spicy: { name: 'Spicy 18+', emoji: '🌶️', list: [
+    'Your worst date ever',
+    'Your most awkward moment with an ex',
+    'The strangest place you ever kissed someone',
+    'The time you got caught',
+    'The craziest thing you did late at night',
+    'The most awkward thing you said to a crush',
+    'The time you rejected someone (or got rejected)',
+    'The most embarrassing thing in your search history',
+    'The craziest thing you did for someone\'s attention',
+    'A morning after a party you will never forget',
+    'Your strangest dating app story',
+    'The time you flirted with completely the wrong person',
+    'The worst pickup line — yours or used on you',
+    'The time you woke up somewhere you did not fall asleep',
+    'The boldest thing you ever said to a boss or teacher',
+    'The biggest lie you told a partner',
+    'The most reckless thing you did out of jealousy',
+    'Your most embarrassing late-night text',
+    'The strangest party you have been to',
+    'The time you broke the law (a little… or not)',
+    'The most awkward meeting with a partner\'s parents',
+    'Your most awkward moment at a sauna, pool or beach',
+    'A secret crush nobody knew about',
+    'The time you escaped from a date',
+    'The strangest thing you did in a relationship',
+    'The time you almost got caught lying',
+    'The craziest thing you did on vacation',
+    'What you got up to when your parents were away',
+    'The boldest thing you did for money',
+    'The most awkward moment with the neighbors through the wall',
+    'The weirdest proposition you ever got',
+    'The harshest prank you ever pulled',
+    'The most embarrassing thing you did at 16',
+    'A message you deleted — but it was already read',
+    'The strangest reason for a breakup',
+    'The time you overheard something you shouldn\'t have',
+    'The most outrageous lie to get a day off work',
+    'The time you crashed someone else\'s party',
+    'The craziest revenge you ever took',
+    'The most embarrassing moment someone in this room witnessed',
+  ]},
+  deep: { name: 'Heart to heart', emoji: '🕯️', list: [
+    'A moment you were truly proud of yourself',
+    'A person who changed your life',
+    'A decision you would make differently now',
+    'The scariest moment of your life',
+    'The last time you cried from happiness',
+    'A childhood dream that came true (or didn\'t)',
+    'The bravest thing you have ever done',
+    'Advice you will never forget',
+    'A place you want to go back to',
+    'The time a stranger helped you',
+    'What you learned from your own mistake',
+    'The happiest day you remember',
+    'What you would do if you didn\'t need money',
+    'A habit you managed to quit',
+    'The moment you realized you were an adult',
+    'Something you did for a friend that they don\'t know about',
+    'Your hardest goodbye — to a person, a city or a job',
+    'Something you have kept for many years',
+    'A risk you took and never regretted',
+    'The strangest coincidence in your life',
+    'What scared you most as a kid',
+    'A time you almost gave up — but didn\'t',
+    'Your warmest family memory',
+    'The time you stood up for someone',
+    'What you wanted to be as a kid, and why',
+    'Something you still feel ashamed of',
+    'The best gift you ever received',
+    'A trip that changed you',
+    'How you met someone in this group',
+    'The time you narrowly escaped disaster',
+    'A hobby few people know about',
+    'The craziest business idea you ever had',
+    'The most unusual skill you have',
+    'Your dream job — and why you are not there (or are)',
+    'The best boss or teacher you ever had',
+    'The hardest thing you had to do at work',
+    'The main lesson from your first job',
+    'The time you changed your mind about someone',
+    'Your first paycheck — how much and where it went',
+    'A game, book or movie that really changed you',
+    'The most childish thing you still do',
+    'The moment you knew a friendship was real',
+    'What you want to do in the next year',
+    'The most unexpected turn in your life',
+  ]},
+};
+const QBANK = { ru: PACKS, en: PACKS_EN };
+
+/* =====================================================================
+   СЕРВЕР СОЕДИНЕНИЯ. Впиши сюда адрес своего сервера (папка server/),
+   например 'pravda-signal.onrender.com'. Пусто — общий сервер PeerJS.
+   Если свой сервер недоступен, игра сама переключится на общий.
+   ===================================================================== */
+const SIGNAL_HOST = '';
+
+/* ================================ тексты ================================ */
+const pluralRu = (n, a, b, c) => { n = Math.abs(n) % 100; const d = n % 10; if (n > 10 && n < 20) return c; if (d > 1 && d < 5) return b; if (d === 1) return a; return c; };
+const T = {
+  ru: {
+    title: 'Правда или байка', logo: 'Правда<br>или байка', tagline: 'САДИСЬ, РАССКАЖИ',
+    yourName: 'Как тебя звать', namePh: 'Имя', create: '☕ Создать комнату', orJoin: 'Или зайти к друзьям', codePh: 'КОД', join: 'Зайти',
+    restore: c => `↩️ Вернуть свою комнату ${c}`, howTo: '📜 Как играть', localMode: 'Локальный режим (вкладки одного браузера)',
+    connecting: 'Подключаемся…', connectingSub: 'Ставим чайник ☕', waking: 'Будим сервер — иногда это до минуты…',
+    needName: 'Сначала имя', codeLen: 'Код — 4 буквы', roomNotFound: c => `Комната ${c} не найдена`, net: e => 'Проблема с сетью: ' + e,
+    cantRoom: 'Не получилось создать комнату', noHost: 'Нет связи с ведущим…', kicked: 'Тебя убрали из комнаты', copied: 'Ссылка скопирована — кидай друзьям',
+    writeSomething: 'Напиши хоть что-нибудь 🙂', hostChangedQ: 'Ведущий сменил вопрос', nobodyWrote: 'Никто не успел написать — новый вопрос!',
+    lost: 'Связь с ведущим потеряна, переподключаемся…', failed: 'Не вышло',
+    roomCode: 'Код комнаты', invite: '📋 Скопировать ссылку-приглашение', inRoom: n => `В комнате (${n})`, kickQ: n => `Убрать ${n}?`, kickT: 'Убрать',
+    settings: 'Настройки', byHost: '(выбирает ведущий)', topics: 'Темы вопросов', qlang: 'Язык вопросов', rounds: 'Раундов',
+    tellers: 'Рассказчиков за раунд', tellersSub: '(остальные — судьи)', auto: 'Авто', all: 'Все',
+    tellersNote: 'Авто: до 4 игроков — все, 5–6 — трое, 7+ — четверо. Чтобы никто не скучал в ожидании.',
+    writeTime: 'Время написать историю', sec: 'с', min: 'мин',
+    custom: 'Свои вопросы (по одному на строку) — добавятся в колоду', customPh: 'Самый странный момент на нашей прошлой встрече\n…', customN: n => `+ ${n} своих вопросов`,
+    confirm18: 'Включить острые вопросы 18+?\n\nТам свидания, бывшие, неловкие ситуации. Включайте, только если все в комнате взрослые и не против.',
+    spicyOn: '🌶️ Включены вопросы 18+', voiceTip: '🎧 Нужен голосовой чат — Discord, звонок или просто сидите рядом. Игра — это повод болтать.',
+    start: '🔔 Начинаем!', waitMore: 'Ждём хотя бы ещё одного…', best3: 'Веселее всего от 3 человек', waitHost: 'Ведущий скоро начнёт. Можно пока глянуть, как играть 👇',
+    round: (r, n) => `Раунд ${r}/${n}`, secret: 'твоя тайная карта', TRUTH: 'ПРАВДА', LIE: 'ВРАНЬЁ',
+    truthHint: 'Напиши реальную историю из своей жизни. Чем невероятнее — тем лучше.', lieHint: 'Придумай историю так, чтобы поверили. Готовься отвечать на каверзные вопросы!',
+    sent: 'Отправлено ✓', waitOthers: 'Ждём остальных. Продумай детали — тебя будут допрашивать 😏',
+    answerPh: 'Коротко, в 1–3 предложения. Подробности расскажешь голосом.', send: 'Отправить',
+    judge: '⚖️ В этом раунде ты судья', judgeHint: 'Пока рассказчики пишут — а у вас самих что было на эту тему? Обсудите!',
+    tellersL: 'Рассказчики', reroll: '🔄 Другой вопрос', skip: '⏭ Хватит ждать', customTag: '✍️ Свой вопрос',
+    story: (i, n) => `история ${i}/${n}`, telling: '🎤 рассказывает…', told: 'рассказал(а)',
+    yourStory: 'это твоя история, и она —', holdFace: 'Рассказывай подробности и держи лицо. Отвечай на вопросы. Вскрывайся, когда все проголосуют.',
+    interrogate: 'Допрашивайте рассказчика! Голос можно менять до вскрытия.', truthBtn: 'ПРАВДА', lieBtn: 'ВРАНЬЁ',
+    votes: (a, b) => `Голоса ${a}/${b}`, reveal: '🃏 Вскрыть', notAll: ' (не все проголосовали)',
+    fooled: n => `обвёл(а) ${n} ${pluralRu(n, 'человека', 'человек', 'человек')}`, tTruth: 'правда', tLie: 'враньё', nobodyVoted: 'Никто не голосовал',
+    nextStory: 'Следующая история →', roundRes: 'Итоги раунда →', waitNext: n => `${n} или ведущий переключит дальше`,
+    roundDone: (r, n) => `Раунд ${r}/${n} позади`, score: 'Счёт', nextRound: n => `🔔 Раунд ${n}`, waitRound: 'Ведущий запустит следующий раунд. Самое время обсудить, кто как спалился 😄',
+    final: 'Финал', mvpT: 'История вечера', mvpH: 'Голосуй за лучшую (не свою). Автору +2.', voted: (a, b) => `Проголосовали ${a}/${b}`, finish: '🏆 Подвести итоги',
+    winSub: n => `лучший лжец и детектор лжи вечера — ${n} ${pluralRu(n, 'очко', 'очка', 'очков')}`,
+    mvpWin: n => `⭐ История вечера (${n} ${pluralRu(n, 'голос', 'голоса', 'голосов')})`, again: '🔁 Ещё партию', hostRestart: 'Ведущий может начать новую партию', left: '(вышел)',
+    rules: [
+      'Каждый раунд — вопрос-тема. Рассказчики тайно получают карту: <b style="color:var(--truth)">ПРАВДА</b> или <b style="color:var(--lie)">ВРАНЬЁ</b>.',
+      'Правда — пишешь реальную историю из жизни. Враньё — сочиняешь, но так, чтобы поверили.',
+      'Истории открываются по одной. Автор рассказывает подробности <b>голосом</b>, остальные допрашивают.',
+      'Остальные голосуют: «правда» или «враньё». Угадал — +1.',
+      'Автор получает +1 за каждого, кто ошибся.',
+      'В конце выбираете «Историю вечера» — её автору +2.',
+    ],
+    rulesNote: 'Голос — в Дискорде или звонке. Игра — просто подсказка, поводы и счёт. Главное — болтать.',
+    tut: [
+      ['🎧', 'Соберитесь в голосовом', 'Discord, звонок или просто рядом на диване. Игра на экране, а вся соль — в разговоре. Нужно от 3 человек.'],
+      ['🃏', 'Тайная карта', 'Каждый раунд — тема. Тебе тайно выпадает ПРАВДА или ВРАНЬЁ. Пишешь короткую историю: реальную или выдуманную.'],
+      ['🎤', 'Рассказывай и допрашивай', 'Истории открываются по одной. Автор рассказывает голосом, остальные задают каверзные вопросы и голосуют.'],
+      ['🏆', 'Очки', 'Угадал — +1. Обманул кого-то — +1 за каждого. В конце выбираете историю вечера.'],
+    ],
+    next: 'Дальше', skipTut: 'Пропустить', go: 'Поехали!',
+  },
+  en: {
+    title: 'Truth or Tale', logo: 'Truth<br>or Tale', tagline: 'PULL UP A CHAIR',
+    yourName: 'Your name', namePh: 'Name', create: '☕ Create a room', orJoin: 'Or join your friends', codePh: 'CODE', join: 'Join',
+    restore: c => `↩️ Rejoin my room ${c}`, howTo: '📜 How to play', localMode: 'Local mode (tabs of one browser)',
+    connecting: 'Connecting…', connectingSub: 'Putting the kettle on ☕', waking: 'Waking up the server — can take up to a minute…',
+    needName: 'Enter your name first', codeLen: 'The code is 4 letters', roomNotFound: c => `Room ${c} not found`, net: e => 'Network problem: ' + e,
+    cantRoom: 'Could not create a room', noHost: 'No connection to the host…', kicked: 'You were removed from the room', copied: 'Link copied — send it to your friends',
+    writeSomething: 'Write at least something 🙂', hostChangedQ: 'The host changed the question', nobodyWrote: 'Nobody wrote anything — new question!',
+    lost: 'Lost connection to the host, reconnecting…', failed: 'Failed',
+    roomCode: 'Room code', invite: '📋 Copy invite link', inRoom: n => `In the room (${n})`, kickQ: n => `Remove ${n}?`, kickT: 'Remove',
+    settings: 'Settings', byHost: '(chosen by the host)', topics: 'Question topics', qlang: 'Question language', rounds: 'Rounds',
+    tellers: 'Storytellers per round', tellersSub: '(the rest are judges)', auto: 'Auto', all: 'All',
+    tellersNote: 'Auto: up to 4 players — everyone, 5–6 — three, 7+ — four. So nobody waits around.',
+    writeTime: 'Time to write a story', sec: 's', min: 'min',
+    custom: 'Your own questions (one per line) — added to the deck', customPh: 'The weirdest moment of our last hangout\n…', customN: n => `+ ${n} custom question${n === 1 ? '' : 's'}`,
+    confirm18: 'Turn on Spicy 18+ questions?\n\nDates, exes, awkward situations. Only enable if everyone in the room is an adult and okay with it.',
+    spicyOn: '🌶️ 18+ questions are on', voiceTip: '🎧 You need voice chat — Discord, a call, or just sit together. The game is an excuse to talk.',
+    start: '🔔 Let\'s go!', waitMore: 'Waiting for at least one more…', best3: 'Best with 3+ people', waitHost: 'The host will start soon. Meanwhile, check how to play 👇',
+    round: (r, n) => `Round ${r}/${n}`, secret: 'your secret card', TRUTH: 'TRUTH', LIE: 'LIE',
+    truthHint: 'Write a real story from your life. The crazier, the better.', lieHint: 'Make up a story people will believe. Get ready for tricky questions!',
+    sent: 'Sent ✓', waitOthers: 'Waiting for the others. Think through the details — you will be grilled 😏',
+    answerPh: 'Short, 1–3 sentences. Tell the details out loud.', send: 'Send',
+    judge: '⚖️ You are a judge this round', judgeHint: 'While the storytellers write — what happened to you on this topic? Talk about it!',
+    tellersL: 'Storytellers', reroll: '🔄 Another question', skip: '⏭ Stop waiting', customTag: '✍️ Custom question',
+    story: (i, n) => `story ${i}/${n}`, telling: '🎤 is telling…', told: 'told',
+    yourStory: 'this is your story, and it is', holdFace: 'Tell the details and keep a straight face. Answer questions. Reveal when everyone has voted.',
+    interrogate: 'Grill the storyteller! You can change your vote until the reveal.', truthBtn: 'TRUTH', lieBtn: 'LIE',
+    votes: (a, b) => `Votes ${a}/${b}`, reveal: '🃏 Reveal', notAll: ' (not everyone voted)',
+    fooled: n => `fooled ${n} ${n === 1 ? 'person' : 'people'}`, tTruth: 'truth', tLie: 'lie', nobodyVoted: 'Nobody voted',
+    nextStory: 'Next story →', roundRes: 'Round results →', waitNext: n => `${n} or the host will continue`,
+    roundDone: (r, n) => `Round ${r}/${n} done`, score: 'Score', nextRound: n => `🔔 Round ${n}`, waitRound: 'The host will start the next round. Good time to discuss who got busted 😄',
+    final: 'Finale', mvpT: 'Story of the night', mvpH: 'Vote for the best one (not yours). The author gets +2.', voted: (a, b) => `Voted ${a}/${b}`, finish: '🏆 Show results',
+    winSub: n => `best liar and lie detector of the night — ${n} point${n === 1 ? '' : 's'}`,
+    mvpWin: n => `⭐ Story of the night (${n} vote${n === 1 ? '' : 's'})`, again: '🔁 Play again', hostRestart: 'The host can start a new game', left: '(left)',
+    rules: [
+      'Each round has a topic. Storytellers secretly get a card: <b style="color:var(--truth)">TRUTH</b> or <b style="color:var(--lie)">LIE</b>.',
+      'Truth — write a real story from your life. Lie — make one up, convincingly.',
+      'Stories are revealed one by one. The author tells the details <b>out loud</b>, others interrogate.',
+      'Everyone else votes: truth or lie. Guess right — +1.',
+      'The author gets +1 for every person who guessed wrong.',
+      'At the end you pick the "Story of the night" — its author gets +2.',
+    ],
+    rulesNote: 'Voice goes through Discord or a call. The game just gives prompts and keeps score. The point is to talk.',
+    tut: [
+      ['🎧', 'Get on a voice call', 'Discord, a call, or the same couch. The game is on screen, the fun is in the conversation. 3+ people.'],
+      ['🃏', 'Secret card', 'Each round has a topic. You secretly get TRUTH or LIE. Write a short story — real or made up.'],
+      ['🎤', 'Tell and interrogate', 'Stories are revealed one by one. The author tells it out loud, others ask tricky questions and vote.'],
+      ['🏆', 'Points', 'Guess right — +1. Fool someone — +1 for each. At the end, pick the story of the night.'],
+    ],
+    next: 'Next', skipTut: 'Skip', go: 'Let\'s play!',
+  },
+};
+
 /* ================================ утилиты ================================ */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid = (n = 10) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const COLORS = ['#ffb547','#3ee0b0','#ff6aa1','#7cc4ff','#c49bff','#ffe066','#ff8a5c','#9be36b','#5ce1e6','#f4a3c0'];
-const CODE_CHARS = 'АБВГДЕЖИКЛМНПРСТУФХЦЧШЭЮЯ';
-const LAT = {А:'a',Б:'b',В:'v',Г:'g',Д:'d',Е:'e',Ж:'zh',И:'i',К:'k',Л:'l',М:'m',Н:'n',П:'p',Р:'r',С:'s',Т:'t',У:'u',Ф:'f',Х:'h',Ц:'c',Ч:'ch',Ш:'sh',Э:'ee',Ю:'yu',Я:'ya'};
-const PREFIX = 'pravda-ili-baika-v1-';
-const peerId = code => PREFIX + [...code].map(c => LAT[c] || c.toLowerCase()).join('');
+// коды из латиницы без похожих букв — одинаково набираются в любой раскладке
+const CODE_CHARS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+const PREFIX = 'pravda-ili-baika-v2-';
+const peerId = code => PREFIX + code.toLowerCase();
 const genCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => CODE_CHARS[b % CODE_CHARS.length]).join('');
-const normCode = s => String(s || '').toUpperCase().replace(/Ё/g,'Е').replace(/[^А-Я]/g, '').slice(0, 4);
-const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const d = n % 10; if (n > 10 && n < 20) return c; if (d > 1 && d < 5) return b; if (d === 1) return a; return c; };
+// русские буквы, похожие на латинские, переводим — вдруг набрали в русской раскладке
+const CYR = {А:'A',В:'B',С:'C',Е:'E',Н:'H',К:'K',М:'M',О:'O',Р:'P',Т:'T',Х:'X',У:'Y'};
+const normCode = s => String(s || '').toUpperCase().replace(/[А-ЯЁ]/g, c => CYR[c] || '').replace(/[^A-Z]/g, '').slice(0, 4);
 const signed = n => n > 0 ? '+' + n : String(n);
-const LOCAL = new URLSearchParams(location.search).has('local'); // тест в нескольких вкладках без интернета
+const QS = new URLSearchParams(location.search);
+const LOCAL = QS.has('local'); // тест в нескольких вкладках без интернета
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
+
+// свой сервер: SIGNAL_HOST или ?signal=host:port (для теста)
+const OWN = (() => {
+  const raw = QS.get('signal') || SIGNAL_HOST;
+  if (!raw) return null;
+  const [host, port] = raw.split(':');
+  const local = /^(localhost|127\.0\.0\.1)$/.test(host);
+  return { host, port: +(port || (local ? 9000 : 443)), path: '/', secure: !local };
+})();
+const ownUrl = () => OWN && `${OWN.secure ? 'https' : 'http'}://${OWN.host}:${OWN.port}/`;
+if (OWN) fetch(ownUrl(), { mode: 'no-cors' }).catch(() => {}); // будим сервер заранее (бесплатный хостинг засыпает)
+
+const ui = {
+  lang: lsGet('bs_lang') || ((navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en'),
+  name: lsGet('bs_name') || '',
+  code: normCode(QS.get('room') || ''),
+  draft: '', custom: null, tut: lsGet('bs_tut') ? -1 : 0,
+};
+const t = (k, ...a) => { const v = T[ui.lang][k] ?? T.ru[k]; return typeof v === 'function' ? v(...a) : v; };
 
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2800); }
 
 function showFx(e, name) {
   const el = document.createElement('div');
@@ -357,27 +664,24 @@ function showFx(e, name) {
 }
 
 /* ============================== кто я ============================== */
-const me = { id: sessionStorage.getItem('bs_id') || rid() };
-sessionStorage.setItem('bs_id', me.id);
-const ui = {
-  name: localStorage.getItem('bs_name') || '',
-  code: normCode(new URLSearchParams(location.search).get('room') || ''),
-  draft: '', custom: null, rules: false,
-};
+const me = { id: ssGet('bs_id') || rid() };
+ssSet('bs_id', me.id);
 let view = null;         // что прислал хост
 let clockOffset = 0;     // hostNow - localNow
 let screen = 'home';     // home | connecting | game
+let connectingSub = '';
 let isHost = false;
 let clientSend = null;   // клиент -> хост
 
 /* ============================== ХОСТ ============================== */
 let S = null;            // полное состояние игры (только у хоста)
 const conns = {};        // playerId -> send(msg)
+const seen = {};         // playerId -> время последнего сообщения
 
 function newState(code) {
   return {
-    code, hostId: me.id, phase: 'lobby', players: {}, order: [],
-    settings: { rounds: 3, packs: ['fun', 'spicy', 'deep'], tellers: 'auto', writeTime: 90, talkTime: 0, custom: '' },
+    code, hostId: me.id, phase: 'lobby', players: {}, order: [], srv: 'pub',
+    settings: { rounds: 3, packs: ['fun', 'deep'], qlang: ui.lang, tellers: 'auto', writeTime: 90, custom: '' },
     round: 0, q: null, tellers: [], roles: {}, answers: {}, told: {}, used: {},
     revealOrder: [], ri: 0, votes: {}, resolved: false, lastResult: null,
     stories: [], mvp: {}, final: null, deadline: 0,
@@ -385,7 +689,7 @@ function newState(code) {
 }
 
 function hostAddPlayer(id, name, send) {
-  name = String(name || '').trim().slice(0, 16) || 'Гость';
+  name = String(name || '').trim().slice(0, 16) || 'Guest';
   let p = S.players[id];
   if (!p) { // переподключение с другой вкладки/устройства под тем же именем
     const ex = S.order.find(pid => !S.players[pid].on && S.players[pid].name.toLowerCase() === name.toLowerCase());
@@ -419,7 +723,6 @@ function linkData(link, m) {
   if (!conns[link.pid]) { conns[link.pid] = link.send; S.players[link.pid].on = true; pub(); }
   onMsg(link.pid, m);
 }
-const seen = {};
 function linkClose(link) {
   if (link.pid && conns[link.pid] === link.send) {
     delete conns[link.pid];
@@ -436,18 +739,18 @@ function pub() {
   S.now = Date.now();
   for (const id of S.order) if (id !== me.id && conns[id]) try { conns[id]({ t: 'state', s: viewFor(id) }); } catch (e) {}
   view = viewFor(me.id); clockOffset = 0;
-  try { sessionStorage.setItem('bs_host', JSON.stringify({ S, at: Date.now() })); } catch (e) {}
+  ssSet('bs_host', JSON.stringify({ S, at: Date.now() }));
   render();
 }
 
 function viewFor(id) {
   const v = {
-    phase: S.phase, code: S.code, hostId: S.hostId, me: id, now: S.now, deadline: S.deadline,
+    phase: S.phase, code: S.code, hostId: S.hostId, me: id, now: S.now, deadline: S.deadline, srv: S.srv,
     round: S.round, settings: S.settings, q: S.q, tellers: S.tellers,
     players: S.order.map(pid => { const p = S.players[pid]; return { id: pid, name: p.name, score: p.score, delta: p.delta, color: p.color, on: p.on }; }),
   };
   if (S.phase === 'writing') {
-    v.answered = S.tellers.filter(t => S.answers[t]);
+    v.answered = S.tellers.filter(x => S.answers[x]);
     v.myRole = S.roles[id] || null;
     v.myAnswer = S.answers[id] || '';
   }
@@ -468,7 +771,7 @@ function cleanSettings(s) {
   if ('rounds' in s) o.rounds = Math.max(1, Math.min(10, parseInt(s.rounds) || 3));
   if ('tellers' in s && ['auto', 'all', '2', '3', '4'].includes(String(s.tellers))) o.tellers = String(s.tellers);
   if ('writeTime' in s && [45, 60, 90, 120, 180].includes(+s.writeTime)) o.writeTime = +s.writeTime;
-  if ('talkTime' in s && [0, 60, 90, 120, 180].includes(+s.talkTime)) o.talkTime = +s.talkTime;
+  if ('qlang' in s && QBANK[s.qlang]) o.qlang = s.qlang;
   if ('packs' in s && Array.isArray(s.packs)) o.packs = s.packs.filter(p => PACKS[p]);
   if ('custom' in s) o.custom = String(s.custom).slice(0, 8000);
   return o;
@@ -477,10 +780,11 @@ function cleanSettings(s) {
 function customList() { return S.settings.custom.split('\n').map(x => x.trim()).filter(Boolean); }
 
 function pickQ() {
+  const bank = QBANK[S.settings.qlang] || PACKS;
   let pool = [];
-  for (const p of S.settings.packs) for (const t of PACKS[p].list) pool.push({ text: t, pack: p });
-  for (const t of customList()) pool.push({ text: t, pack: 'custom' });
-  if (!pool.length) pool = PACKS.fun.list.map(t => ({ text: t, pack: 'fun' }));
+  for (const p of S.settings.packs) for (const x of bank[p].list) pool.push({ text: x, pack: p });
+  for (const x of customList()) pool.push({ text: x, pack: 'custom' });
+  if (!pool.length) pool = bank.fun.list.map(x => ({ text: x, pack: 'fun' }));
   let fresh = pool.filter(q => !S.used[q.text]);
   if (!fresh.length) { for (const q of pool) delete S.used[q.text]; fresh = pool; }
   const q = fresh[Math.floor(Math.random() * fresh.length)];
@@ -489,10 +793,10 @@ function pickQ() {
 }
 
 function tellerCount(n) {
-  const t = S.settings.tellers;
-  if (t === 'all') return n;
-  if (t === 'auto') return n <= 4 ? n : n <= 6 ? 3 : 4;
-  return Math.max(1, Math.min(+t, n));
+  const x = S.settings.tellers;
+  if (x === 'all') return n;
+  if (x === 'auto') return n <= 4 ? n : n <= 6 ? 3 : 4;
+  return Math.max(1, Math.min(+x, n));
 }
 
 function startRound() {
@@ -501,9 +805,9 @@ function startRound() {
   const on = online();
   const n = tellerCount(on.length);
   S.tellers = shuffle(on).sort((a, b) => (S.told[a] || 0) - (S.told[b] || 0)).slice(0, n);
-  for (const t of S.tellers) S.told[t] = (S.told[t] || 0) + 1;
+  for (const x of S.tellers) S.told[x] = (S.told[x] || 0) + 1;
   S.roles = {};
-  for (const t of S.tellers) S.roles[t] = Math.random() < 0.5 ? 'truth' : 'lie';
+  for (const x of S.tellers) S.roles[x] = Math.random() < 0.5 ? 'truth' : 'lie';
   S.answers = {};
   for (const id of S.order) S.players[id].delta = 0;
   S.phase = 'writing';
@@ -512,27 +816,23 @@ function startRound() {
 
 function checkWritingDone() {
   if (S.phase !== 'writing') return;
-  const waiting = S.tellers.filter(t => S.players[t]?.on && !S.answers[t]);
+  const waiting = S.tellers.filter(x => S.players[x]?.on && !S.answers[x]);
   if (!waiting.length) startReveal();
 }
 
 function startReveal() {
-  S.revealOrder = shuffle(S.tellers.filter(t => S.answers[t]));
-  if (!S.revealOrder.length) { sendAll({ t: 'toast', msg: 'Никто не успел написать — новый вопрос!' }); endRound(); return; }
+  S.revealOrder = shuffle(S.tellers.filter(x => S.answers[x]));
+  if (!S.revealOrder.length) { sendAll({ t: 'toastk', k: 'nobodyWrote' }); endRound(); return; }
   S.phase = 'reveal'; S.ri = 0; beginStory();
 }
 
-function beginStory() {
-  S.votes = {}; S.resolved = false; S.lastResult = null;
-  S.deadline = 0; // рассказываете сколько хотите
-}
+function beginStory() { S.votes = {}; S.resolved = false; S.lastResult = null; S.deadline = 0; }
 
 function resolve() {
   const a = S.revealOrder[S.ri], role = S.roles[a];
   const res = {}; let fooled = 0;
   for (const [vid, v] of Object.entries(S.votes)) {
-    const ok = v.g === role;
-    const d = ok ? 1 : 0;
+    const ok = v.g === role, d = ok ? 1 : 0;
     res[vid] = { ok, d };
     if (S.players[vid]) { S.players[vid].score += d; S.players[vid].delta += d; }
     if (!ok) fooled++;
@@ -540,20 +840,15 @@ function resolve() {
   S.players[a].score += fooled; S.players[a].delta += fooled;
   res[a] = { d: fooled, fooled, author: true };
   S.lastResult = res; S.resolved = true; S.deadline = 0;
-  S.stories.push({ a, name: S.players[a].name, color: S.players[a].color, text: S.answers[a], role, q: S.q.text, fooled, voters: Object.keys(S.votes).length, round: S.round });
+  S.stories.push({ a, name: S.players[a].name, color: S.players[a].color, text: S.answers[a], role, q: S.q.text, fooled, round: S.round });
 }
 
-function nextStory() {
-  S.ri++;
-  if (S.ri < S.revealOrder.length) beginStory(); else endRound();
-}
+function nextStory() { S.ri++; if (S.ri < S.revealOrder.length) beginStory(); else endRound(); }
 
 function endRound() {
   S.deadline = 0;
-  if (S.round >= S.settings.rounds) {
-    S.phase = 'mvp'; S.mvp = {};
-    if (S.stories.length < 2) finish();
-  } else S.phase = 'scores';
+  if (S.round >= S.settings.rounds) { S.phase = 'mvp'; S.mvp = {}; if (S.stories.length < 2) finish(); }
+  else S.phase = 'scores';
 }
 
 function finish() {
@@ -572,7 +867,7 @@ function onMsg(from, m) {
   switch (m.t) {
     case 'react':
       if (typeof m.e === 'string' && m.e.length <= 4) sendAll({ t: 'fx', e: m.e, name: S.players[from]?.name });
-      return; // без перерисовки
+      return;
     case 'settings':
       if (host && S.phase === 'lobby') Object.assign(S.settings, cleanSettings(m.s || {}));
       break;
@@ -585,17 +880,15 @@ function onMsg(from, m) {
       break;
     case 'answer':
       if (S.phase === 'writing' && S.tellers.includes(from)) {
-        const t = String(m.text || '').trim().slice(0, 280);
-        if (t) { S.answers[from] = t; checkWritingDone(); }
+        const x = String(m.text || '').trim().slice(0, 280);
+        if (x) { S.answers[from] = x; checkWritingDone(); }
       }
       break;
     case 'reroll':
-      if (host && S.phase === 'writing') { S.q = pickQ(); S.answers = {}; S.deadline = Date.now() + S.settings.writeTime * 1000; sendAll({ t: 'toast', msg: 'Ведущий сменил вопрос' }); }
+      if (host && S.phase === 'writing') { S.q = pickQ(); S.answers = {}; S.deadline = Date.now() + S.settings.writeTime * 1000; sendAll({ t: 'toastk', k: 'hostChangedQ' }); }
       break;
     case 'vote':
-      if (S.phase === 'reveal' && !S.resolved && from !== author && ['truth', 'lie'].includes(m.g)) {
-        S.votes[from] = { g: m.g };
-      }
+      if (S.phase === 'reveal' && !S.resolved && from !== author && ['truth', 'lie'].includes(m.g)) S.votes[from] = { g: m.g };
       break;
     case 'reveal':
       if (S.phase === 'reveal' && !S.resolved && (host || from === author)) resolve();
@@ -614,15 +907,9 @@ function onMsg(from, m) {
       }
       break;
     }
-    case 'finish':
-      if (host && S.phase === 'mvp') finish();
-      break;
-    case 'lobby':
-      if (host) { S.phase = 'lobby'; S.deadline = 0; }
-      break;
-    case 'skip': // ведущий пропускает фазу
-      if (host && S.phase === 'writing') startReveal();
-      break;
+    case 'finish': if (host && S.phase === 'mvp') finish(); break;
+    case 'lobby': if (host) { S.phase = 'lobby'; S.deadline = 0; } break;
+    case 'skip': if (host && S.phase === 'writing') startReveal(); break;
     case 'kick':
       if (host && m.id !== S.hostId && S.players[m.id]) {
         sendTo(m.id, { t: 'kicked' });
@@ -643,6 +930,7 @@ function onMsg(from, m) {
   pub();
 }
 
+// пульс: хост ↔ игроки, чтобы быстро замечать отвалившихся
 setInterval(() => {
   if (!S || LOCAL) return;
   let changed = false;
@@ -656,24 +944,21 @@ setInterval(() => {
 
 setInterval(() => {
   if (!S) return;
-  const now = Date.now();
-  if (S.phase === 'writing' && S.deadline && now > S.deadline) { startReveal(); pub(); }
-  else if (S.phase === 'reveal' && !S.resolved && S.deadline && now > S.deadline) { resolve(); pub(); }
+  if (S.phase === 'writing' && S.deadline && Date.now() > S.deadline) { startReveal(); pub(); }
 }, 400);
 
 /* ============================ сеть ============================ */
 let peer = null;
+const peerOpts = srv => srv === 'own' && OWN ? { ...OWN, debug: 0 } : { debug: 0 };
 
 function hostCreate(restore) {
-  isHost = true; screen = 'connecting'; render();
-  const code = restore ? restore.code : genCode();
+  isHost = true; screen = 'connecting'; connectingSub = OWN ? t('waking') : ''; render();
   if (restore) { S = restore; S.hostId = me.id; for (const id of S.order) if (id !== me.id) S.players[id].on = false; }
-  else S = newState(code);
+  else S = newState(genCode());
   if (!S.players[me.id]) hostAddPlayer(me.id, ui.name, null);
-  S.players[me.id].name = S.players[me.id].name || ui.name;
 
   if (LOCAL) {
-    const bc = new BroadcastChannel('bs-' + code), links = {};
+    const bc = new BroadcastChannel('bs-' + S.code), links = {};
     bc.onmessage = ev => {
       const d = ev.data; if (!d || d.to !== 'host') return;
       let l = links[d.from];
@@ -684,37 +969,45 @@ function hostCreate(restore) {
     screen = 'game'; pub(); return;
   }
 
-  let tries = 0;
+  const order = OWN ? ['own', 'pub'] : ['pub'];
+  let si = restore && restore.srv === 'pub' ? order.indexOf('pub') : 0, tries = 0;
   const open = () => {
-    peer = new Peer(peerId(S.code));
-    peer.on('open', () => { screen = 'game'; pub(); });
-    peer.on('connection', conn => {
+    const srv = order[si];
+    const p = peer = new Peer(peerId(S.code), peerOpts(srv));
+    let opened = false;
+    const fallback = () => { // свой сервер не ответил — пробуем общий
+      if (opened || peer !== p) return;
+      try { p.destroy(); } catch (e) {}
+      if (si + 1 < order.length) { si++; tries = 0; open(); }
+      else { toast(t('cantRoom')); screen = 'home'; render(); }
+    };
+    const openT = setTimeout(fallback, srv === 'own' ? 20000 : 15000);
+    p.on('open', () => { opened = true; clearTimeout(openT); S.srv = srv; screen = 'game'; pub(); });
+    p.on('connection', conn => {
       const l = makeLink(msg => conn.send(msg));
       conn.on('data', d => linkData(l, d));
       conn.on('close', () => linkClose(l));
       conn.on('error', () => linkClose(l));
     });
-    peer.on('error', e => {
+    p.on('error', e => {
+      if (peer !== p) return;
       if (e.type === 'unavailable-id') {
-        peer.destroy();
+        clearTimeout(openT); p.destroy();
         if (restore && tries++ < 6) return setTimeout(open, 2000);  // старый id ещё не освободился
         if (!restore && tries++ < 5) { S.code = genCode(); return open(); }
-        toast('Не получилось занять комнату'); screen = 'home'; render();
-      } else if (e.type === 'peer-unavailable') {
-        /* игнор */
+        toast(t('cantRoom')); screen = 'home'; render();
       } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
-        toast('Проблема с сетью: ' + e.type);
-        if (screen === 'connecting') { screen = 'home'; render(); }
+        if (!opened) { clearTimeout(openT); fallback(); }
       }
     });
-    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+    p.on('disconnected', () => { if (opened) try { p.reconnect(); } catch (e) {} });
   };
   open();
 }
 
-let joinCode = '', retry = 0, retryT = null, hbT = null, lastSeen = 0;
+let retry = 0, retryT = null, hbT = null, lastSeen = 0;
 function clientJoin(code) {
-  isHost = false; joinCode = code; screen = 'connecting'; render();
+  isHost = false; screen = 'connecting'; connectingSub = ''; render();
   const hello = () => ({ t: 'hello', id: me.id, name: ui.name });
 
   if (LOCAL) {
@@ -723,17 +1016,29 @@ function clientJoin(code) {
     clientSend = msg => bc.postMessage({ to: 'host', from: addr, msg });
     addEventListener('beforeunload', () => clientSend({ t: 'bye' }));
     clientSend(hello());
-    setTimeout(() => { if (screen === 'connecting') { toast('Комната не найдена'); screen = 'home'; render(); } }, 2500);
+    setTimeout(() => { if (screen === 'connecting') { toast(t('roomNotFound', code)); screen = 'home'; render(); } }, 2500);
     return;
   }
 
-  let cur = null;
+  // по ссылке видно, где комната; иначе сначала свой сервер, потом общий
+  const hinted = QS.get('s');
+  let order = OWN ? (hinted === 'pub' ? ['pub', 'own'] : ['own', 'pub']) : ['pub'];
+  let si = 0, cur = null, joined = false;
+
+  const notFound = () => { // комнаты нет на этом сервере — пробуем следующий
+    if (joined) return lost();
+    try { peer && peer.destroy(); } catch (e) {}
+    peer = null;
+    if (++si < order.length) return start();
+    toast(t('roomNotFound', code)); screen = 'home'; render();
+  };
+
   const connect = () => {
     const conn = cur = peer.connect(peerId(code), { reliable: true });
     let dead = false;
-    const fail = () => { if (dead || cur !== conn) return; dead = true; try { conn.close(); } catch (e) {} lost(); };
-    const openT = setTimeout(() => { if (!conn.open) fail(); }, 6000);
-    conn.on('open', () => { clearTimeout(openT); retry = 0; lastSeen = Date.now(); clientSend = msg => conn.send(msg); conn.send(hello()); });
+    const fail = () => { if (dead || cur !== conn) return; dead = true; cur = null; try { conn.close(); } catch (e) {} joined ? lost() : notFound(); };
+    const openT = setTimeout(() => { if (!conn.open) fail(); }, 8000);
+    conn.on('open', () => { clearTimeout(openT); joined = true; retry = 0; lastSeen = Date.now(); clientSend = msg => conn.send(msg); conn.send(hello()); });
     conn.on('data', d => { if (cur === conn) { lastSeen = Date.now(); handleFromHost(d); } });
     conn.on('close', fail);
     conn.on('error', fail);
@@ -747,42 +1052,46 @@ function clientJoin(code) {
   };
   const lost = () => {
     clientSend = null; cur = null;
-    if (screen === 'connecting') { toast('Комната ' + code + ' не найдена'); screen = 'home'; render(); return; }
     if (screen !== 'game') return;
     if (view && !view.lost) { view.lost = true; render(); }
     clearTimeout(retryT);
-    if (retry++ < 60) retryT = setTimeout(connect, 2000);
+    if (retry++ < 60) retryT = setTimeout(() => { if (peer && !peer.destroyed) connect(); }, 2000);
   };
-  if (peer && !peer.destroyed) connect();
-  else {
-    peer = new Peer();
-    peer.on('open', connect);
-    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
-    peer.on('error', e => {
-      if (e.type === 'peer-unavailable') {
-        if (cur) { const c = cur; cur = null; try { c.close(); } catch (x) {} }
-        lost();
-      } else if (['network', 'server-error', 'socket-error'].includes(e.type)) toast('Проблема с сетью: ' + e.type);
+  const start = () => {
+    const srv = order[si];
+    const p = peer = new Peer(peerOpts(srv));
+    const openT = setTimeout(() => { if (!p.open && peer === p) notFound(); }, srv === 'own' ? 20000 : 15000);
+    p.on('open', () => { clearTimeout(openT); if (peer === p) connect(); });
+    p.on('disconnected', () => { if (p.open !== false) try { p.reconnect(); } catch (e) {} });
+    p.on('error', e => {
+      if (peer !== p) return;
+      if (e.type === 'peer-unavailable') { if (cur) { const c = cur; cur = null; try { c.close(); } catch (x) {} } joined ? lost() : notFound(); }
+      else if (['network', 'server-error', 'socket-error'].includes(e.type) && !joined) { clearTimeout(openT); notFound(); }
     });
-  }
+  };
+  start();
 }
 
 function handleFromHost(m) {
   if (!m) return;
   if (m.t === 'state') {
     view = m.s; clockOffset = m.s.now - Date.now();
-    if (screen !== 'game') { screen = 'game'; history.replaceState(null, '', '?room=' + view.code + (LOCAL ? '&local' : '')); sessionStorage.setItem('bs_joined', view.code); }
+    if (screen !== 'game') {
+      screen = 'game';
+      history.replaceState(null, '', '?room=' + view.code + (view.srv === 'pub' && OWN ? '&s=pub' : '') + (LOCAL ? '&local' : '') + (QS.get('signal') ? '&signal=' + QS.get('signal') : ''));
+      ssSet('bs_joined', view.code);
+    }
     render();
-  } else if (m.t === 'you') { me.id = m.id; sessionStorage.setItem('bs_id', me.id); }
+  } else if (m.t === 'you') { me.id = m.id; ssSet('bs_id', me.id); }
   else if (m.t === 'fx') showFx(m.e, m.name);
-  else if (m.t === 'toast') toast(m.msg);
-  else if (m.t === 'kicked') { sessionStorage.removeItem('bs_joined'); toast('Тебя убрали из комнаты'); screen = 'home'; view = null; try { peer && peer.destroy(); } catch (e) {} peer = null; render(); }
+  else if (m.t === 'toastk') toast(t(m.k));
+  else if (m.t === 'kicked') { try { sessionStorage.removeItem('bs_joined'); } catch (e) {} toast(t('kicked')); screen = 'home'; view = null; try { peer && peer.destroy(); } catch (e) {} peer = null; render(); }
 }
 
 function act(m) {
   if (isHost) onMsg(me.id, m);
   else if (clientSend) clientSend(m);
-  else toast('Нет связи с ведущим…');
+  else toast(t('noHost'));
 }
 
 /* ============================ отрисовка ============================ */
@@ -791,59 +1100,76 @@ const ava = (p, big) => `<div class="ava${big ? ' big' : ''}" style="background:
 const plChip = (p, extra = '') => `<div class="pl${p.on === false ? ' off' : ''}">${ava(p)}<span>${esc(p.name)}</span>${extra}</div>`;
 const amHost = () => view && view.hostId === view.me;
 const timerEl = () => view.deadline ? `<span class="pill">⏱ <span class="timer" data-dl="${view.deadline}">…</span></span>` : '';
-const qCard = (small) => `<div class="q${small ? ' smallq' : ''}"><div class="packtag">${view.q.pack === 'custom' ? '✍️ Свой вопрос' : PACKS[view.q.pack].emoji + ' ' + PACKS[view.q.pack].name}</div><div class="txt">${esc(view.q.text)}</div></div>`;
+const packName = (k, lang) => (QBANK[lang] || PACKS)[k];
+const qCard = small => {
+  const pk = view.q.pack === 'custom' ? t('customTag') : (p => p.emoji + ' ' + p.name)(packName(view.q.pack, ui.lang));
+  return `<div class="q${small ? ' smallq' : ''}"><div class="packtag">${esc(pk)}</div><div class="txt">${esc(view.q.text)}</div></div>`;
+};
+const roleWord = r => r === 'truth' ? t('TRUTH') : t('LIE');
+const roleTag = r => `<span class="tag ${r}">${r === 'truth' ? t('tTruth') : t('tLie')}</span>`;
+const langSw = () => `<div class="langsw">${['ru', 'en'].map(l => `<button class="${ui.lang === l ? 'on' : ''}" data-act="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}</div>`;
 
 function render() {
+  if (view) {
+    const key = view.phase + ':' + view.round + ':' + (view.q && view.q.text);
+    if (key !== lastPhaseKey) { if (view.phase === 'writing') ui.draft = ''; if (view.phase === 'lobby') ui.custom = null; lastPhaseKey = key; }
+  }
+  document.documentElement.lang = ui.lang;
+  document.title = t('title');
   const app = $('#app');
   const a = document.activeElement, fid = a && a.id, s1 = a && a.selectionStart, s2 = a && a.selectionEnd;
   let html = '';
   if (screen === 'home') html = homeView();
-  else if (screen === 'connecting') html = `<div class="logo"><h1>Правда или байка</h1></div><div class="card center stack"><div class="disp" style="font-size:22px">Подключаемся…</div><div class="muted">Ставим чайник ☕</div></div>`;
+  else if (screen === 'connecting') html = `<div class="logo"><h1>${t('logo')}</h1></div><div class="card center stack"><div class="disp" style="font-size:22px">${t('connecting')}</div><div class="muted">${esc(connectingSub || t('connectingSub'))}</div></div>`;
   else html = gameView();
+  if (ui.tut >= 0) html += tutView();
   app.innerHTML = html;
   document.body.querySelector('.reacts')?.remove();
-  if (screen === 'game' && view && ['writing', 'reveal', 'scores', 'mvp', 'final'].includes(view.phase)) {
+  if (screen === 'game' && view && view.phase !== 'lobby') {
     document.body.insertAdjacentHTML('beforeend', `<div class="reacts">${['😂', '😱', '🤨', '🔥', '👏', '🤡'].map(e => `<button data-act="react" data-v="${e}">${e}</button>`).join('')}</div>`);
   }
   if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { el.setSelectionRange(s1, s2); } catch (e) {} } }
   tick();
 }
+let lastPhaseKey = '';
+
+function tutView() {
+  const sl = t('tut'), i = ui.tut, [em, h, p] = sl[i], last = i === sl.length - 1;
+  return `<div class="ov"><div class="slide"><div class="em">${em}</div><h2>${esc(h)}</h2><p>${esc(p)}</p>
+    <div class="dots">${sl.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
+    <button class="btn main wide" data-act="tutNext">${last ? t('go') : t('next')}</button>
+    ${last ? '' : `<button class="btn sm" style="margin-top:8px;background:none;border:0" data-act="tutSkip">${t('skipTut')}</button>`}
+  </div></div>`;
+}
 
 function homeView() {
   let saved = null;
-  try { const s = JSON.parse(sessionStorage.getItem('bs_host') || 'null'); if (s && Date.now() - s.at < 3 * 3600e3 && (s.S.phase !== 'lobby' || s.S.order.length > 1)) saved = s; } catch (e) {}
-  return `
-  <div class="logo"><h1>Правда<br>или байка</h1><div class="neon">САДИСЬ, РАССКАЖИ</div></div>
+  try { const s = JSON.parse(ssGet('bs_host') || 'null'); if (s && Date.now() - s.at < 3 * 3600e3 && (s.S.phase !== 'lobby' || s.S.order.length > 1)) saved = s; } catch (e) {}
+  return `${langSw()}
+  <div class="logo"><h1>${t('logo')}</h1><div class="neon">${t('tagline')}</div></div>
   <div class="card stack">
-    <div><div class="label">Как тебя звать</div><input id="name" data-bind="name" maxlength="16" placeholder="Имя" value="${esc(ui.name)}" autocomplete="off"></div>
-    <button class="btn main wide" data-act="create">☕ Создать комнату</button>
+    <div><div class="label">${t('yourName')}</div><input id="name" data-bind="name" maxlength="16" placeholder="${t('namePh')}" value="${esc(ui.name)}" autocomplete="off"></div>
+    <button class="btn main wide" data-act="create">${t('create')}</button>
     <hr>
-    <div class="label">Или зайти к друзьям</div>
-    <div class="row"><input id="code" class="grow" data-bind="code" maxlength="4" placeholder="КОД" value="${esc(ui.code)}" style="text-transform:uppercase;letter-spacing:.2em;font-family:'Russo One';font-size:22px;text-align:center;flex:1;min-width:0" autocomplete="off"><button class="btn pink" data-act="join">Зайти</button></div>
-    ${saved ? `<button class="btn wide" data-act="restore">↩️ Вернуть свою комнату${esc(saved.S.code)}</button>` : ''}
+    <div class="label">${t('orJoin')}</div>
+    <div class="row"><input id="code" data-bind="code" maxlength="4" placeholder="${t('codePh')}" value="${esc(ui.code)}" style="text-transform:uppercase;letter-spacing:.2em;font-family:'Russo One';font-size:22px;text-align:center;flex:1;min-width:0" autocomplete="off" autocapitalize="characters"><button class="btn pink" data-act="join">${t('join')}</button></div>
+    ${saved ? `<button class="btn wide" data-act="restore">${esc(t('restore', saved.S.code))}</button>` : ''}
   </div>
-  <div class="card" style="margin-top:12px">
-    <details ${ui.rules ? 'open' : ''} id="rulesd"><summary>📜 Как играть</summary>${rulesHtml()}</details>
+  <div class="card stack" style="margin-top:12px">
+    <button class="btn wide" data-act="tutOpen">${t('howTo')}</button>
+    ${rulesHtml()}
   </div>
-  ${LOCAL ? '<p class="small muted center">Локальный режим (вкладки одного браузера)</p>' : ''}`;
+  ${LOCAL ? `<p class="small muted center">${t('localMode')}</p>` : ''}`;
 }
 
 function rulesHtml() {
-  return `<ol class="rules">
-    <li>Каждый раунд — вопрос-тема. Рассказчики тайно получают карту: <b style="color:var(--truth)">ПРАВДА</b> или <b style="color:var(--lie)">ВРАНЬЁ</b>.</li>
-    <li>Правда — пишешь реальную историю из жизни. Враньё — сочиняешь, но так, чтобы поверили.</li>
-    <li>Истории открываются по одной. Автор рассказывает подробности <b>голосом</b>, остальные допрашивают.</li>
-    <li>Остальные голосуют: «правда» или «враньё». Угадал — +1.</li>
-    <li>Автор получает +1 за каждого, кто ошибся.</li>
-    <li>В конце выбираете «Историю вечера» — её автору +2.</li>
-  </ol>
-  <p class="small muted">Голос — в Дискорде как обычно. Игра — просто подсказка, поводы и счёт. Главное — болтать.</p>`;
+  return `<ol class="rules">${t('rules').map(r => `<li>${r}</li>`).join('')}</ol><p class="small muted">${t('rulesNote')}</p>`;
 }
 
 function gameView() {
   const v = view;
   let h = '';
-  if (v.lost) h += `<div class="banner" style="margin-bottom:12px">Связь с ведущим потеряна, переподключаемся…</div>`;
+  if (v.lost) h += `<div class="banner" style="margin-bottom:12px">${t('lost')}</div>`;
   switch (v.phase) {
     case 'lobby': h += lobbyView(); break;
     case 'writing': h += writingView(); break;
@@ -859,123 +1185,130 @@ function topBar(left) {
   return `<div class="top"><div class="pill">${left}</div><div class="row" style="gap:6px">${timerEl()}<span class="pill">🚪 ${esc(view.code)}</span></div></div>`;
 }
 
+function inviteLink() {
+  const extra = (view.srv === 'pub' && OWN ? '&s=pub' : '') + (LOCAL ? '&local' : '') + (QS.get('signal') ? '&signal=' + QS.get('signal') : '');
+  return location.origin + location.pathname + '?room=' + view.code + extra;
+}
+
 function lobbyView() {
   const v = view, s = v.settings, host = amHost();
   if (ui.custom === null) ui.custom = s.custom;
   const ch = (k, val, label) => `<button class="chip${String(s[k]) === String(val) ? ' on' : ''}${host ? '' : ' ro'}" data-act="set" data-k="${k}" data-v="${val}">${label}</button>`;
   const n = v.players.filter(p => p.on).length;
-  const link = location.protocol.startsWith('http') ? location.origin + location.pathname + '?room=' + v.code + (LOCAL ? '&local' : '') : '';
-  return `
-  <div class="card stack center">
-    <div class="label">Код комнаты</div>
+  const spicy = s.packs.includes('spicy');
+  const bank = QBANK[s.qlang];
+  const customN = s.custom.split('\n').filter(x => x.trim()).length;
+  return `${langSw()}
+  <div class="card stack center" style="margin-top:28px">
+    <div class="label">${t('roomCode')}</div>
     <div class="code">${esc(v.code)}</div>
-    ${link ? `<button class="btn sm" data-act="copy" data-v="${esc(link)}">📋 Скопировать ссылку-приглашение</button>` : `<div class="small muted">Друзья открывают этот же файл и вводят код</div>`}
+    ${location.protocol.startsWith('http') ? `<button class="btn sm" data-act="copy">${t('invite')}</button>` : ''}
+  </div>
+  <div class="note" style="margin-top:12px">${t('voiceTip')}</div>
+  <div class="card stack" style="margin-top:12px">
+    <div class="label">${t('inRoom', n)}</div>
+    <div class="players">${v.players.map(p => plChip(p, (p.id === v.hostId ? ' 👑' : '') + (host && p.id !== v.hostId ? ` <button class="small muted" data-act="kick" data-v="${p.id}" title="${t('kickT')}">✕</button>` : ''))).join('')}</div>
   </div>
   <div class="card stack" style="margin-top:12px">
-    <div class="label">В комнате (${n})</div>
-    <div class="players">${v.players.map(p => plChip(p, (p.id === v.hostId ? ' 👑' : '') + (host && p.id !== v.hostId ? ` <button class="small muted" data-act="kick" data-v="${p.id}" title="Убрать">✕</button>` : ''))).join('')}</div>
-  </div>
-  <div class="card stack" style="margin-top:12px">
-    <div class="label">Настройки ${host ? '' : '(выбирает ведущий)'}</div>
-    <div><div class="small muted">Темы вопросов</div><div class="chips" style="margin-top:6px">
-      ${Object.entries(PACKS).map(([k, p]) => `<button class="chip${s.packs.includes(k) ? ' on' : ''}${host ? '' : ' ro'}" data-act="pack" data-v="${k}">${p.emoji} ${p.name}</button>`).join('')}
+    <div class="label">${t('settings')} ${host ? '' : t('byHost')}</div>
+    <div><div class="small muted">${t('qlang')}</div><div class="chips" style="margin-top:6px">${ch('qlang', 'ru', 'Русский')}${ch('qlang', 'en', 'English')}</div></div>
+    <div><div class="small muted">${t('topics')}</div><div class="chips" style="margin-top:6px">
+      ${Object.keys(PACKS).map(k => `<button class="chip${k === 'spicy' ? ' spicy' : ''}${s.packs.includes(k) ? ' on' : ''}${host ? '' : ' ro'}" data-act="pack" data-v="${k}">${bank[k].emoji} ${esc(bank[k].name)}</button>`).join('')}
     </div></div>
-    <div><div class="small muted">Раундов</div><div class="chips" style="margin-top:6px">${[2, 3, 4, 5, 6].map(x => ch('rounds', x, x)).join('')}</div></div>
-    <div><div class="small muted">Рассказчиков за раунд <span title="Остальные — судьи">(остальные — судьи)</span></div><div class="chips" style="margin-top:6px">${ch('tellers', 'auto', 'Авто')}${ch('tellers', 'all', 'Все')}${ch('tellers', '2', '2')}${ch('tellers', '3', '3')}${ch('tellers', '4', '4')}</div>
-      <div class="small muted" style="margin-top:4px">Авто: до 4 игроков — все, 5–6 — трое, 7+ — четверо. Чтобы никто не скучал в ожидании.</div></div>
-    <div><div class="small muted">Время написать историю</div><div class="chips" style="margin-top:6px">${[45, 60, 90, 120, 180].map(x => ch('writeTime', x, x < 60 ? x + ' с' : (x / 60) + ' мин')).join('')}</div></div>
-    ${host ? `<div><div class="small muted">Свои вопросы (по одному на строку) — добавятся в колоду</div><textarea id="custom" data-bind="custom" data-commit="custom" placeholder="Самый странный момент на нашей прошлой встрече&#10;…" style="margin-top:6px;min-height:80px">${esc(ui.custom)}</textarea></div>`
-           : (s.custom.trim() ? `<div class="small muted">+ ${s.custom.split('\n').filter(x => x.trim()).length} своих вопросов</div>` : '')}
+    ${spicy ? `<div class="small" style="color:var(--lie);font-weight:800">${t('spicyOn')}</div>` : ''}
+    <div><div class="small muted">${t('rounds')}</div><div class="chips" style="margin-top:6px">${[2, 3, 4, 5, 6].map(x => ch('rounds', x, x)).join('')}</div></div>
+    <div><div class="small muted">${t('tellers')} ${t('tellersSub')}</div><div class="chips" style="margin-top:6px">${ch('tellers', 'auto', t('auto'))}${ch('tellers', 'all', t('all'))}${ch('tellers', '2', '2')}${ch('tellers', '3', '3')}${ch('tellers', '4', '4')}</div>
+      <div class="small muted" style="margin-top:4px">${t('tellersNote')}</div></div>
+    <div><div class="small muted">${t('writeTime')}</div><div class="chips" style="margin-top:6px">${[45, 60, 90, 120, 180].map(x => ch('writeTime', x, x < 60 ? x + ' ' + t('sec') : (x / 60) + ' ' + t('min'))).join('')}</div></div>
+    ${host ? `<div><div class="small muted">${t('custom')}</div><textarea id="custom" data-bind="custom" data-commit="custom" placeholder="${esc(t('customPh'))}" style="margin-top:6px;min-height:80px">${esc(ui.custom)}</textarea></div>`
+           : (customN ? `<div class="small muted">${t('customN', customN)}</div>` : '')}
   </div>
   <div style="margin-top:14px">
-    ${host ? `<button class="btn main wide" data-act="start" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'Ждём хотя бы ещё одного…' : '🔔 Начинаем!'}</button>` : `<div class="card center muted">Ведущий скоро начнёт. Пока можно почитать правила 👇</div>`}
+    ${host ? `<button class="btn main wide" data-act="start" ${n < 2 ? 'disabled' : ''}>${n < 2 ? t('waitMore') : t('start')}</button>${n === 2 ? `<p class="small muted center">${t('best3')}</p>` : ''}`
+           : `<div class="card center muted">${t('waitHost')}</div>`}
   </div>
-  <div class="card" style="margin-top:12px"><details id="rulesd" ${ui.rules ? 'open' : ''}><summary>📜 Как играть</summary>${rulesHtml()}</details></div>`;
+  <div class="card stack" style="margin-top:12px"><button class="btn wide" data-act="tutOpen">${t('howTo')}</button>${rulesHtml()}</div>`;
 }
 
 function writingView() {
   const v = view, teller = v.tellers.includes(v.me), host = amHost();
-  let h = topBar(`Раунд ${v.round}/${v.settings.rounds}`) + qCard();
+  let h = topBar(t('round', v.round, v.settings.rounds)) + qCard();
   if (teller) {
     const truth = v.myRole === 'truth';
     h += `<div class="role ${v.myRole}" style="margin-top:14px">
-      <div class="small muted">твоя тайная карта</div>
-      <div class="big">${truth ? 'ПРАВДА' : 'ВРАНЬЁ'}</div>
-      <div>${truth ? 'Напиши реальную историю из своей жизни. Чем невероятнее — тем лучше.' : 'Придумай историю так, чтобы поверили. Готовься отвечать на каверзные вопросы!'}</div>
+      <div class="small muted">${t('secret')}</div>
+      <div class="big">${roleWord(v.myRole)}</div>
+      <div>${truth ? t('truthHint') : t('lieHint')}</div>
     </div>`;
     if (v.myAnswer) {
-      h += `<div class="card" style="margin-top:14px"><div class="label">Отправлено ✓</div><div style="white-space:pre-wrap">${esc(v.myAnswer)}</div></div>
-      <p class="center muted">Ждём остальных. Продумай детали — тебя будут допрашивать 😏</p>`;
+      h += `<div class="card" style="margin-top:14px"><div class="label">${t('sent')}</div><div style="white-space:pre-wrap">${esc(v.myAnswer)}</div></div>
+      <p class="center muted">${t('waitOthers')}</p>`;
     } else {
-      h += `<div style="margin-top:14px"><textarea id="draft" data-bind="draft" maxlength="280" placeholder="Коротко, в 1–3 предложения. Подробности расскажешь голосом.">${esc(ui.draft)}</textarea>
-      <div class="row" style="margin-top:8px"><span class="small muted grow"><span id="cnt">${ui.draft.length}</span>/280</span><button class="btn main" data-act="send">Отправить</button></div></div>`;
+      h += `<div style="margin-top:14px"><textarea id="draft" data-bind="draft" maxlength="280" placeholder="${esc(t('answerPh'))}">${esc(ui.draft)}</textarea>
+      <div class="row" style="margin-top:8px"><span class="small muted grow"><span id="cnt">${ui.draft.length}</span>/280</span><button class="btn main" data-act="send">${t('send')}</button></div></div>`;
     }
   } else {
-    h += `<div class="card center stack" style="margin-top:14px">
-      <div class="disp" style="font-size:22px">⚖️ В этом раунде ты судья</div>
-      <div class="muted">Пока рассказчики пишут — а у вас самих что было на эту тему? Обсудите!</div></div>`;
+    h += `<div class="card center stack" style="margin-top:14px"><div class="disp" style="font-size:22px">${t('judge')}</div><div class="muted">${t('judgeHint')}</div></div>`;
   }
-  h += `<div class="label" style="margin-top:16px">Рассказчики</div><div class="status">${v.tellers.map(t => plChip(P(t), v.answered.includes(t) ? ' <span class="ok">✓</span>' : ' ✍️')).join('')}</div>`;
-  if (host) h += `<div class="row" style="margin-top:14px"><button class="btn sm" data-act="reroll">🔄 Другой вопрос</button><button class="btn sm" data-act="skip">⏭ Хватит ждать</button></div>`;
+  h += `<div class="label" style="margin-top:16px">${t('tellersL')}</div><div class="status">${v.tellers.map(x => plChip(P(x), v.answered.includes(x) ? ' <span class="ok">✓</span>' : ' ✍️')).join('')}</div>`;
+  if (host) h += `<div class="row" style="margin-top:14px"><button class="btn sm" data-act="reroll">${t('reroll')}</button><button class="btn sm" data-act="skip">${t('skip')}</button></div>`;
   return h;
 }
 
 function revealView() {
   const v = view, a = P(v.author), mine = v.author === v.me, host = amHost();
-  let h = topBar(`Раунд ${v.round}/${v.settings.rounds} · история ${v.ri + 1}/${v.rn}`) + qCard(true);
-  h += `<div style="margin-top:16px"><div class="author">${ava(a, true)}<div><div class="disp" style="font-size:20px">${esc(a.name)}</div><div class="small muted">${v.resolved ? 'рассказал(а)' : '🎤 рассказывает…'}</div></div></div>
+  let h = topBar(t('round', v.round, v.settings.rounds) + ' · ' + t('story', v.ri + 1, v.rn)) + qCard(true);
+  h += `<div style="margin-top:16px"><div class="author">${ava(a, true)}<div><div class="disp" style="font-size:20px">${esc(a.name)}</div><div class="small muted">${v.resolved ? t('told') : t('telling')}</div></div></div>
         <div class="story">${esc(v.text)}</div></div>`;
   const others = v.players.filter(p => p.id !== v.author && p.on);
   if (!v.resolved) {
     if (mine) {
-      h += `<div class="role ${v.myRole}" style="margin-top:14px"><div class="small muted">это твоя история, и она —</div><div class="big">${v.myRole === 'truth' ? 'ПРАВДА' : 'ВРАНЬЁ'}</div>
-        <div>Рассказывай подробности и держи лицо. Отвечай на вопросы. Вскрывайся, когда все проголосуют.</div></div>`;
+      h += `<div class="role ${v.myRole}" style="margin-top:14px"><div class="small muted">${t('yourStory')}</div><div class="big">${roleWord(v.myRole)}</div><div>${t('holdFace')}</div></div>`;
     } else {
       const mv = v.myVote;
-      h += `<p class="muted center" style="margin:14px 0 10px">Допрашивайте рассказчика! Можно менять голос до вскрытия.</p>
-        <div class="vote"><button class="vbtn truth${mv && mv.g === 'truth' ? ' on' : ''}" data-act="vote" data-v="truth">ПРАВДА</button><button class="vbtn lie${mv && mv.g === 'lie' ? ' on' : ''}" data-act="vote" data-v="lie">ВРАНЬЁ</button></div>`;
+      h += `<p class="muted center" style="margin:14px 0 10px">${t('interrogate')}</p>
+        <div class="vote"><button class="vbtn truth${mv && mv.g === 'truth' ? ' on' : ''}" data-act="vote" data-v="truth">${t('truthBtn')}</button><button class="vbtn lie${mv && mv.g === 'lie' ? ' on' : ''}" data-act="vote" data-v="lie">${t('lieBtn')}</button></div>`;
     }
-    h += `<div class="label" style="margin-top:16px">Голоса ${v.voted.length}/${others.length}</div><div class="status">${others.map(p => plChip(p, v.voted.includes(p.id) ? ' <span class="ok">✓</span>' : ' 🤔')).join('')}</div>`;
-    if (mine || host) h += `<button class="btn ${v.voted.length >= others.length ? 'main' : ''} wide" style="margin-top:14px" data-act="reveal">🃏 Вскрыть${v.voted.length < others.length ? ' (не все проголосовали)' : ''}</button>`;
+    h += `<div class="label" style="margin-top:16px">${t('votes', v.voted.length, others.length)}</div><div class="status">${others.map(p => plChip(p, v.voted.includes(p.id) ? ' <span class="ok">✓</span>' : ' 🤔')).join('')}</div>`;
+    if (mine || host) h += `<button class="btn ${v.voted.length >= others.length ? 'main' : ''} wide" style="margin-top:14px" data-act="reveal">${t('reveal')}${v.voted.length < others.length ? t('notAll') : ''}</button>`;
   } else {
     const r = v.result, au = r[v.author];
-    h += `<div class="center" style="margin:22px 0 10px"><div class="stamp ${v.role}">${v.role === 'truth' ? 'ПРАВДА' : 'ВРАНЬЁ'}</div></div>`;
-    h += `<div class="card"><div class="res">${ava(a)}<div class="grow"><b>${esc(a.name)}</b> <span class="small muted">обвёл(а) ${au.fooled} ${plural(au.fooled, 'человека', 'человек', 'человек')}</span></div><div class="delta ${au.d > 0 ? 'plus' : 'zero'}">${signed(au.d)}</div></div>`;
+    h += `<div class="center" style="margin:22px 0 10px"><div class="stamp ${v.role}">${roleWord(v.role)}</div></div>`;
+    h += `<div class="card"><div class="res">${ava(a)}<div class="grow"><b>${esc(a.name)}</b> <span class="small muted">${t('fooled', au.fooled)}</span></div><div class="delta ${au.d > 0 ? 'plus' : 'zero'}">${signed(au.d)}</div></div>`;
     for (const [vid, vt] of Object.entries(v.votes)) {
       const p = P(vid), rr = r[vid];
-      h += `<div class="res">${ava(p)}<div class="grow">${esc(p.name)} <span class="tag ${vt.g}">${vt.g === 'truth' ? 'правда' : 'враньё'}</span></div><div class="delta ${rr.d > 0 ? 'plus' : 'zero'}">${rr.ok ? '✓ ' : '✗ '}${signed(rr.d)}</div></div>`;
+      h += `<div class="res">${ava(p)}<div class="grow">${esc(p.name)} ${roleTag(vt.g)}</div><div class="delta ${rr.d > 0 ? 'plus' : 'zero'}">${rr.ok ? '✓ ' : '✗ '}${signed(rr.d)}</div></div>`;
     }
-    if (!Object.keys(v.votes).length) h += `<div class="muted small">Никто не голосовал</div>`;
+    if (!Object.keys(v.votes).length) h += `<div class="muted small">${t('nobodyVoted')}</div>`;
     h += `</div>`;
-    if (mine || host) h += `<button class="btn main wide" style="margin-top:14px" data-act="next">${v.ri + 1 < v.rn ? 'Следующая история →' : 'Итоги раунда →'}</button>`;
-    else h += `<p class="center muted">${esc(a.name)} или ведущий переключит дальше</p>`;
+    if (mine || host) h += `<button class="btn main wide" style="margin-top:14px" data-act="next">${v.ri + 1 < v.rn ? t('nextStory') : t('roundRes')}</button>`;
+    else h += `<p class="center muted">${esc(t('waitNext', a.name))}</p>`;
   }
   return h;
 }
 
 function board(showDelta) {
   const ps = view.players.slice().sort((a, b) => b.score - a.score);
-  return `<div class="card board">${ps.map((p, i) => `<div class="res"><div class="rank">${i + 1}</div>${ava(p)}<div class="grow"><b>${esc(p.name)}</b>${p.on ? '' : ' <span class="small muted">(вышел)</span>'}</div>${showDelta && p.delta ? `<span class="small ${p.delta > 0 ? 'plus' : 'minus'}">${signed(p.delta)}</span>` : ''}<div class="score">${p.score}</div></div>`).join('')}</div>`;
+  return `<div class="card board">${ps.map((p, i) => `<div class="res"><div class="rank">${i + 1}</div>${ava(p)}<div class="grow"><b>${esc(p.name)}</b>${p.on ? '' : ` <span class="small muted">${t('left')}</span>`}</div>${showDelta && p.delta ? `<span class="small ${p.delta > 0 ? 'plus' : 'minus'}">${signed(p.delta)}</span>` : ''}<div class="score">${p.score}</div></div>`).join('')}</div>`;
 }
 
 function scoresView() {
-  return topBar(`Раунд ${view.round}/${view.settings.rounds} позади`) +
-    `<h2 style="margin:6px 0 12px">Счёт</h2>` + board(true) +
-    (amHost() ? `<button class="btn main wide" style="margin-top:14px" data-act="nextRound">🔔 Раунд ${view.round + 1}</button>` : `<p class="center muted">Ведущий запустит следующий раунд. Самое время обсудить, кто как спалился 😄</p>`);
+  return topBar(t('roundDone', view.round, view.settings.rounds)) +
+    `<h2 style="margin:6px 0 12px">${t('score')}</h2>` + board(true) +
+    (amHost() ? `<button class="btn main wide" style="margin-top:14px" data-act="nextRound">${t('nextRound', view.round + 1)}</button>` : `<p class="center muted">${t('waitRound')}</p>`);
 }
 
 function mvpView() {
-  const v = view;
-  const others = v.players.filter(p => p.on);
-  return topBar('Финал') + `<h2 style="margin:6px 0 4px">История вечера</h2><p class="muted" style="margin:0 0 12px">Голосуй за лучшую (не свою). Автору +2.</p>` +
+  const v = view, others = v.players.filter(p => p.on);
+  return topBar(t('final')) + `<h2 style="margin:6px 0 4px">${t('mvpT')}</h2><p class="muted" style="margin:0 0 12px">${t('mvpH')}</p>` +
     v.stories.map((s, i) => {
       const mine = s.a === v.me;
       return `<div class="card mvp${v.myMvp === i ? ' on' : ''}${mine ? ' mine' : ''}" ${mine ? '' : `data-act="mvp" data-v="${i}"`} style="margin-bottom:10px">
-        <div class="row" style="margin-bottom:6px">${ava(s)}<b class="grow">${esc(s.name)}</b><span class="tag ${s.role}">${s.role === 'truth' ? 'правда' : 'враньё'}</span></div>
+        <div class="row" style="margin-bottom:6px">${ava(s)}<b class="grow">${esc(s.name)}</b>${roleTag(s.role)}</div>
         <div class="small muted">${esc(s.q)}</div><div style="margin-top:4px;white-space:pre-wrap">${esc(s.text)}</div></div>`;
     }).join('') +
-    `<div class="label" style="margin-top:12px">Проголосовали ${v.mvpVoted.length}/${others.length}</div>` +
-    (amHost() ? `<button class="btn main wide" style="margin-top:10px" data-act="finish">🏆 Подвести итоги</button>` : '');
+    `<div class="label" style="margin-top:12px">${t('voted', v.mvpVoted.length, others.length)}</div>` +
+    (amHost() ? `<button class="btn main wide" style="margin-top:10px" data-act="finish">${t('finish')}</button>` : '');
 }
 
 function finalView() {
@@ -983,12 +1316,12 @@ function finalView() {
   const st = v.final && v.final.best !== null ? v.stories[v.final.best] : null;
   return `<div class="crown" style="margin-top:20px">🏆</div>
     <h1 class="center" style="font-size:30px">${esc(w.name)}</h1>
-    <p class="center muted" style="margin-top:4px">лучший лжец и детектор лжи вечера — ${w.score} ${plural(w.score, 'очко', 'очка', 'очков')}</p>
-    ${st ? `<div class="card" style="margin:16px 0;border-color:var(--amber)"><div class="label">⭐ История вечера (${v.final.votes} ${plural(v.final.votes, 'голос', 'голоса', 'голосов')})</div>
-      <div class="row" style="margin:6px 0">${ava(st)}<b class="grow">${esc(st.name)}</b><span class="tag ${st.role}">${st.role === 'truth' ? 'правда' : 'враньё'}</span></div>
+    <p class="center muted" style="margin-top:4px">${t('winSub', w.score)}</p>
+    ${st ? `<div class="card" style="margin:16px 0;border-color:var(--amber)"><div class="label">${t('mvpWin', v.final.votes)}</div>
+      <div class="row" style="margin:6px 0">${ava(st)}<b class="grow">${esc(st.name)}</b>${roleTag(st.role)}</div>
       <div style="white-space:pre-wrap">${esc(st.text)}</div></div>` : ''}
     ${board(false)}
-    ${amHost() ? `<button class="btn main wide" style="margin-top:14px" data-act="lobby">🔁 Ещё партию</button>` : `<p class="center muted">Ведущий может начать новую партию</p>`}`;
+    ${amHost() ? `<button class="btn main wide" style="margin-top:14px" data-act="lobby">${t('again')}</button>` : `<p class="center muted">${t('hostRestart')}</p>`}`;
 }
 
 function tick() {
@@ -1002,16 +1335,21 @@ function tick() {
 setInterval(tick, 250);
 
 /* ============================ события ============================ */
-let lastPhaseKey = '';
 const handlers = {
   create() { if (!needName()) return; hostCreate(null); },
-  join() { if (!needName()) return; const c = normCode(ui.code); if (c.length !== 4) return toast('Код — 4 буквы'); clientJoin(c); },
-  restore() { if (!needName()) return; try { hostCreate(JSON.parse(sessionStorage.getItem('bs_host')).S); } catch (e) { toast('Не вышло'); } },
-  copy(v) { navigator.clipboard?.writeText(v).then(() => toast('Ссылка скопирована — кидай в Дискорд'), () => toast(v)); },
+  join() { if (!needName()) return; const c = normCode(ui.code); if (c.length !== 4) return toast(t('codeLen')); clientJoin(c); },
+  restore() { if (!needName()) return; try { hostCreate(JSON.parse(ssGet('bs_host')).S); } catch (e) { toast(t('failed')); } },
+  copy() { const v = inviteLink(); navigator.clipboard?.writeText(v).then(() => toast(t('copied')), () => toast(v)); },
+  lang(v) { ui.lang = v; lsSet('bs_lang', v); render(); },
   set(v, b) { act({ t: 'settings', s: { [b.dataset.k]: v } }); },
-  pack(v) { const p = view.settings.packs.slice(); const i = p.indexOf(v); i >= 0 ? p.splice(i, 1) : p.push(v); act({ t: 'settings', s: { packs: p } }); },
+  pack(v) {
+    const p = view.settings.packs.slice(), i = p.indexOf(v);
+    if (i >= 0) p.splice(i, 1);
+    else { if (v === 'spicy' && !confirm(t('confirm18'))) return; p.push(v); }
+    act({ t: 'settings', s: { packs: p } });
+  },
   start() { act({ t: 'settings', s: { custom: ui.custom || '' } }); act({ t: 'start' }); },
-  send() { const t = ui.draft.trim(); if (!t) return toast('Напиши хоть что-нибудь 🙂'); act({ t: 'answer', text: t }); },
+  send() { const x = ui.draft.trim(); if (!x) return toast(t('writeSomething')); act({ t: 'answer', text: x }); },
   reroll() { act({ t: 'reroll' }); },
   skip() { act({ t: 'skip' }); },
   vote(v) { act({ t: 'vote', g: v }); },
@@ -1021,10 +1359,13 @@ const handlers = {
   mvp(v) { act({ t: 'mvp', i: +v }); },
   finish() { act({ t: 'finish' }); },
   lobby() { act({ t: 'lobby' }); },
-  kick(v) { const p = P(v); if (confirm('Убрать ' + p.name + '?')) act({ t: 'kick', id: v }); },
+  kick(v) { if (confirm(t('kickQ', P(v).name))) act({ t: 'kick', id: v }); },
   react(v) { if (isHost) onMsg(me.id, { t: 'react', e: v }); else if (clientSend) clientSend({ t: 'react', e: v }); },
+  tutNext() { ui.tut++; if (ui.tut >= t('tut').length) { ui.tut = -1; lsSet('bs_tut', '1'); } render(); },
+  tutSkip() { ui.tut = -1; lsSet('bs_tut', '1'); render(); },
+  tutOpen() { ui.tut = 0; render(); },
 };
-function needName() { ui.name = ui.name.trim(); if (!ui.name) { toast('Сначала имя'); $('#name')?.focus(); return false; } localStorage.setItem('bs_name', ui.name); return true; }
+function needName() { ui.name = ui.name.trim(); if (!ui.name) { toast(t('needName')); $('#name')?.focus(); return false; } lsSet('bs_name', ui.name); return true; }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -1038,26 +1379,15 @@ document.addEventListener('input', e => {
   if (k === 'draft') { const c = $('#cnt'); if (c) c.textContent = ui.draft.length; }
 });
 document.addEventListener('change', e => { if (e.target.dataset.commit === 'custom') act({ t: 'settings', s: { custom: ui.custom } }); });
-document.addEventListener('toggle', e => { if (e.target.id === 'rulesd') ui.rules = e.target.open; }, true);
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    if (e.target.id === 'name' || e.target.id === 'code') { e.preventDefault(); (e.target.id === 'code' || ui.code.length === 4) ? handlers.join() : handlers.create(); }
-    else if (e.target.id === 'draft') { e.preventDefault(); handlers.send(); }
-  }
+  if (e.key !== 'Enter' || e.shiftKey) return;
+  if (e.target.id === 'name' || e.target.id === 'code') { e.preventDefault(); (e.target.id === 'code' || ui.code.length === 4) ? handlers.join() : handlers.create(); }
+  else if (e.target.id === 'draft') { e.preventDefault(); handlers.send(); }
 });
 
-// сбрасываем черновик при смене раунда
-const _render = render;
-render = function () {
-  if (view) {
-    const key = view.phase + ':' + view.round + ':' + (view.q && view.q.text);
-    if (key !== lastPhaseKey) { if (view.phase === 'writing') ui.draft = ''; if (view.phase === 'lobby') ui.custom = null; lastPhaseKey = key; }
-  }
-  _render();
-};
-
+// пришёл по ссылке-приглашению впервые — сначала короткое обучение, потом вход
 // обновил страницу посреди игры — заходим обратно сами
-if (ui.code && ui.name && sessionStorage.getItem('bs_joined') === ui.code) clientJoin(ui.code);
+if (ui.code && ui.name && ssGet('bs_joined') === ui.code) clientJoin(ui.code);
 else render();
 </script>
 </body>
