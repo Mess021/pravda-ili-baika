@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
-<title>Правда или байка</title>
-<meta name="description" content="Party game for friends in voice chat: tell true stories or bluff, others guess. Игра для компании в голосовом чате: правда или выдумка?">
+<title>Да ладно?! — No Way?!</title>
+<meta name="description" content="Пати-игра для голосового чата: рассказывай правду или блефуй — друзья угадывают. Party game for voice chat: tell a true story or bluff — friends guess.">
+<meta name="theme-color" content="#120d0a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Да ладно?! — No Way?!">
+<meta property="og:description" content="Правда или байка? Пати-игра для компании в Discord. True story or bluff? A party game for your voice chat.">
+<meta property="og:image" content="https://mess021.github.io/pravda-ili-baika/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -37,7 +46,7 @@ textarea{resize:vertical;min-height:110px}
 .btn.wide{width:100%}
 .btn.sm{padding:8px 12px;min-height:38px;font-size:14px;border-radius:11px}
 .logo{text-align:center;padding:28px 0 10px}
-.logo h1{font-size:44px;line-height:1;color:#ffd9a0;text-shadow:0 0 12px #ff9d2e,0 0 34px #ff6a00aa}
+.logo h1{font-size:52px;line-height:1;transform:rotate(-3deg);color:#ffd9a0;text-shadow:0 0 12px #ff9d2e,0 0 34px #ff6a00aa}
 .logo .neon{font-family:"Russo One";color:var(--pink);text-shadow:0 0 10px var(--pink),0 0 30px #ff4d8d88;letter-spacing:.2em;font-size:14px;margin-top:10px;animation:flick 6s infinite}
 @keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.3}95%{opacity:1}96%{opacity:.5}}
 .label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:6px}
@@ -107,6 +116,15 @@ ol.rules{padding-left:20px;margin:10px 0 0} ol.rules li{margin:6px 0}
 .banner{padding:10px 14px;border-radius:12px;background:#ff4d6d22;border:1px solid var(--lie);font-weight:600}
 .note{padding:10px 14px;border-radius:12px;background:#ffb54714;border:1px solid #ffb54755;font-size:14px}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.drum{font-size:72px;animation:drum .18s infinite alternate}
+@keyframes drum{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(8deg) scale(1.08)}}
+.suspense{font-size:28px;margin-top:10px;animation:pulse 1s infinite}
+.asktip{text-align:center;font-size:15px;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:#7cc4ff14;border:1px dashed #7cc4ff66}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.award{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;animation:pop .4s ease-out backwards}
+.award:nth-child(2){animation-delay:.15s}.award:nth-child(3){animation-delay:.3s}.award:nth-child(4){animation-delay:.45s}
+.award .em{font-size:34px}
+.sndbtn{position:fixed;top:12px;left:12px;z-index:6;width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:17px}
 /* обучение */
 .ov{position:fixed;inset:0;background:#0b0806e8;z-index:50;display:grid;place-items:center;padding:16px;backdrop-filter:blur(4px)}
 .slide{max-width:420px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 22px 20px;text-align:center;animation:pop .25s ease-out}
@@ -507,7 +525,15 @@ const SIGNAL_HOST = '';
 const pluralRu = (n, a, b, c) => { n = Math.abs(n) % 100; const d = n % 10; if (n > 10 && n < 20) return c; if (d > 1 && d < 5) return b; if (d === 1) return a; return c; };
 const T = {
   ru: {
-    title: 'Правда или байка', logo: 'Правда<br>или байка', tagline: 'САДИСЬ, РАССКАЖИ',
+    title: 'Да ладно?!', logo: 'Да ладно?!', tagline: 'ПРАВДА ИЛИ БАЙКА?',
+    suspense: 'Итак, это…', askTip: '💬 Спроси:', awardsT: 'Награды вечера', mute: 'Звук',
+    asks: ['Когда это было?', 'Кто ещё там был?', 'А что ты сказал(а) в тот момент?', 'Чем всё закончилось?', 'Где именно это случилось?', 'Сколько тебе было лет?', 'А что было дальше?', 'Кто может это подтвердить?', 'Что ты почувствовал(а)?', 'Кому ты рассказывал(а) это раньше?', 'Почему ты вообще там оказался(ась)?', 'Что бы ты сделал(а) иначе?', 'Есть фото или пруфы?', 'Как на это отреагировали остальные?', 'Во что ты был(а) одет(а)?'],
+    aw: {
+      detector: ['🕵️', 'Детектор лжи', n => `угадал(а) ${n} ${pluralRu(n, 'раз', 'раза', 'раз')}`],
+      bluffer: ['🎭', 'Мастер блефа', n => `обвёл(а) враньём ${n} ${pluralRu(n, 'человека', 'человек', 'человек')}`],
+      honest: ['😇', 'Подозрительно честный', n => `правде не поверили ${n} ${pluralRu(n, 'раз', 'раза', 'раз')}`],
+      gullible: ['🐑', 'Самый доверчивый', n => `поверил(а) вранью ${n} ${pluralRu(n, 'раз', 'раза', 'раз')}`],
+    },
     yourName: 'Как тебя звать', namePh: 'Имя', create: '☕ Создать комнату', orJoin: 'Или зайти к друзьям', codePh: 'КОД', join: 'Зайти',
     restore: c => `↩️ Вернуть свою комнату ${c}`, howTo: '📜 Как играть', localMode: 'Локальный режим (вкладки одного браузера)',
     connecting: 'Подключаемся…', connectingSub: 'Ставим чайник ☕', waking: 'Будим сервер — иногда это до минуты…',
@@ -558,7 +584,15 @@ const T = {
     next: 'Дальше', skipTut: 'Пропустить', go: 'Поехали!',
   },
   en: {
-    title: 'Truth or Tale', logo: 'Truth<br>or Tale', tagline: 'PULL UP A CHAIR',
+    title: 'No Way?!', logo: 'No Way?!', tagline: 'TRUE STORY OR BLUFF?',
+    suspense: 'And it is…', askTip: '💬 Ask:', awardsT: 'Awards of the night', mute: 'Sound',
+    asks: ['When did this happen?', 'Who else was there?', 'What did you say right then?', 'How did it end?', 'Where exactly was it?', 'How old were you?', 'What happened next?', 'Who can confirm this?', 'How did you feel?', 'Who have you told this before?', 'Why were you even there?', 'What would you do differently?', 'Any photos or proof?', 'How did everyone else react?', 'What were you wearing?'],
+    aw: {
+      detector: ['🕵️', 'Lie Detector', n => `guessed right ${n} time${n === 1 ? '' : 's'}`],
+      bluffer: ['🎭', 'Master Bluffer', n => `fooled ${n} ${n === 1 ? 'person' : 'people'} with lies`],
+      honest: ['😇', 'Suspiciously Honest', n => `truth doubted ${n} time${n === 1 ? '' : 's'}`],
+      gullible: ['🐑', 'Most Gullible', n => `believed a lie ${n} time${n === 1 ? '' : 's'}`],
+    },
     yourName: 'Your name', namePh: 'Name', create: '☕ Create a room', orJoin: 'Or join your friends', codePh: 'CODE', join: 'Join',
     restore: c => `↩️ Rejoin my room ${c}`, howTo: '📜 How to play', localMode: 'Local mode (tabs of one browser)',
     connecting: 'Connecting…', connectingSub: 'Putting the kettle on ☕', waking: 'Waking up the server — can take up to a minute…',
@@ -758,7 +792,7 @@ function viewFor(id) {
     const a = S.revealOrder[S.ri];
     Object.assign(v, { ri: S.ri, rn: S.revealOrder.length, author: a, text: S.answers[a], resolved: S.resolved, voted: Object.keys(S.votes), myVote: S.votes[id] || null });
     if (id === a) v.myRole = S.roles[a];
-    if (S.resolved) { v.role = S.roles[a]; v.votes = S.votes; v.result = S.lastResult; }
+    if (S.resolved) { v.role = S.roles[a]; v.votes = S.votes; v.result = S.lastResult; v.revealAt = S.revealAt; }
   }
   if (S.phase === 'mvp' || S.phase === 'final') {
     v.stories = S.stories; v.mvpVoted = Object.keys(S.mvp); v.myMvp = S.mvp[id] ?? null; v.final = S.final;
@@ -840,7 +874,8 @@ function resolve() {
   S.players[a].score += fooled; S.players[a].delta += fooled;
   res[a] = { d: fooled, fooled, author: true };
   S.lastResult = res; S.resolved = true; S.deadline = 0;
-  S.stories.push({ a, name: S.players[a].name, color: S.players[a].color, text: S.answers[a], role, q: S.q.text, fooled, round: S.round });
+  S.revealAt = Date.now() + 2800; // барабанная дробь у всех одновременно
+  S.stories.push({ a, name: S.players[a].name, color: S.players[a].color, text: S.answers[a], role, q: S.q.text, fooled, round: S.round, votes: { ...S.votes } });
 }
 
 function nextStory() { S.ri++; if (S.ri < S.revealOrder.length) beginStory(); else endRound(); }
@@ -857,8 +892,28 @@ function finish() {
   let best = null, bv = 0;
   for (const [i, c] of Object.entries(cnt)) if (c > bv) { bv = c; best = +i; }
   if (best !== null) { const st = S.stories[best]; if (S.players[st.a]) S.players[st.a].score += 2; }
-  S.final = { best, votes: bv };
+  S.final = { best, votes: bv, awards: computeAwards() };
   S.phase = 'final';
+}
+
+// номинации: у каждой свой победитель, если есть за что
+function computeAwards() {
+  const c = { detector: {}, bluffer: {}, honest: {}, gullible: {} };
+  const add = (k, id, n = 1) => { c[k][id] = (c[k][id] || 0) + n; };
+  for (const st of S.stories) {
+    for (const [vid, v] of Object.entries(st.votes || {})) {
+      if (v.g === st.role) add('detector', vid);
+      else if (st.role === 'lie') { add('bluffer', st.a); add('gullible', vid); }
+      else add('honest', st.a);
+    }
+  }
+  const out = [];
+  for (const k of Object.keys(c)) {
+    let best = null, bn = 0;
+    for (const [id, n] of Object.entries(c[k])) if (n > bn && S.players[id]) { bn = n; best = id; }
+    if (best) out.push({ k, id: best, name: S.players[best].name, color: S.players[best].color, n: bn });
+  }
+  return out;
 }
 
 function onMsg(from, m) {
@@ -1083,7 +1138,7 @@ function handleFromHost(m) {
     }
     render();
   } else if (m.t === 'you') { me.id = m.id; ssSet('bs_id', me.id); }
-  else if (m.t === 'fx') showFx(m.e, m.name);
+  else if (m.t === 'fx') { showFx(m.e, m.name); snd.play('pop'); }
   else if (m.t === 'toastk') toast(t(m.k));
   else if (m.t === 'kicked') { try { sessionStorage.removeItem('bs_joined'); } catch (e) {} toast(t('kicked')); screen = 'home'; view = null; try { peer && peer.destroy(); } catch (e) {} peer = null; render(); }
 }
@@ -1107,9 +1162,73 @@ const qCard = small => {
 };
 const roleWord = r => r === 'truth' ? t('TRUTH') : t('LIE');
 const roleTag = r => `<span class="tag ${r}">${r === 'truth' ? t('tTruth') : t('tLie')}</span>`;
-const langSw = () => `<div class="langsw">${['ru', 'en'].map(l => `<button class="${ui.lang === l ? 'on' : ''}" data-act="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}</div>`;
+const langSw = () => `<div class="langsw"><button data-act="snd" title="${t('mute')}">${snd.on ? '🔊' : '🔇'}</button>${['ru', 'en'].map(l => `<button class="${ui.lang === l ? 'on' : ''}" data-act="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}</div>`;
+
+/* ============================ звук ============================ */
+// всё синтезируется на лету — никаких файлов
+const snd = {
+  on: lsGet('bs_snd') !== '0', ctx: null,
+  ac() {
+    if (!this.on) return null;
+    if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(f, d = .12, type = 'sine', vol = .15, at = 0, slide = 0) {
+    const c = this.ac(); if (!c) return;
+    const t0 = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + d);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + d + .05);
+  },
+  noise(d = .08, vol = .2, at = 0, hp = 800) {
+    const c = this.ac(); if (!c) return;
+    const t0 = c.currentTime + at, len = Math.floor(c.sampleRate * d), b = c.createBuffer(1, len, c.sampleRate), ch = b.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = b; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = vol;
+    s.connect(f).connect(g).connect(c.destination); s.start(t0);
+  },
+  play(k) {
+    if (!this.on) return;
+    switch (k) {
+      case 'click': this.tone(660, .06, 'triangle', .07); break;
+      case 'vote': this.tone(520, .08, 'triangle', .12); this.tone(780, .1, 'triangle', .1, .05); break;
+      case 'join': this.tone(523, .12, 'sine', .12); this.tone(784, .18, 'sine', .12, .1); break;
+      case 'round': [523, 659, 784].forEach((f, i) => this.tone(f, .2, 'triangle', .12, i * .09)); break;
+      case 'story': this.tone(392, .15, 'sine', .1); this.tone(587, .2, 'sine', .1, .08); break;
+      case 'drum': { let at = 0, iv = .16, i = 0; while (at < 2.6) { this.noise(.06, .1 + i * .008, at, 1200); at += iv; iv = Math.max(.045, iv * .92); i++; } break; }
+      case 'truth': this.noise(.18, .4, 0, 150); [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .28, 'triangle', .13, .05 + i * .07)); break;
+      case 'lie': this.noise(.18, .4, 0, 150); this.tone(311, .35, 'sawtooth', .09, .05, 155); this.tone(233, .5, 'sawtooth', .08, .25, 110); break;
+      case 'tick': this.tone(1200, .03, 'square', .04); break;
+      case 'fanfare': [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, i === 5 ? .6 : .25, 'triangle', .13, i * .13)); break;
+      case 'pop': this.tone(900, .05, 'sine', .05, 0, 1400); break;
+    }
+  },
+};
+const sndBtn = () => `<button class="pill" data-act="snd" title="${t('mute')}" style="padding:6px 10px">${snd.on ? '🔊' : '🔇'}</button>`;
+const hashStr = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+const inSuspense = () => !!(view && view.phase === 'reveal' && view.resolved && view.revealAt && Date.now() + clockOffset < view.revealAt);
+
+let prevView = null, suspenseT = null, lastTickS = -1;
+function soundsFor(p, v) {
+  if (!p || !v || p === v) return;
+  const on = x => x.players.filter(q => q.on).length;
+  if (v.phase === 'lobby' && p.phase === 'lobby' && on(v) > on(p)) snd.play('join');
+  if (v.phase === 'writing' && (p.phase !== 'writing' || p.round !== v.round)) snd.play('round');
+  if (v.phase === 'reveal' && !v.resolved && (p.phase !== 'reveal' || p.ri !== v.ri)) snd.play('story');
+  if (v.phase === 'reveal' && v.resolved && !(p.phase === 'reveal' && p.resolved && p.ri === v.ri)) {
+    const ms = v.revealAt - (Date.now() + clockOffset);
+    if (ms > 300) snd.play('drum');
+    setTimeout(() => snd.play(v.role), Math.max(0, ms));
+  }
+  if (v.phase === 'final' && p.phase !== 'final') snd.play('fanfare');
+}
 
 function render() {
+  if (view !== prevView) { soundsFor(prevView, view); prevView = view; }
+  if (view && inSuspense()) { clearTimeout(suspenseT); suspenseT = setTimeout(render, view.revealAt - (Date.now() + clockOffset) + 30); }
   if (view) {
     const key = view.phase + ':' + view.round + ':' + (view.q && view.q.text);
     if (key !== lastPhaseKey) { if (view.phase === 'writing') ui.draft = ''; if (view.phase === 'lobby') ui.custom = null; lastPhaseKey = key; }
@@ -1182,7 +1301,7 @@ function gameView() {
 }
 
 function topBar(left) {
-  return `<div class="top"><div class="pill">${left}</div><div class="row" style="gap:6px">${timerEl()}<span class="pill">🚪 ${esc(view.code)}</span></div></div>`;
+  return `<div class="top"><div class="pill">${left}</div><div class="row" style="gap:6px">${timerEl()}<span class="pill">🚪 ${esc(view.code)}</span>${sndBtn()}</div></div>`;
 }
 
 function inviteLink() {
@@ -1266,11 +1385,15 @@ function revealView() {
       h += `<div class="role ${v.myRole}" style="margin-top:14px"><div class="small muted">${t('yourStory')}</div><div class="big">${roleWord(v.myRole)}</div><div>${t('holdFace')}</div></div>`;
     } else {
       const mv = v.myVote;
-      h += `<p class="muted center" style="margin:14px 0 10px">${t('interrogate')}</p>
+      const asks = t('asks'), ai = hashStr(v.me + v.round + ':' + v.ri) % asks.length;
+      h += `<p class="muted center" style="margin:14px 0 6px">${t('interrogate')}</p>
+        <div class="asktip">${t('askTip')} <b>«${esc(asks[ai])}»</b></div>
         <div class="vote"><button class="vbtn truth${mv && mv.g === 'truth' ? ' on' : ''}" data-act="vote" data-v="truth">${t('truthBtn')}</button><button class="vbtn lie${mv && mv.g === 'lie' ? ' on' : ''}" data-act="vote" data-v="lie">${t('lieBtn')}</button></div>`;
     }
     h += `<div class="label" style="margin-top:16px">${t('votes', v.voted.length, others.length)}</div><div class="status">${others.map(p => plChip(p, v.voted.includes(p.id) ? ' <span class="ok">✓</span>' : ' 🤔')).join('')}</div>`;
     if (mine || host) h += `<button class="btn ${v.voted.length >= others.length ? 'main' : ''} wide" style="margin-top:14px" data-act="reveal">${t('reveal')}${v.voted.length < others.length ? t('notAll') : ''}</button>`;
+  } else if (inSuspense()) {
+    h += `<div class="center" style="margin:26px 0"><div class="drum">🥁</div><div class="disp suspense">${t('suspense')}</div></div>`;
   } else {
     const r = v.result, au = r[v.author];
     h += `<div class="center" style="margin:22px 0 10px"><div class="stamp ${v.role}">${roleWord(v.role)}</div></div>`;
@@ -1320,6 +1443,9 @@ function finalView() {
     ${st ? `<div class="card" style="margin:16px 0;border-color:var(--amber)"><div class="label">${t('mvpWin', v.final.votes)}</div>
       <div class="row" style="margin:6px 0">${ava(st)}<b class="grow">${esc(st.name)}</b>${roleTag(st.role)}</div>
       <div style="white-space:pre-wrap">${esc(st.text)}</div></div>` : ''}
+    ${v.final && v.final.awards && v.final.awards.length ? `<div class="label" style="margin-top:16px">${t('awardsT')}</div>
+      <div class="awards">${v.final.awards.map(a => { const [em, name, desc] = t('aw')[a.k]; return `<div class="award"><div class="em">${em}</div><div class="small" style="font-weight:800">${esc(name)}</div><div class="row" style="justify-content:center;gap:6px;margin:6px 0 2px">${ava(a)}<b>${esc(a.name)}</b></div><div class="small muted">${esc(desc(a.n))}</div></div>`; }).join('')}</div>` : ''}
+    <div class="label" style="margin-top:16px">${t('score')}</div>
     ${board(false)}
     ${amHost() ? `<button class="btn main wide" style="margin-top:14px" data-act="lobby">${t('again')}</button>` : `<p class="center muted">${t('hostRestart')}</p>`}`;
 }
@@ -1330,6 +1456,7 @@ function tick() {
     const s = Math.max(0, Math.ceil(ms / 1000));
     el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     el.classList.toggle('low', s <= 10);
+    if (s <= 5 && s > 0 && s !== lastTickS && view && view.phase === 'writing' && view.tellers.includes(view.me) && !view.myAnswer) { lastTickS = s; snd.play('tick'); }
   }
 }
 setInterval(tick, 250);
@@ -1341,6 +1468,7 @@ const handlers = {
   restore() { if (!needName()) return; try { hostCreate(JSON.parse(ssGet('bs_host')).S); } catch (e) { toast(t('failed')); } },
   copy() { const v = inviteLink(); navigator.clipboard?.writeText(v).then(() => toast(t('copied')), () => toast(v)); },
   lang(v) { ui.lang = v; lsSet('bs_lang', v); render(); },
+  snd() { snd.on = !snd.on; lsSet('bs_snd', snd.on ? '1' : '0'); if (snd.on) snd.play('join'); render(); },
   set(v, b) { act({ t: 'settings', s: { [b.dataset.k]: v } }); },
   pack(v) {
     const p = view.settings.packs.slice(), i = p.indexOf(v);
@@ -1370,7 +1498,9 @@ function needName() { ui.name = ui.name.trim(); if (!ui.name) { toast(t('needNam
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   e.preventDefault();
-  handlers[b.dataset.act]?.(b.dataset.v, b);
+  const a = b.dataset.act;
+  if (a === 'vote') snd.play('vote'); else if (a !== 'react' && a !== 'snd') snd.play('click');
+  handlers[a]?.(b.dataset.v, b);
 });
 document.addEventListener('input', e => {
   const k = e.target.dataset.bind; if (!k) return;
