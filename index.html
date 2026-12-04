@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
+<title>Правда или байка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#120d0a; --bg2:#1d1511; --card:#261c16; --card2:#30241c; --line:#4a382b;
+  --text:#f5e9dc; --muted:#b39c87; --amber:#ffb547; --pink:#ff4d8d; --teal:#3ee0b0;
+  --truth:#3ee0b0; --lie:#ff4d6d; --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Manrope,system-ui,sans-serif;min-height:100%}
+body{background:
+  radial-gradient(900px 500px at 50% -10%,#3a2316 0%,transparent 70%),
+  radial-gradient(600px 400px at 100% 100%,#2a1020 0%,transparent 70%),var(--bg);background-attachment:fixed}
+#app{max-width:720px;margin:0 auto;padding:16px 16px 110px}
+h1,h2,h3,.disp{font-family:"Russo One",Manrope,sans-serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+input,textarea{font:inherit;color:var(--text);background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;outline:none}
+input:focus,textarea:focus{border-color:var(--amber)}
+textarea{resize:vertical;min-height:110px}
+.muted{color:var(--muted)} .small{font-size:13px} .center{text-align:center}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .grow{flex:1}
+.stack>*+*{margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:800;transition:transform .08s,filter .15s;min-height:50px}
+.btn:active{transform:scale(.97)} .btn:hover{filter:brightness(1.15)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.main{background:linear-gradient(180deg,#ffc45e,#f29a1d);color:#2a1606;border:0;box-shadow:0 6px 24px #ffb54740}
+.btn.pink{background:linear-gradient(180deg,#ff6aa1,#e8336f);color:#fff;border:0}
+.btn.wide{width:100%}
+.btn.sm{padding:8px 12px;min-height:38px;font-size:14px;border-radius:11px}
+.logo{text-align:center;padding:28px 0 10px}
+.logo h1{font-size:44px;line-height:1;color:#ffd9a0;text-shadow:0 0 12px #ff9d2e,0 0 34px #ff6a00aa}
+.logo .neon{font-family:"Russo One";color:var(--pink);text-shadow:0 0 10px var(--pink),0 0 30px #ff4d8d88;letter-spacing:.2em;font-size:14px;margin-top:10px;animation:flick 6s infinite}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.3}95%{opacity:1}96%{opacity:.5}}
+.label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:6px}
+.code{font-family:"Russo One";font-size:56px;letter-spacing:.18em;color:var(--amber);text-shadow:0 0 20px #ffb54766;text-align:center;line-height:1.1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);font-weight:600;font-size:14px}
+.chip.on{background:var(--amber);color:#2a1606;border-color:var(--amber)}
+.chip.ro{pointer-events:none}
+.players{display:flex;flex-wrap:wrap;gap:8px}
+.pl{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-weight:600}
+.pl.off{opacity:.4}
+.ava{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#1a0f08;flex:none;font-size:14px}
+.ava.big{width:46px;height:46px;font-size:20px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.pill{padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14px}
+.timer{font-family:"Russo One";font-variant-numeric:tabular-nums}
+.timer.low{color:var(--lie);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.5}}
+.q{background:linear-gradient(160deg,#3b2a1e,#24190f);border:1px solid #6b4d34;border-radius:22px;padding:22px 20px;box-shadow:inset 0 1px 0 #ffffff14,0 10px 30px #0006}
+.q .txt{font-family:"Russo One";font-size:26px;line-height:1.2}
+.q.smallq .txt{font-size:18px}
+.packtag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+.role{border-radius:22px;padding:18px;text-align:center;border:2px solid}
+.role.truth{border-color:var(--truth);background:#3ee0b014;box-shadow:0 0 30px #3ee0b022}
+.role.lie{border-color:var(--lie);background:#ff4d6d14;box-shadow:0 0 30px #ff4d6d22}
+.role .big{font-family:"Russo One";font-size:36px;letter-spacing:.08em}
+.role.truth .big{color:var(--truth)} .role.lie .big{color:var(--lie)}
+.story{background:#f6ead8;color:#2b1a0e;border-radius:6px 22px 22px 22px;padding:20px;font-size:21px;font-weight:600;line-height:1.35;position:relative;box-shadow:0 12px 30px #0008;white-space:pre-wrap;word-wrap:break-word}
+.author{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vbtn{padding:20px 10px;border-radius:18px;font-family:"Russo One";font-size:22px;border:2px solid var(--line);background:var(--card)}
+.vbtn.truth.on{background:var(--truth);color:#062419;border-color:var(--truth)}
+.vbtn.lie.on{background:var(--lie);color:#2a0610;border-color:var(--lie)}
+.stamp{font-family:"Russo One";font-size:40px;text-align:center;letter-spacing:.1em;padding:8px;border:4px solid;border-radius:14px;transform:rotate(-4deg);display:inline-block;animation:stamp .35s cubic-bezier(.2,1.6,.4,1)}
+.stamp.truth{color:var(--truth);border-color:var(--truth)} .stamp.lie{color:var(--lie);border-color:var(--lie)}
+@keyframes stamp{from{transform:scale(2.4) rotate(-12deg);opacity:0}}
+.res{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.res:last-child{border:0}
+.delta{font-family:"Russo One";min-width:44px;text-align:right}
+.plus{color:var(--teal)} .minus{color:var(--lie)} .zero{color:var(--muted)}
+.board .res{padding:10px 0}
+.rank{font-family:"Russo One";width:26px;color:var(--muted)}
+.score{font-family:"Russo One";font-size:20px}
+.reacts{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#120d0aee 40%);z-index:5}
+.reacts button{font-size:26px;width:50px;height:50px;border-radius:50%;background:var(--card);border:1px solid var(--line)}
+.reacts button:active{transform:scale(.85)}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.fly{position:absolute;bottom:60px;font-size:40px;animation:fly 2.4s ease-out forwards}
+.fly small{display:block;font-size:11px;text-align:center;color:var(--text);font-weight:800;text-shadow:0 1px 3px #000}
+@keyframes fly{0%{transform:translateY(0) scale(.6);opacity:0}10%{opacity:1;transform:translateY(-40px) scale(1.1)}100%{transform:translateY(-70vh) scale(1);opacity:0}}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.mvp{cursor:pointer;transition:border-color .15s}
+.mvp.on{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
+.mvp.mine{opacity:.5;cursor:default}
+.tag{font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:6px;text-transform:uppercase}
+.tag.truth{background:#3ee0b026;color:var(--truth)} .tag.lie{background:#ff4d6d26;color:var(--lie)}
+.status{display:flex;gap:6px;flex-wrap:wrap}
+.status .pl{font-size:14px}
+.ok{color:var(--teal)}
+details summary{cursor:pointer;font-weight:800;list-style:none}
+details summary::-webkit-details-marker{display:none}
+ol.rules{padding-left:20px;margin:10px 0 0} ol.rules li{margin:6px 0}
+.crown{font-size:42px;text-align:center}
+.banner{padding:10px 14px;border-radius:12px;background:#ff4d6d22;border:1px solid var(--lie);font-weight:600}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media (max-width:420px){.q .txt{font-size:22px}.code{font-size:44px}.logo h1{font-size:36px}.story{font-size:19px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="fx"></div>
+<div id="toast"></div>
+<script>
+/* =====================================================================
+   ВОПРОСЫ — редактируй свободно. Каждая строка в кавычках = один вопрос.
+   ===================================================================== */
+const PACKS = {
+  fun: { name: 'Смешное', emoji: '😂', list: [
+    'Самая нелепая травма, которую ты получал',
+    'Самая тупая покупка, о которой ты жалеешь',
+    'Самый неловкий момент на работе или учёбе',
+    'Как ты однажды заблудился',
+    'Самая странная еда, которую ты пробовал',
+    'Случай, когда тебя с кем-то перепутали',
+    'Самый провальный подарок — подаренный или полученный',
+    'Как ты однажды опозорился перед незнакомыми людьми',
+    'Самая странная подработка или работа',
+    'Самый нелепый способ, которым ты что-то сломал',
+    'Твоя самая абсурдная ссора',
+    'Случай с животным, который пошёл не по плану',
+    'Как ты однажды попал не туда (не та квартира, не тот поезд, не тот праздник)',
+    'Самая глупая вещь, которую ты делал на спор',
+    'Твой худший кулинарный эксперимент',
+    'Сообщение, отправленное не тому человеку',
+    'Случай, когда ты врал и тебя спалили',
+    'Самое странное место, где ты засыпал',
+    'Как ты пытался выглядеть круто, а вышло наоборот',
+    'Самый странный сосед, который у тебя был',
+    'Самая нелепая причина, по которой ты опоздал',
+    'История из школы, которую до сих пор вспоминаешь',
+    'Самый странный сон, который ты помнишь',
+    'Случай в такси или общественном транспорте',
+    'Как ты что-то потерял и нашёл в самом неожиданном месте',
+    'Самый эпичный фейл в игре — настоящей или компьютерной',
+    'Что ты стащил в детстве',
+    'Как ты оказался у охраны, в полиции или у директора',
+    'Самый странный комплимент, который тебе делали',
+    'Случай, когда ты делал вид, что разбираешься в чём-то',
+    'Самый неудачный эксперимент с внешностью (стрижка, тату, цвет волос)',
+    'Самая нелепая покупка на маркетплейсе',
+    'Как ты однажды застрял (в лифте, в заборе, в ситуации)',
+    'Самое странное, что ты находил на улице',
+    'Случай, когда ты заржал в самый неподходящий момент',
+    'Самый странный подарок от родственников',
+    'Как тебя однажды развели или обманули',
+    'Самый абсурдный разговор с незнакомцем',
+    'Твоя худшая поездка или отпуск',
+    'Как ты сломал что-то чужое и скрыл это',
+    'Самый эпичный момент из ваших совместных игр',
+    'Самое странное, что ты делал от скуки',
+  ]},
+  spicy: { name: 'Острое 18+', emoji: '🌶️', list: [
+    'Самое неудачное свидание',
+    'Самый неловкий момент с бывшими',
+    'Самое странное место, где ты целовался',
+    'Как тебя однажды застукали',
+    'Самая безумная вещь, которую ты делал ночью',
+    'Самое неловкое, что ты говорил человеку, который нравился',
+    'Как ты кого-то отшил (или отшили тебя)',
+    'Самый стыдный поиск в твоём браузере',
+    'Самое безумное, что ты делал ради чьего-то внимания',
+    'Утро после вечеринки, которое ты не забудешь',
+    'Самая странная история из приложения для знакомств',
+    'Случай, когда ты флиртовал совершенно не с тем человеком',
+    'Самый неловкий подкат — твой или к тебе',
+    'Как ты проснулся не там, где засыпал',
+    'Самая дерзкая вещь, которую ты сказал начальнику или учителю',
+    'Самая большая ложь, которую ты говорил партнёру',
+    'Самое безрассудное, что ты сделал из-за ревности',
+    'Твоё самое стыдное ночное сообщение',
+    'Самая странная вечеринка, на которой ты был',
+    'Случай, когда ты нарушил закон (по мелочи… или нет)',
+    'Самая неловкая встреча с родителями партнёра',
+    'Самый неловкий момент в бане, сауне или на пляже',
+    'Тайная влюблённость, о которой никто не знал',
+    'Как ты сбежал со свидания',
+    'Самая странная вещь, которую ты делал в отношениях',
+    'Случай, когда тебя чуть не спалили на вранье',
+    'Самый безумный поступок в отпуске',
+    'Что ты творил, когда родителей не было дома',
+    'Самое смелое, что ты делал ради денег',
+    'Человек, перед которым ты до сих пор должен извиниться',
+    'Самый неловкий момент с соседями за стенкой',
+    'Самое неловкое, что видели твои родители',
+    'Самое странное предложение, которое тебе делали',
+    'Самый жёсткий розыгрыш, который ты устроил',
+    'Самая стыдная вещь, которую ты делал в 16',
+  ]},
+  deep: { name: 'По душам', emoji: '🕯️', list: [
+    'Момент, когда ты по-настоящему гордился собой',
+    'Человек, который сильно изменил твою жизнь',
+    'Решение, которое ты бы сейчас принял иначе',
+    'Самый страшный момент в твоей жизни',
+    'Когда ты последний раз плакал от счастья',
+    'Мечта из детства, которая сбылась (или нет)',
+    'Самый смелый поступок, который ты совершал',
+    'Совет, который ты запомнил навсегда',
+    'Место, куда ты хочешь вернуться',
+    'Случай, когда незнакомец тебе помог',
+    'Чему ты научился на собственной ошибке',
+    'Самый счастливый день, который ты помнишь',
+    'Чем бы ты занимался, если бы не надо было зарабатывать',
+    'Привычка, от которой ты избавился',
+    'Момент, когда ты понял, что стал взрослым',
+    'Что ты сделал ради друга, о чём он не знает',
+    'Самое тяжёлое расставание — с человеком, городом или работой',
+    'Вещь, которую ты хранишь много лет',
+    'Случай, когда ты рискнул и не пожалел',
+    'Самое странное совпадение в твоей жизни',
+    'Что тебя больше всего пугало в детстве',
+    'Момент, когда ты чуть не сдался, но не сдался',
+    'Самое тёплое воспоминание о семье',
+    'Случай, когда ты за кого-то заступился',
+    'Кем ты хотел стать в детстве и почему',
+    'Поступок, за который до сих пор стыдно',
+    'Лучший подарок, который ты когда-либо получал',
+    'Путешествие, которое тебя изменило',
+    'Как ты познакомился с кем-то из сегодняшней компании',
+    'Момент, когда ты был на волоске от беды',
+    'Твоё увлечение, о котором мало кто знает',
+    'Случай, когда ты кого-то сильно удивил',
+    'Что ты впервые сделал в этом году',
+    'Самое полезное, чему тебя научили родители',
+    'Чем ты гордишься, но редко рассказываешь',
+    'Встреча со знаменитостью или очень необычным человеком',
+    'Самая сумасшедшая бизнес-идея, которая у тебя была',
+    'Самое необычное, что ты умеешь',
+  ]},
+};
+
+/* ================================ утилиты ================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid = (n = 10) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const COLORS = ['#ffb547','#3ee0b0','#ff6aa1','#7cc4ff','#c49bff','#ffe066','#ff8a5c','#9be36b','#5ce1e6','#f4a3c0'];
+const CODE_CHARS = 'АБВГДЕЖИКЛМНПРСТУФХЦЧШЭЮЯ';
+const LAT = {А:'a',Б:'b',В:'v',Г:'g',Д:'d',Е:'e',Ж:'zh',И:'i',К:'k',Л:'l',М:'m',Н:'n',П:'p',Р:'r',С:'s',Т:'t',У:'u',Ф:'f',Х:'h',Ц:'c',Ч:'ch',Ш:'sh',Э:'ee',Ю:'yu',Я:'ya'};
+const PREFIX = 'pravda-ili-baika-v1-';
+const peerId = code => PREFIX + [...code].map(c => LAT[c] || c.toLowerCase()).join('');
+const genCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => CODE_CHARS[b % CODE_CHARS.length]).join('');
+const normCode = s => String(s || '').toUpperCase().replace(/Ё/g,'Е').replace(/[^А-Я]/g, '').slice(0, 4);
+const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const d = n % 10; if (n > 10 && n < 20) return c; if (d > 1 && d < 5) return b; if (d === 1) return a; return c; };
+const signed = n => n > 0 ? '+' + n : String(n);
+const LOCAL = new URLSearchParams(location.search).has('local'); // тест в нескольких вкладках без интернета
+
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+
+function showFx(e, name) {
+  const el = document.createElement('div');
+  el.className = 'fly';
+  el.style.left = (8 + Math.random() * 84) + 'vw';
+  el.innerHTML = esc(e) + (name ? `<small>${esc(name)}</small>` : '');
+  $('#fx').appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+/* ============================== кто я ============================== */
+const me = { id: sessionStorage.getItem('bs_id') || rid() };
+sessionStorage.setItem('bs_id', me.id);
+const ui = {
+  name: localStorage.getItem('bs_name') || '',
+  code: normCode(new URLSearchParams(location.search).get('room') || ''),
+  draft: '', custom: null, rules: false,
+};
+let view = null;         // что прислал хост
+let clockOffset = 0;     // hostNow - localNow
+let screen = 'home';     // home | connecting | game
+let isHost = false;
+let clientSend = null;   // клиент -> хост
+
+/* ============================== ХОСТ ============================== */
+let S = null;            // полное состояние игры (только у хоста)
+const conns = {};        // playerId -> send(msg)
+
+function newState(code) {
+  return {
+    code, hostId: me.id, phase: 'lobby', players: {}, order: [],
+    settings: { rounds: 3, packs: ['fun', 'spicy', 'deep'], tellers: 'auto', writeTime: 90, talkTime: 0, custom: '' },
+    round: 0, q: null, tellers: [], roles: {}, answers: {}, told: {}, used: {},
+    revealOrder: [], ri: 0, votes: {}, resolved: false, lastResult: null,
+    stories: [], mvp: {}, final: null, deadline: 0,
+  };
+}
+
+function hostAddPlayer(id, name, send) {
+  name = String(name || '').trim().slice(0, 16) || 'Гость';
+  let p = S.players[id];
+  if (!p) { // переподключение с другой вкладки/устройства под тем же именем
+    const ex = S.order.find(pid => !S.players[pid].on && S.players[pid].name.toLowerCase() === name.toLowerCase());
+    if (ex) { id = ex; p = S.players[ex]; }
+  }
+  if (!p) {
+    let n = name, k = 2;
+    while (S.order.some(pid => S.players[pid].name.toLowerCase() === n.toLowerCase())) n = name + ' ' + k++;
+    const used = S.order.map(pid => S.players[pid].color);
+    p = S.players[id] = { name: n, score: 0, delta: 0, color: COLORS.find(c => !used.includes(c)) || COLORS[S.order.length % COLORS.length], on: true };
+    S.order.push(id);
+  }
+  p.on = true;
+  if (send) conns[id] = send;
+  return id;
+}
+
+function online() { return S.order.filter(id => S.players[id].on); }
+
+function makeLink(send) { return { pid: null, send }; }
+function linkData(link, m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'hello') {
+    link.pid = hostAddPlayer(String(m.id || rid()), m.name, link.send);
+    seen[link.pid] = Date.now();
+    link.send({ t: 'you', id: link.pid });
+    pub(); return;
+  }
+  if (!link.pid || !S.players[link.pid]) return;
+  seen[link.pid] = Date.now();
+  if (!conns[link.pid]) { conns[link.pid] = link.send; S.players[link.pid].on = true; pub(); }
+  onMsg(link.pid, m);
+}
+const seen = {};
+function linkClose(link) {
+  if (link.pid && conns[link.pid] === link.send) {
+    delete conns[link.pid];
+    const p = S.players[link.pid]; if (p) p.on = false;
+    checkWritingDone();
+    pub();
+  }
+}
+
+function sendTo(id, m) { if (id === me.id) return handleFromHost(m); const s = conns[id]; if (s) try { s(m); } catch (e) {} }
+function sendAll(m) { for (const id of S.order) sendTo(id, m); }
+
+function pub() {
+  S.now = Date.now();
+  for (const id of S.order) if (id !== me.id && conns[id]) try { conns[id]({ t: 'state', s: viewFor(id) }); } catch (e) {}
+  view = viewFor(me.id); clockOffset = 0;
+  try { sessionStorage.setItem('bs_host', JSON.stringify({ S, at: Date.now() })); } catch (e) {}
+  render();
+}
+
+function viewFor(id) {
+  const v = {
+    phase: S.phase, code: S.code, hostId: S.hostId, me: id, now: S.now, deadline: S.deadline,
+    round: S.round, settings: S.settings, q: S.q, tellers: S.tellers,
+    players: S.order.map(pid => { const p = S.players[pid]; return { id: pid, name: p.name, score: p.score, delta: p.delta, color: p.color, on: p.on }; }),
+  };
+  if (S.phase === 'writing') {
+    v.answered = S.tellers.filter(t => S.answers[t]);
+    v.myRole = S.roles[id] || null;
+    v.myAnswer = S.answers[id] || '';
+  }
+  if (S.phase === 'reveal') {
+    const a = S.revealOrder[S.ri];
+    Object.assign(v, { ri: S.ri, rn: S.revealOrder.length, author: a, text: S.answers[a], resolved: S.resolved, voted: Object.keys(S.votes), myVote: S.votes[id] || null });
+    if (id === a) v.myRole = S.roles[a];
+    if (S.resolved) { v.role = S.roles[a]; v.votes = S.votes; v.result = S.lastResult; }
+  }
+  if (S.phase === 'mvp' || S.phase === 'final') {
+    v.stories = S.stories; v.mvpVoted = Object.keys(S.mvp); v.myMvp = S.mvp[id] ?? null; v.final = S.final;
+  }
+  return v;
+}
+
+function cleanSettings(s) {
+  const o = {};
+  if ('rounds' in s) o.rounds = Math.max(1, Math.min(10, parseInt(s.rounds) || 3));
+  if ('tellers' in s && ['auto', 'all', '2', '3', '4'].includes(String(s.tellers))) o.tellers = String(s.tellers);
+  if ('writeTime' in s && [45, 60, 90, 120, 180].includes(+s.writeTime)) o.writeTime = +s.writeTime;
+  if ('talkTime' in s && [0, 60, 90, 120, 180].includes(+s.talkTime)) o.talkTime = +s.talkTime;
+  if ('packs' in s && Array.isArray(s.packs)) o.packs = s.packs.filter(p => PACKS[p]);
+  if ('custom' in s) o.custom = String(s.custom).slice(0, 8000);
+  return o;
+}
+
+function customList() { return S.settings.custom.split('\n').map(x => x.trim()).filter(Boolean); }
+
+function pickQ() {
+  let pool = [];
+  for (const p of S.settings.packs) for (const t of PACKS[p].list) pool.push({ text: t, pack: p });
+  for (const t of customList()) pool.push({ text: t, pack: 'custom' });
+  if (!pool.length) pool = PACKS.fun.list.map(t => ({ text: t, pack: 'fun' }));
+  let fresh = pool.filter(q => !S.used[q.text]);
+  if (!fresh.length) { for (const q of pool) delete S.used[q.text]; fresh = pool; }
+  const q = fresh[Math.floor(Math.random() * fresh.length)];
+  S.used[q.text] = 1;
+  return q;
+}
+
+function tellerCount(n) {
+  const t = S.settings.tellers;
+  if (t === 'all') return n;
+  if (t === 'auto') return n <= 4 ? n : n <= 6 ? 3 : 4;
+  return Math.max(1, Math.min(+t, n));
+}
+
+function startRound() {
+  S.round++;
+  S.q = pickQ();
+  const on = online();
+  const n = tellerCount(on.length);
+  S.tellers = shuffle(on).sort((a, b) => (S.told[a] || 0) - (S.told[b] || 0)).slice(0, n);
+  for (const t of S.tellers) S.told[t] = (S.told[t] || 0) + 1;
+  S.roles = {};
+  for (const t of S.tellers) S.roles[t] = Math.random() < 0.5 ? 'truth' : 'lie';
+  S.answers = {};
+  for (const id of S.order) S.players[id].delta = 0;
+  S.phase = 'writing';
+  S.deadline = Date.now() + S.settings.writeTime * 1000;
+}
+
+function checkWritingDone() {
+  if (S.phase !== 'writing') return;
+  const waiting = S.tellers.filter(t => S.players[t]?.on && !S.answers[t]);
+  if (!waiting.length) startReveal();
+}
+
+function startReveal() {
+  S.revealOrder = shuffle(S.tellers.filter(t => S.answers[t]));
+  if (!S.revealOrder.length) { sendAll({ t: 'toast', msg: 'Никто не успел написать — новый вопрос!' }); endRound(); return; }
+  S.phase = 'reveal'; S.ri = 0; beginStory();
+}
+
+function beginStory() {
+  S.votes = {}; S.resolved = false; S.lastResult = null;
+  S.deadline = 0; // рассказываете сколько хотите
+}
+
+function resolve() {
+  const a = S.revealOrder[S.ri], role = S.roles[a];
+  const res = {}; let fooled = 0;
+  for (const [vid, v] of Object.entries(S.votes)) {
+    const ok = v.g === role;
+    const d = ok ? 1 : 0;
+    res[vid] = { ok, d };
+    if (S.players[vid]) { S.players[vid].score += d; S.players[vid].delta += d; }
+    if (!ok) fooled++;
+  }
+  S.players[a].score += fooled; S.players[a].delta += fooled;
+  res[a] = { d: fooled, fooled, author: true };
+  S.lastResult = res; S.resolved = true; S.deadline = 0;
+  S.stories.push({ a, name: S.players[a].name, color: S.players[a].color, text: S.answers[a], role, q: S.q.text, fooled, voters: Object.keys(S.votes).length, round: S.round });
+}
+
+function nextStory() {
+  S.ri++;
+  if (S.ri < S.revealOrder.length) beginStory(); else endRound();
+}
+
+function endRound() {
+  S.deadline = 0;
+  if (S.round >= S.settings.rounds) {
+    S.phase = 'mvp'; S.mvp = {};
+    if (S.stories.length < 2) finish();
+  } else S.phase = 'scores';
+}
+
+function finish() {
+  const cnt = {};
+  for (const i of Object.values(S.mvp)) cnt[i] = (cnt[i] || 0) + 1;
+  let best = null, bv = 0;
+  for (const [i, c] of Object.entries(cnt)) if (c > bv) { bv = c; best = +i; }
+  if (best !== null) { const st = S.stories[best]; if (S.players[st.a]) S.players[st.a].score += 2; }
+  S.final = { best, votes: bv };
+  S.phase = 'final';
+}
+
+function onMsg(from, m) {
+  const host = from === S.hostId;
+  const author = S.phase === 'reveal' ? S.revealOrder[S.ri] : null;
+  switch (m.t) {
+    case 'react':
+      if (typeof m.e === 'string' && m.e.length <= 4) sendAll({ t: 'fx', e: m.e, name: S.players[from]?.name });
+      return; // без перерисовки
+    case 'settings':
+      if (host && S.phase === 'lobby') Object.assign(S.settings, cleanSettings(m.s || {}));
+      break;
+    case 'start':
+      if (host && S.phase === 'lobby' && online().length >= 2) {
+        for (const id of S.order) { S.players[id].score = 0; S.players[id].delta = 0; }
+        S.round = 0; S.stories = []; S.told = {}; S.mvp = {}; S.final = null;
+        startRound();
+      }
+      break;
+    case 'answer':
+      if (S.phase === 'writing' && S.tellers.includes(from)) {
+        const t = String(m.text || '').trim().slice(0, 280);
+        if (t) { S.answers[from] = t; checkWritingDone(); }
+      }
+      break;
+    case 'reroll':
+      if (host && S.phase === 'writing') { S.q = pickQ(); S.answers = {}; S.deadline = Date.now() + S.settings.writeTime * 1000; sendAll({ t: 'toast', msg: 'Ведущий сменил вопрос' }); }
+      break;
+    case 'vote':
+      if (S.phase === 'reveal' && !S.resolved && from !== author && ['truth', 'lie'].includes(m.g)) {
+        S.votes[from] = { g: m.g };
+      }
+      break;
+    case 'reveal':
+      if (S.phase === 'reveal' && !S.resolved && (host || from === author)) resolve();
+      break;
+    case 'next':
+      if (S.phase === 'reveal' && S.resolved && (host || from === author)) nextStory();
+      break;
+    case 'nextRound':
+      if (host && S.phase === 'scores') startRound();
+      break;
+    case 'mvp': {
+      const i = parseInt(m.i);
+      if (S.phase === 'mvp' && S.stories[i] && S.stories[i].a !== from) {
+        S.mvp[from] = i;
+        if (online().every(id => S.mvp[id] !== undefined || S.stories.every(s => s.a === id))) finish();
+      }
+      break;
+    }
+    case 'finish':
+      if (host && S.phase === 'mvp') finish();
+      break;
+    case 'lobby':
+      if (host) { S.phase = 'lobby'; S.deadline = 0; }
+      break;
+    case 'skip': // ведущий пропускает фазу
+      if (host && S.phase === 'writing') startReveal();
+      break;
+    case 'kick':
+      if (host && m.id !== S.hostId && S.players[m.id]) {
+        sendTo(m.id, { t: 'kicked' });
+        delete S.players[m.id]; delete conns[m.id];
+        S.order = S.order.filter(x => x !== m.id);
+        S.tellers = S.tellers.filter(x => x !== m.id);
+        if (S.phase === 'reveal' && S.revealOrder.includes(m.id)) {
+          const cur = S.revealOrder[S.ri];
+          S.revealOrder = S.revealOrder.filter(x => x !== m.id);
+          if (cur === m.id) { if (S.ri < S.revealOrder.length) beginStory(); else endRound(); }
+          else S.ri = S.revealOrder.indexOf(cur);
+        }
+        checkWritingDone();
+      }
+      break;
+    default: return;
+  }
+  pub();
+}
+
+setInterval(() => {
+  if (!S || LOCAL) return;
+  let changed = false;
+  for (const id of S.order) {
+    if (id === me.id || !conns[id]) continue;
+    if (Date.now() - (seen[id] || 0) > 12000) { delete conns[id]; S.players[id].on = false; changed = true; continue; }
+    try { conns[id]({ t: 'hb' }); } catch (e) {}
+  }
+  if (changed) { checkWritingDone(); pub(); }
+}, 3000);
+
+setInterval(() => {
+  if (!S) return;
+  const now = Date.now();
+  if (S.phase === 'writing' && S.deadline && now > S.deadline) { startReveal(); pub(); }
+  else if (S.phase === 'reveal' && !S.resolved && S.deadline && now > S.deadline) { resolve(); pub(); }
+}, 400);
+
+/* ============================ сеть ============================ */
+let peer = null;
+
+function hostCreate(restore) {
+  isHost = true; screen = 'connecting'; render();
+  const code = restore ? restore.code : genCode();
+  if (restore) { S = restore; S.hostId = me.id; for (const id of S.order) if (id !== me.id) S.players[id].on = false; }
+  else S = newState(code);
+  if (!S.players[me.id]) hostAddPlayer(me.id, ui.name, null);
+  S.players[me.id].name = S.players[me.id].name || ui.name;
+
+  if (LOCAL) {
+    const bc = new BroadcastChannel('bs-' + code), links = {};
+    bc.onmessage = ev => {
+      const d = ev.data; if (!d || d.to !== 'host') return;
+      let l = links[d.from];
+      if (!l) l = links[d.from] = makeLink(msg => bc.postMessage({ to: d.from, msg }));
+      if (d.msg.t === 'bye') return linkClose(l);
+      linkData(l, d.msg);
+    };
+    screen = 'game'; pub(); return;
+  }
+
+  let tries = 0;
+  const open = () => {
+    peer = new Peer(peerId(S.code));
+    peer.on('open', () => { screen = 'game'; pub(); });
+    peer.on('connection', conn => {
+      const l = makeLink(msg => conn.send(msg));
+      conn.on('data', d => linkData(l, d));
+      conn.on('close', () => linkClose(l));
+      conn.on('error', () => linkClose(l));
+    });
+    peer.on('error', e => {
+      if (e.type === 'unavailable-id') {
+        peer.destroy();
+        if (restore && tries++ < 6) return setTimeout(open, 2000);  // старый id ещё не освободился
+        if (!restore && tries++ < 5) { S.code = genCode(); return open(); }
+        toast('Не получилось занять комнату'); screen = 'home'; render();
+      } else if (e.type === 'peer-unavailable') {
+        /* игнор */
+      } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
+        toast('Проблема с сетью: ' + e.type);
+        if (screen === 'connecting') { screen = 'home'; render(); }
+      }
+    });
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+  };
+  open();
+}
+
+let joinCode = '', retry = 0, retryT = null, hbT = null, lastSeen = 0;
+function clientJoin(code) {
+  isHost = false; joinCode = code; screen = 'connecting'; render();
+  const hello = () => ({ t: 'hello', id: me.id, name: ui.name });
+
+  if (LOCAL) {
+    const bc = new BroadcastChannel('bs-' + code), addr = me.id;
+    bc.onmessage = ev => { const d = ev.data; if (d && d.to === addr) handleFromHost(d.msg); };
+    clientSend = msg => bc.postMessage({ to: 'host', from: addr, msg });
+    addEventListener('beforeunload', () => clientSend({ t: 'bye' }));
+    clientSend(hello());
+    setTimeout(() => { if (screen === 'connecting') { toast('Комната не найдена'); screen = 'home'; render(); } }, 2500);
+    return;
+  }
+
+  let cur = null;
+  const connect = () => {
+    const conn = cur = peer.connect(peerId(code), { reliable: true });
+    let dead = false;
+    const fail = () => { if (dead || cur !== conn) return; dead = true; try { conn.close(); } catch (e) {} lost(); };
+    const openT = setTimeout(() => { if (!conn.open) fail(); }, 6000);
+    conn.on('open', () => { clearTimeout(openT); retry = 0; lastSeen = Date.now(); clientSend = msg => conn.send(msg); conn.send(hello()); });
+    conn.on('data', d => { if (cur === conn) { lastSeen = Date.now(); handleFromHost(d); } });
+    conn.on('close', fail);
+    conn.on('error', fail);
+    clearInterval(hbT);
+    let n = 0;
+    hbT = setInterval(() => {
+      if (!conn.open) return;
+      if (Date.now() - lastSeen > 9000) return fail();
+      if (++n % 3 === 0) try { conn.send({ t: 'hb' }); } catch (e) {}
+    }, 1000);
+  };
+  const lost = () => {
+    clientSend = null; cur = null;
+    if (screen === 'connecting') { toast('Комната ' + code + ' не найдена'); screen = 'home'; render(); return; }
+    if (screen !== 'game') return;
+    if (view && !view.lost) { view.lost = true; render(); }
+    clearTimeout(retryT);
+    if (retry++ < 60) retryT = setTimeout(connect, 2000);
+  };
+  if (peer && !peer.destroyed) connect();
+  else {
+    peer = new Peer();
+    peer.on('open', connect);
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+    peer.on('error', e => {
+      if (e.type === 'peer-unavailable') {
+        if (cur) { const c = cur; cur = null; try { c.close(); } catch (x) {} }
+        lost();
+      } else if (['network', 'server-error', 'socket-error'].includes(e.type)) toast('Проблема с сетью: ' + e.type);
+    });
+  }
+}
+
+function handleFromHost(m) {
+  if (!m) return;
+  if (m.t === 'state') {
+    view = m.s; clockOffset = m.s.now - Date.now();
+    if (screen !== 'game') { screen = 'game'; history.replaceState(null, '', '?room=' + view.code + (LOCAL ? '&local' : '')); sessionStorage.setItem('bs_joined', view.code); }
+    render();
+  } else if (m.t === 'you') { me.id = m.id; sessionStorage.setItem('bs_id', me.id); }
+  else if (m.t === 'fx') showFx(m.e, m.name);
+  else if (m.t === 'toast') toast(m.msg);
+  else if (m.t === 'kicked') { sessionStorage.removeItem('bs_joined'); toast('Тебя убрали из комнаты'); screen = 'home'; view = null; try { peer && peer.destroy(); } catch (e) {} peer = null; render(); }
+}
+
+function act(m) {
+  if (isHost) onMsg(me.id, m);
+  else if (clientSend) clientSend(m);
+  else toast('Нет связи с ведущим…');
+}
+
+/* ============================ отрисовка ============================ */
+const P = id => view.players.find(p => p.id === id) || { name: '???', color: '#777', score: 0 };
+const ava = (p, big) => `<div class="ava${big ? ' big' : ''}" style="background:${p.color}">${esc((p.name || '?')[0].toUpperCase())}</div>`;
+const plChip = (p, extra = '') => `<div class="pl${p.on === false ? ' off' : ''}">${ava(p)}<span>${esc(p.name)}</span>${extra}</div>`;
+const amHost = () => view && view.hostId === view.me;
+const timerEl = () => view.deadline ? `<span class="pill">⏱ <span class="timer" data-dl="${view.deadline}">…</span></span>` : '';
+const qCard = (small) => `<div class="q${small ? ' smallq' : ''}"><div class="packtag">${view.q.pack === 'custom' ? '✍️ Свой вопрос' : PACKS[view.q.pack].emoji + ' ' + PACKS[view.q.pack].name}</div><div class="txt">${esc(view.q.text)}</div></div>`;
+
+function render() {
+  const app = $('#app');
+  const a = document.activeElement, fid = a && a.id, s1 = a && a.selectionStart, s2 = a && a.selectionEnd;
+  let html = '';
+  if (screen === 'home') html = homeView();
+  else if (screen === 'connecting') html = `<div class="logo"><h1>Правда или байка</h1></div><div class="card center stack"><div class="disp" style="font-size:22px">Подключаемся…</div><div class="muted">Ставим чайник ☕</div></div>`;
+  else html = gameView();
+  app.innerHTML = html;
+  document.body.querySelector('.reacts')?.remove();
+  if (screen === 'game' && view && ['writing', 'reveal', 'scores', 'mvp', 'final'].includes(view.phase)) {
+    document.body.insertAdjacentHTML('beforeend', `<div class="reacts">${['😂', '😱', '🤨', '🔥', '👏', '🤡'].map(e => `<button data-act="react" data-v="${e}">${e}</button>`).join('')}</div>`);
+  }
+  if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { el.setSelectionRange(s1, s2); } catch (e) {} } }
+  tick();
+}
+
+function homeView() {
+  let saved = null;
+  try { const s = JSON.parse(sessionStorage.getItem('bs_host') || 'null'); if (s && Date.now() - s.at < 3 * 3600e3 && (s.S.phase !== 'lobby' || s.S.order.length > 1)) saved = s; } catch (e) {}
+  return `
+  <div class="logo"><h1>Правда<br>или байка</h1><div class="neon">САДИСЬ, РАССКАЖИ</div></div>
+  <div class="card stack">
+    <div><div class="label">Как тебя звать</div><input id="name" data-bind="name" maxlength="16" placeholder="Имя" value="${esc(ui.name)}" autocomplete="off"></div>
+    <button class="btn main wide" data-act="create">☕ Создать комнату</button>
+    <hr>
+    <div class="label">Или зайти к друзьям</div>
+    <div class="row"><input id="code" class="grow" data-bind="code" maxlength="4" placeholder="КОД" value="${esc(ui.code)}" style="text-transform:uppercase;letter-spacing:.2em;font-family:'Russo One';font-size:22px;text-align:center;flex:1;min-width:0" autocomplete="off"><button class="btn pink" data-act="join">Зайти</button></div>
+    ${saved ? `<button class="btn wide" data-act="restore">↩️ Вернуть свою комнату${esc(saved.S.code)}</button>` : ''}
+  </div>
+  <div class="card" style="margin-top:12px">
+    <details ${ui.rules ? 'open' : ''} id="rulesd"><summary>📜 Как играть</summary>${rulesHtml()}</details>
+  </div>
+  ${LOCAL ? '<p class="small muted center">Локальный режим (вкладки одного браузера)</p>' : ''}`;
+}
+
+function rulesHtml() {
+  return `<ol class="rules">
+    <li>Каждый раунд — вопрос-тема. Рассказчики тайно получают карту: <b style="color:var(--truth)">ПРАВДА</b> или <b style="color:var(--lie)">ВРАНЬЁ</b>.</li>
+    <li>Правда — пишешь реальную историю из жизни. Враньё — сочиняешь, но так, чтобы поверили.</li>
+    <li>Истории открываются по одной. Автор рассказывает подробности <b>голосом</b>, остальные допрашивают.</li>
+    <li>Остальные голосуют: «правда» или «враньё». Угадал — +1.</li>
+    <li>Автор получает +1 за каждого, кто ошибся.</li>
+    <li>В конце выбираете «Историю вечера» — её автору +2.</li>
+  </ol>
+  <p class="small muted">Голос — в Дискорде как обычно. Игра — просто подсказка, поводы и счёт. Главное — болтать.</p>`;
+}
+
+function gameView() {
+  const v = view;
+  let h = '';
+  if (v.lost) h += `<div class="banner" style="margin-bottom:12px">Связь с ведущим потеряна, переподключаемся…</div>`;
+  switch (v.phase) {
+    case 'lobby': h += lobbyView(); break;
+    case 'writing': h += writingView(); break;
+    case 'reveal': h += revealView(); break;
+    case 'scores': h += scoresView(); break;
+    case 'mvp': h += mvpView(); break;
+    case 'final': h += finalView(); break;
+  }
+  return h;
+}
+
+function topBar(left) {
+  return `<div class="top"><div class="pill">${left}</div><div class="row" style="gap:6px">${timerEl()}<span class="pill">🚪 ${esc(view.code)}</span></div></div>`;
+}
+
+function lobbyView() {
+  const v = view, s = v.settings, host = amHost();
+  if (ui.custom === null) ui.custom = s.custom;
+  const ch = (k, val, label) => `<button class="chip${String(s[k]) === String(val) ? ' on' : ''}${host ? '' : ' ro'}" data-act="set" data-k="${k}" data-v="${val}">${label}</button>`;
+  const n = v.players.filter(p => p.on).length;
+  const link = location.protocol.startsWith('http') ? location.origin + location.pathname + '?room=' + v.code + (LOCAL ? '&local' : '') : '';
+  return `
+  <div class="card stack center">
+    <div class="label">Код комнаты</div>
+    <div class="code">${esc(v.code)}</div>
+    ${link ? `<button class="btn sm" data-act="copy" data-v="${esc(link)}">📋 Скопировать ссылку-приглашение</button>` : `<div class="small muted">Друзья открывают этот же файл и вводят код</div>`}
+  </div>
+  <div class="card stack" style="margin-top:12px">
+    <div class="label">В комнате (${n})</div>
+    <div class="players">${v.players.map(p => plChip(p, (p.id === v.hostId ? ' 👑' : '') + (host && p.id !== v.hostId ? ` <button class="small muted" data-act="kick" data-v="${p.id}" title="Убрать">✕</button>` : ''))).join('')}</div>
+  </div>
+  <div class="card stack" style="margin-top:12px">
+    <div class="label">Настройки ${host ? '' : '(выбирает ведущий)'}</div>
+    <div><div class="small muted">Темы вопросов</div><div class="chips" style="margin-top:6px">
+      ${Object.entries(PACKS).map(([k, p]) => `<button class="chip${s.packs.includes(k) ? ' on' : ''}${host ? '' : ' ro'}" data-act="pack" data-v="${k}">${p.emoji} ${p.name}</button>`).join('')}
+    </div></div>
+    <div><div class="small muted">Раундов</div><div class="chips" style="margin-top:6px">${[2, 3, 4, 5, 6].map(x => ch('rounds', x, x)).join('')}</div></div>
+    <div><div class="small muted">Рассказчиков за раунд <span title="Остальные — судьи">(остальные — судьи)</span></div><div class="chips" style="margin-top:6px">${ch('tellers', 'auto', 'Авто')}${ch('tellers', 'all', 'Все')}${ch('tellers', '2', '2')}${ch('tellers', '3', '3')}${ch('tellers', '4', '4')}</div>
+      <div class="small muted" style="margin-top:4px">Авто: до 4 игроков — все, 5–6 — трое, 7+ — четверо. Чтобы никто не скучал в ожидании.</div></div>
+    <div><div class="small muted">Время написать историю</div><div class="chips" style="margin-top:6px">${[45, 60, 90, 120, 180].map(x => ch('writeTime', x, x < 60 ? x + ' с' : (x / 60) + ' мин')).join('')}</div></div>
+    ${host ? `<div><div class="small muted">Свои вопросы (по одному на строку) — добавятся в колоду</div><textarea id="custom" data-bind="custom" data-commit="custom" placeholder="Самый странный момент на нашей прошлой встрече&#10;…" style="margin-top:6px;min-height:80px">${esc(ui.custom)}</textarea></div>`
+           : (s.custom.trim() ? `<div class="small muted">+ ${s.custom.split('\n').filter(x => x.trim()).length} своих вопросов</div>` : '')}
+  </div>
+  <div style="margin-top:14px">
+    ${host ? `<button class="btn main wide" data-act="start" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'Ждём хотя бы ещё одного…' : '🔔 Начинаем!'}</button>` : `<div class="card center muted">Ведущий скоро начнёт. Пока можно почитать правила 👇</div>`}
+  </div>
+  <div class="card" style="margin-top:12px"><details id="rulesd" ${ui.rules ? 'open' : ''}><summary>📜 Как играть</summary>${rulesHtml()}</details></div>`;
+}
+
+function writingView() {
+  const v = view, teller = v.tellers.includes(v.me), host = amHost();
+  let h = topBar(`Раунд ${v.round}/${v.settings.rounds}`) + qCard();
+  if (teller) {
+    const truth = v.myRole === 'truth';
+    h += `<div class="role ${v.myRole}" style="margin-top:14px">
+      <div class="small muted">твоя тайная карта</div>
+      <div class="big">${truth ? 'ПРАВДА' : 'ВРАНЬЁ'}</div>
+      <div>${truth ? 'Напиши реальную историю из своей жизни. Чем невероятнее — тем лучше.' : 'Придумай историю так, чтобы поверили. Готовься отвечать на каверзные вопросы!'}</div>
+    </div>`;
+    if (v.myAnswer) {
+      h += `<div class="card" style="margin-top:14px"><div class="label">Отправлено ✓</div><div style="white-space:pre-wrap">${esc(v.myAnswer)}</div></div>
+      <p class="center muted">Ждём остальных. Продумай детали — тебя будут допрашивать 😏</p>`;
+    } else {
+      h += `<div style="margin-top:14px"><textarea id="draft" data-bind="draft" maxlength="280" placeholder="Коротко, в 1–3 предложения. Подробности расскажешь голосом.">${esc(ui.draft)}</textarea>
+      <div class="row" style="margin-top:8px"><span class="small muted grow"><span id="cnt">${ui.draft.length}</span>/280</span><button class="btn main" data-act="send">Отправить</button></div></div>`;
+    }
+  } else {
+    h += `<div class="card center stack" style="margin-top:14px">
+      <div class="disp" style="font-size:22px">⚖️ В этом раунде ты судья</div>
+      <div class="muted">Пока рассказчики пишут — а у вас самих что было на эту тему? Обсудите!</div></div>`;
+  }
+  h += `<div class="label" style="margin-top:16px">Рассказчики</div><div class="status">${v.tellers.map(t => plChip(P(t), v.answered.includes(t) ? ' <span class="ok">✓</span>' : ' ✍️')).join('')}</div>`;
+  if (host) h += `<div class="row" style="margin-top:14px"><button class="btn sm" data-act="reroll">🔄 Другой вопрос</button><button class="btn sm" data-act="skip">⏭ Хватит ждать</button></div>`;
+  return h;
+}
+
+function revealView() {
+  const v = view, a = P(v.author), mine = v.author === v.me, host = amHost();
+  let h = topBar(`Раунд ${v.round}/${v.settings.rounds} · история ${v.ri + 1}/${v.rn}`) + qCard(true);
+  h += `<div style="margin-top:16px"><div class="author">${ava(a, true)}<div><div class="disp" style="font-size:20px">${esc(a.name)}</div><div class="small muted">${v.resolved ? 'рассказал(а)' : '🎤 рассказывает…'}</div></div></div>
+        <div class="story">${esc(v.text)}</div></div>`;
+  const others = v.players.filter(p => p.id !== v.author && p.on);
+  if (!v.resolved) {
+    if (mine) {
+      h += `<div class="role ${v.myRole}" style="margin-top:14px"><div class="small muted">это твоя история, и она —</div><div class="big">${v.myRole === 'truth' ? 'ПРАВДА' : 'ВРАНЬЁ'}</div>
+        <div>Рассказывай подробности и держи лицо. Отвечай на вопросы. Вскрывайся, когда все проголосуют.</div></div>`;
+    } else {
+      const mv = v.myVote;
+      h += `<p class="muted center" style="margin:14px 0 10px">Допрашивайте рассказчика! Можно менять голос до вскрытия.</p>
+        <div class="vote"><button class="vbtn truth${mv && mv.g === 'truth' ? ' on' : ''}" data-act="vote" data-v="truth">ПРАВДА</button><button class="vbtn lie${mv && mv.g === 'lie' ? ' on' : ''}" data-act="vote" data-v="lie">ВРАНЬЁ</button></div>`;
+    }
+    h += `<div class="label" style="margin-top:16px">Голоса ${v.voted.length}/${others.length}</div><div class="status">${others.map(p => plChip(p, v.voted.includes(p.id) ? ' <span class="ok">✓</span>' : ' 🤔')).join('')}</div>`;
+    if (mine || host) h += `<button class="btn ${v.voted.length >= others.length ? 'main' : ''} wide" style="margin-top:14px" data-act="reveal">🃏 Вскрыть${v.voted.length < others.length ? ' (не все проголосовали)' : ''}</button>`;
+  } else {
+    const r = v.result, au = r[v.author];
+    h += `<div class="center" style="margin:22px 0 10px"><div class="stamp ${v.role}">${v.role === 'truth' ? 'ПРАВДА' : 'ВРАНЬЁ'}</div></div>`;
+    h += `<div class="card"><div class="res">${ava(a)}<div class="grow"><b>${esc(a.name)}</b> <span class="small muted">обвёл(а) ${au.fooled} ${plural(au.fooled, 'человека', 'человек', 'человек')}</span></div><div class="delta ${au.d > 0 ? 'plus' : 'zero'}">${signed(au.d)}</div></div>`;
+    for (const [vid, vt] of Object.entries(v.votes)) {
+      const p = P(vid), rr = r[vid];
+      h += `<div class="res">${ava(p)}<div class="grow">${esc(p.name)} <span class="tag ${vt.g}">${vt.g === 'truth' ? 'правда' : 'враньё'}</span></div><div class="delta ${rr.d > 0 ? 'plus' : 'zero'}">${rr.ok ? '✓ ' : '✗ '}${signed(rr.d)}</div></div>`;
+    }
+    if (!Object.keys(v.votes).length) h += `<div class="muted small">Никто не голосовал</div>`;
+    h += `</div>`;
+    if (mine || host) h += `<button class="btn main wide" style="margin-top:14px" data-act="next">${v.ri + 1 < v.rn ? 'Следующая история →' : 'Итоги раунда →'}</button>`;
+    else h += `<p class="center muted">${esc(a.name)} или ведущий переключит дальше</p>`;
+  }
+  return h;
+}
+
+function board(showDelta) {
+  const ps = view.players.slice().sort((a, b) => b.score - a.score);
+  return `<div class="card board">${ps.map((p, i) => `<div class="res"><div class="rank">${i + 1}</div>${ava(p)}<div class="grow"><b>${esc(p.name)}</b>${p.on ? '' : ' <span class="small muted">(вышел)</span>'}</div>${showDelta && p.delta ? `<span class="small ${p.delta > 0 ? 'plus' : 'minus'}">${signed(p.delta)}</span>` : ''}<div class="score">${p.score}</div></div>`).join('')}</div>`;
+}
+
+function scoresView() {
+  return topBar(`Раунд ${view.round}/${view.settings.rounds} позади`) +
+    `<h2 style="margin:6px 0 12px">Счёт</h2>` + board(true) +
+    (amHost() ? `<button class="btn main wide" style="margin-top:14px" data-act="nextRound">🔔 Раунд ${view.round + 1}</button>` : `<p class="center muted">Ведущий запустит следующий раунд. Самое время обсудить, кто как спалился 😄</p>`);
+}
+
+function mvpView() {
+  const v = view;
+  const others = v.players.filter(p => p.on);
+  return topBar('Финал') + `<h2 style="margin:6px 0 4px">История вечера</h2><p class="muted" style="margin:0 0 12px">Голосуй за лучшую (не свою). Автору +2.</p>` +
+    v.stories.map((s, i) => {
+      const mine = s.a === v.me;
+      return `<div class="card mvp${v.myMvp === i ? ' on' : ''}${mine ? ' mine' : ''}" ${mine ? '' : `data-act="mvp" data-v="${i}"`} style="margin-bottom:10px">
+        <div class="row" style="margin-bottom:6px">${ava(s)}<b class="grow">${esc(s.name)}</b><span class="tag ${s.role}">${s.role === 'truth' ? 'правда' : 'враньё'}</span></div>
+        <div class="small muted">${esc(s.q)}</div><div style="margin-top:4px;white-space:pre-wrap">${esc(s.text)}</div></div>`;
+    }).join('') +
+    `<div class="label" style="margin-top:12px">Проголосовали ${v.mvpVoted.length}/${others.length}</div>` +
+    (amHost() ? `<button class="btn main wide" style="margin-top:10px" data-act="finish">🏆 Подвести итоги</button>` : '');
+}
+
+function finalView() {
+  const v = view, ps = v.players.slice().sort((a, b) => b.score - a.score), w = ps[0];
+  const st = v.final && v.final.best !== null ? v.stories[v.final.best] : null;
+  return `<div class="crown" style="margin-top:20px">🏆</div>
+    <h1 class="center" style="font-size:30px">${esc(w.name)}</h1>
+    <p class="center muted" style="margin-top:4px">лучший лжец и детектор лжи вечера — ${w.score} ${plural(w.score, 'очко', 'очка', 'очков')}</p>
+    ${st ? `<div class="card" style="margin:16px 0;border-color:var(--amber)"><div class="label">⭐ История вечера (${v.final.votes} ${plural(v.final.votes, 'голос', 'голоса', 'голосов')})</div>
+      <div class="row" style="margin:6px 0">${ava(st)}<b class="grow">${esc(st.name)}</b><span class="tag ${st.role}">${st.role === 'truth' ? 'правда' : 'враньё'}</span></div>
+      <div style="white-space:pre-wrap">${esc(st.text)}</div></div>` : ''}
+    ${board(false)}
+    ${amHost() ? `<button class="btn main wide" style="margin-top:14px" data-act="lobby">🔁 Ещё партию</button>` : `<p class="center muted">Ведущий может начать новую партию</p>`}`;
+}
+
+function tick() {
+  for (const el of document.querySelectorAll('.timer')) {
+    const ms = +el.dataset.dl - (Date.now() + clockOffset);
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    el.classList.toggle('low', s <= 10);
+  }
+}
+setInterval(tick, 250);
+
+/* ============================ события ============================ */
+let lastPhaseKey = '';
+const handlers = {
+  create() { if (!needName()) return; hostCreate(null); },
+  join() { if (!needName()) return; const c = normCode(ui.code); if (c.length !== 4) return toast('Код — 4 буквы'); clientJoin(c); },
+  restore() { if (!needName()) return; try { hostCreate(JSON.parse(sessionStorage.getItem('bs_host')).S); } catch (e) { toast('Не вышло'); } },
+  copy(v) { navigator.clipboard?.writeText(v).then(() => toast('Ссылка скопирована — кидай в Дискорд'), () => toast(v)); },
+  set(v, b) { act({ t: 'settings', s: { [b.dataset.k]: v } }); },
+  pack(v) { const p = view.settings.packs.slice(); const i = p.indexOf(v); i >= 0 ? p.splice(i, 1) : p.push(v); act({ t: 'settings', s: { packs: p } }); },
+  start() { act({ t: 'settings', s: { custom: ui.custom || '' } }); act({ t: 'start' }); },
+  send() { const t = ui.draft.trim(); if (!t) return toast('Напиши хоть что-нибудь 🙂'); act({ t: 'answer', text: t }); },
+  reroll() { act({ t: 'reroll' }); },
+  skip() { act({ t: 'skip' }); },
+  vote(v) { act({ t: 'vote', g: v }); },
+  reveal() { act({ t: 'reveal' }); },
+  next() { act({ t: 'next' }); },
+  nextRound() { act({ t: 'nextRound' }); },
+  mvp(v) { act({ t: 'mvp', i: +v }); },
+  finish() { act({ t: 'finish' }); },
+  lobby() { act({ t: 'lobby' }); },
+  kick(v) { const p = P(v); if (confirm('Убрать ' + p.name + '?')) act({ t: 'kick', id: v }); },
+  react(v) { if (isHost) onMsg(me.id, { t: 'react', e: v }); else if (clientSend) clientSend({ t: 'react', e: v }); },
+};
+function needName() { ui.name = ui.name.trim(); if (!ui.name) { toast('Сначала имя'); $('#name')?.focus(); return false; } localStorage.setItem('bs_name', ui.name); return true; }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  e.preventDefault();
+  handlers[b.dataset.act]?.(b.dataset.v, b);
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset.bind; if (!k) return;
+  ui[k] = k === 'code' ? normCode(e.target.value) : e.target.value;
+  if (k === 'code' && e.target.value !== ui.code) e.target.value = ui.code;
+  if (k === 'draft') { const c = $('#cnt'); if (c) c.textContent = ui.draft.length; }
+});
+document.addEventListener('change', e => { if (e.target.dataset.commit === 'custom') act({ t: 'settings', s: { custom: ui.custom } }); });
+document.addEventListener('toggle', e => { if (e.target.id === 'rulesd') ui.rules = e.target.open; }, true);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.target.id === 'name' || e.target.id === 'code') { e.preventDefault(); (e.target.id === 'code' || ui.code.length === 4) ? handlers.join() : handlers.create(); }
+    else if (e.target.id === 'draft') { e.preventDefault(); handlers.send(); }
+  }
+});
+
+// сбрасываем черновик при смене раунда
+const _render = render;
+render = function () {
+  if (view) {
+    const key = view.phase + ':' + view.round + ':' + (view.q && view.q.text);
+    if (key !== lastPhaseKey) { if (view.phase === 'writing') ui.draft = ''; if (view.phase === 'lobby') ui.custom = null; lastPhaseKey = key; }
+  }
+  _render();
+};
+
+// обновил страницу посреди игры — заходим обратно сами
+if (ui.code && ui.name && sessionStorage.getItem('bs_joined') === ui.code) clientJoin(ui.code);
+else render();
+</script>
+</body>
+</html>
