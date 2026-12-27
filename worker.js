@@ -6,11 +6,15 @@ const HB = 2000;                 // пульс для браузеров
 const DEAD = 14000;              // столько молчит вкладка — считаем, что связь пропала
 const KEEP = 10 * 60 * 1000;     // столько ждём ведущего, если он пропал
 const IDLE = 3 * 3600 * 1000;    // столько в комнате ничего не происходит — отпускаем, чтобы не тратить лимит
+// голосовой ввод: сколько секунд речи распознаём, чтобы бесплатного лимита хватило всем
+const STT_ONE = 46, STT_ROOM = 40 * 60, STT_IP = 40 * 60, STT_DAY = 190 * 60; // одна запись, комната, один адрес в сутки, все вместе в сутки (бесплатно около 214 минут)
+const STT_BYTES = 44 + STT_ONE * 32000;
 const MAX_GUESTS = 24, MAX_MSG = 128 * 1024, MAX_MSGS_10S = 200;
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/stt') return stt(req, env, url);
     if (url.pathname !== '/ws') return new Response('not found', { status: 404 });
     if (req.headers.get('upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
     const code = (url.searchParams.get('room') || '').toUpperCase();
@@ -19,17 +23,51 @@ export default {
   },
 };
 
+// Запись истории приходит сюда, сразу уходит в распознавание и нигде не сохраняется.
+// Принимаем её только со страницы игры и только по разовому ключу, который выдала комната.
+async function stt(req, env, url) {
+  const from = req.headers.get('origin') || '', own = from === url.origin || from === 'https://mess021.github.io' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(from);
+  const head = own ? { 'access-control-allow-origin': from, 'access-control-allow-headers': 'content-type', 'cache-control': 'no-store', vary: 'origin' } : { 'cache-control': 'no-store' };
+  const say = (o, status = 200) => Response.json(o, { status, headers: head });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: head });
+  const code = (url.searchParams.get('room') || '').toUpperCase();
+  if (!own || req.method !== 'POST' || !/^[A-Z]{4}$/.test(code)) return say({ error: 'no' }, 403);
+  if (!env.AI) return say({ error: 'off' }, 503);
+  if (+(req.headers.get('content-length') || 0) > STT_BYTES) return say({ error: 'long' }, 413);
+  const body = await req.arrayBuffer();
+  if (body.byteLength > STT_BYTES) return say({ error: 'long' }, 413);
+  // адрес нужен только для суточного счётчика, поэтому дальше идёт не он сам, а отпечаток, который меняется каждый день
+  const mark = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(new Date().toISOString().slice(0, 10) + (req.headers.get('cf-connecting-ip') || 'x') + url.host))).slice(0, 8).join('');
+  const q = new URLSearchParams({ key: url.searchParams.get('key') || '', lang: url.searchParams.get('lang') === 'en' ? 'en' : 'ru', ip: mark });
+  const r = await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://room/stt?' + q, { method: 'POST', body });
+  return say(await r.json(), r.status);
+}
+// ждём обычный звук 16 кГц, моно, 16 бит: по размеру точно известна длина
+function wavSeconds(b) {
+  if (b.byteLength < 44) return 0;
+  const v = new DataView(b), tag = o => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+  if (tag(0) !== 'RIFF' || tag(8) !== 'WAVE' || v.getUint16(20, true) !== 1 || v.getUint16(22, true) !== 1 || v.getUint32(24, true) !== 16000 || v.getUint32(28, true) !== 32000) return 0;
+  return (b.byteLength - 44) / 32000;
+}
+function base64(b) { const a = new Uint8Array(b); let s = ''; for (let i = 0; i < a.length; i += 8190) s += btoa(String.fromCharCode(...a.subarray(i, i + 8190))); return s; } // 8190 делится на 3, куски склеиваются без зазоров
+
 const send = (c, o) => { if (c) try { c.ws.send(JSON.stringify(o)); } catch (e) {} };
 
 export class Room {
-  constructor() {
+  constructor(ctx, env) {
+    this.ctx = ctx; this.env = env || {};
+    this.keys = new Map();     // разовые ключи на распознавание: ключ -> { c, at }
+    this.spoken = 0; this.working = 0;
     this.all = new Set();      // все сокеты: { ws, role, cid, seen, n }
     this.guests = new Map();   // cid -> игрок
     this.host = null; this.token = null;
     this.goneAt = 0; this.busyAt = 0; this.beat = 0; this.seq = 0; this.timer = null;
   }
 
-  fetch() {
+  async fetch(req) {
+    const url = new URL(req.url);
+    if (url.hostname === 'room' && url.pathname === '/stt') return this.stt(req, url);
+    if (url.hostname === 'room' && url.pathname === '/meter') return this.meter(url);
     const [client, ws] = Object.values(new WebSocketPair());
     ws.accept();
     const c = { ws, role: null, cid: null, seen: Date.now(), n: 0 };
@@ -50,6 +88,7 @@ export class Room {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m !== 'object' || m.op === 'p') return;
     if (!c.role) return this.hello(c, m);
+    if (m.op === 'mic') return this.key(c);
     if (m.op !== 'm') return;
     this.busyAt = c.seen;
     if (c.role === 'guest') send(this.host, { op: 'm', c: c.cid, d: m.d });
@@ -65,15 +104,56 @@ export class Room {
       const old = this.host;
       this.token = token; this.host = c; this.goneAt = 0; this.busyAt = Date.now(); c.role = 'host';
       if (old) { old.role = 'old'; this.end(old, 4001, 'replaced'); } // ведущий открыл комнату в другой вкладке
-      send(c, { op: 'ok' });
+      send(c, { op: 'ok', mic: !!this.env.AI });
       for (const g of this.guests.values()) send(g, { op: 'host', on: true }); // игроки представятся заново
     } else if (m.op === 'join') {
       if (!this.token) return refuse('noroom', 4005);
       if (this.guests.size >= MAX_GUESTS) return refuse('full', 4004);
       c.role = 'guest'; c.cid = 'c' + (++this.seq);
       this.guests.set(c.cid, c);
-      send(c, { op: 'ok', on: !!this.host });
+      send(c, { op: 'ok', on: !!this.host, mic: !!this.env.AI });
     } else this.end(c, 4000, 'bad hello');
+  }
+
+  // разовый ключ получает только тот, кто сидит в комнате с ведущим
+  key(c) {
+    const now = Date.now();
+    for (const [k, v] of this.keys) if (now - v.at > 90000 || v.c === c) this.keys.delete(k);
+    if (!this.env.AI || !this.host) return send(c, { op: 'mic', key: null });
+    const k = crypto.randomUUID(); this.keys.set(k, { c, at: now }); send(c, { op: 'mic', key: k });
+  }
+
+  async stt(req, url) {
+    const say = (o, status = 200) => Response.json(o, { status }), k = url.searchParams.get('key'), t = this.keys.get(k);
+    this.keys.delete(k);
+    if (!t || Date.now() - t.at > 90000 || !this.all.has(t.c)) return say({ error: 'key' }, 403);
+    const body = await req.arrayBuffer(), sec = wavSeconds(body);
+    if (sec < .3 || sec > STT_ONE) return say({ error: 'bad' }, 400);
+    if (this.working >= 6) return say({ error: 'busy' }, 429);
+    if (this.spoken + sec > STT_ROOM) return say({ error: 'limit' }, 429);
+    this.working++; this.spoken += sec;
+    try {
+      const ok = await (await this.env.ROOM.get(this.env.ROOM.idFromName('!meter')).fetch('https://room/meter?' + new URLSearchParams({ ip: url.searchParams.get('ip'), sec: sec.toFixed(1) }))).json();
+      if (!ok.ok) return say({ error: 'limit' }, 429);
+      const run = this.env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: base64(body), task: 'transcribe', language: url.searchParams.get('lang'), vad_filter: true, condition_on_previous_text: false });
+      const r = await Promise.race([run, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 25000))]);
+      return say({ text: String(r && r.text || '').trim().slice(0, 2000) });
+    } catch (e) {
+      const m = String(e && e.message || e);
+      return say({ error: /neuron|allocation|4006|quota/i.test(m) ? 'limit' : 'fail' }, 502);
+    } finally { this.working--; }
+  }
+
+  // общий счётчик на сутки: одна комната с особым именем считает секунды речи всех и каждого адреса
+  async meter(url) {
+    const day = new Date().toISOString().slice(0, 10), ip = url.searchParams.get('ip'), sec = +url.searchParams.get('sec') || 0;
+    let m = this.m || await this.ctx.storage.get('meter');
+    if (!m || m.day !== day) m = { day, all: 0, ip: {} };
+    this.m = m;
+    if (m.all + sec > STT_DAY || (m.ip[ip] || 0) + sec > STT_IP) return Response.json({ ok: false });
+    m.all += sec; m.ip[ip] = (m.ip[ip] || 0) + sec;
+    await this.ctx.storage.put('meter', m);
+    return Response.json({ ok: true });
   }
 
   bye(c) {

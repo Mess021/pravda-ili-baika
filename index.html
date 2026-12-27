@@ -166,6 +166,13 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .reveal .bar,.reveal .dock{position:relative;z-index:2}.reveal .dock{position:sticky}
 .enter .topic{animation:up .35s backwards}.enter .card{animation:turn .5s .15s cubic-bezier(.3,1.3,.5,1) backwards}.enter .tell .who{animation:up .3s backwards}.enter .tell .bubble{animation:grow .4s .15s cubic-bezier(.2,1.4,.4,1) backwards;transform-origin:30px 0}
 @keyframes turn{from{transform:perspective(700px) rotateX(-80deg);opacity:0}}@keyframes grow{from{transform:scale(.6);opacity:0}}
+/* голосовой ввод */
+.solo{display:block!important}.solo main{max-width:680px!important;padding:14px 0 30px;min-height:0!important}
+.microw{display:flex}.hint{font-weight:800;color:var(--fg);background:var(--hair);border-radius:14px;padding:10px 14px}
+.bubble.long p{font-size:17px!important}
+.rec{display:grid;gap:14px;justify-items:center;text-align:center}.rec .big{width:220px;--lid:#f2b200;--brow:var(--pfg)}.rec .t{font-size:28px;font-variant-numeric:tabular-nums}
+.meter{width:100%;height:16px;border-radius:8px;background:var(--well);overflow:hidden}.meter i{display:block;height:100%;width:0;border-radius:8px;background:var(--lie);transition:width .08s linear}
+.left2{color:var(--psoft);font-weight:600}.sheet .err{font-weight:600}
 /* счёт и финал */
 .narrow{width:100%;max-width:680px;margin:0 auto;padding-top:8px}.wide{width:100%;padding-top:8px;display:grid;gap:18px;align-content:start}
 .board{display:grid;gap:14px;margin-top:20px}.board li{display:flex;align-items:center;gap:12px}
@@ -583,6 +590,11 @@ const T = {
     truthHint: 'Вспомни случай из своей жизни. Чем невероятнее, тем лучше.', lieHint: 'Придумай случай, в который поверят. Продумай детали: будут вопросы.',
     answerPh: 'Одно-три предложения. Подробности расскажешь вслух.', send: 'Отправить', writeSomething: 'Напиши хотя бы пару слов', autoSent: 'Время вышло, отправили то, что было написано',
     sent: 'История отправлена', edit: 'Исправить', waitOthers: 'Пока остальные пишут, продумай детали. Тебя будут расспрашивать.',
+    tryT: 'Проба голосового ввода', tryP: 'Расскажи короткую историю на тему ниже. Её никто не увидит.', tryGo: 'На главную',
+    micB: 'Наговорить', micMore: 'Наговорить ещё', micT: 'Выключи микрофон в звонке', micW: 'Иначе друзья услышат историю раньше времени. Сама игра выключить его не может.', micKey: k => `В Discord открой окно и нажми ${k}. В другой программе нажми значок микрофона.`, micTap: 'В Discord и любой другой программе нажми значок микрофона.',
+    micGo: 'Выключил, записать', micSrv: 'Речь распознаёт сервер игры на Cloudflare. Запись не сохраняется.', micLoc: 'Речь распознаёт твой браузер. Он может отправлять звук своему разработчику, например Google или Apple.',
+    micRec: 'Говори, я записываю', micLeft: s => `осталось ${s} с`, micStop: 'Готово', micWait: 'Превращаем в текст…', micBack: 'Проверь текст и включи микрофон в звонке обратно', micBack2: 'Микрофон в звонке уже включён?', micAsk: 'Разреши доступ к микрофону в окне браузера', micErr: 'Не получилось',
+    micE: { deny: 'Браузер не пускает к микрофону. Разреши доступ в настройках сайта (значок слева от адреса) и попробуй ещё раз.', none: 'Микрофон не нашёлся или его заняла другая программа.', quiet: 'Ничего не слышно. Возможно, выключен сам микрофон, а не звонок.', empty: 'Не удалось разобрать слова. Попробуй ещё раз, поближе к микрофону.', limit: 'На сегодня бесплатное распознавание закончилось. Историю можно напечатать.', net: 'Сервер не ответил. Попробуй ещё раз или напечатай.' }, micAgain: 'Ещё раз', micType: 'Напечатаю', micCut: 'Получилось длинно, конец не поместился',
     judge: 'В этом раунде ты слушаешь', judgeHint: 'Рассказчики пишут истории. А с тобой такое было? Обсудите вслух.',
     writing: 'пишет', ready: 'готово', away: 'не в сети', reroll: 'Сменить тему всем', skip: 'Не ждать остальных', hostChangedQ: 'Ведущий сменил тему', nobodyWrote: 'Никто не успел написать, раунд прошёл без историй', missed: n => `Не успели написать: ${n}`,
     telling: 'рассказывает', askTip: 'Спроси:', more: 'И что было дальше?',
@@ -646,6 +658,11 @@ const T = {
     truthHint: 'Remember something that really happened to you. The wilder, the better.', lieHint: 'Make up something people will believe. Think of details: they will ask.',
     answerPh: 'One to three sentences. Save the details for telling it out loud.', send: 'Send', writeSomething: 'Write at least a few words', autoSent: 'Time is up, we sent what you had written',
     sent: 'Story sent', edit: 'Edit', waitOthers: 'While the others write, think through the details. They will question you.',
+    tryT: 'Voice input test', tryP: 'Tell a short story on the topic below. Nobody else will see it.', tryGo: 'Home',
+    micB: 'Say it instead', micMore: 'Say more', micT: 'Mute yourself on the call', micW: 'Otherwise your friends will hear the story too early. The game cannot mute the call for you.', micKey: k => `In Discord, open its window and press ${k}. In any other app, click the microphone icon.`, micTap: 'In Discord or any other app, tap the microphone icon.',
+    micGo: 'I am muted, record', micSrv: 'The game server on Cloudflare turns speech into text. The recording is not stored.', micLoc: 'Your browser turns speech into text. It may send the audio to its maker, such as Google or Apple.',
+    micRec: 'Speak, I am recording', micLeft: s => `${s} s left`, micStop: 'Done', micWait: 'Turning it into text…', micBack: 'Check the text and unmute yourself on the call', micBack2: 'Are you unmuted on the call?', micAsk: 'Allow the microphone in the browser window', micErr: 'That did not work',
+    micE: { deny: 'The browser is blocking the microphone. Allow it in the site settings (the icon next to the address) and try again.', none: 'No microphone was found, or another app is using it.', quiet: 'There is no sound. The microphone itself may be off, not just the call.', empty: 'Could not make out any words. Try again, closer to the microphone.', limit: 'The free speech recognition is used up for today. You can type the story.', net: 'The server did not answer. Try again or type it.' }, micAgain: 'Try again', micType: 'I will type', micCut: 'That was long, the end did not fit',
     judge: 'You are listening this round', judgeHint: 'The storytellers are writing. Has this ever happened to you? Talk about it.',
     writing: 'writing', ready: 'ready', away: 'offline', reroll: 'New topic for everyone', skip: 'Stop waiting', hostChangedQ: 'The host changed the topic', nobodyWrote: 'Nobody finished in time, so this round had no stories', missed: n => `Did not finish in time: ${n}`,
     telling: 'is telling a story', askTip: 'Ask:', more: 'And then what?!',
@@ -1016,7 +1033,7 @@ function onMsg(from, m) {
       break;
     case 'answer':
       if (S.phase === 'writing' && S.tellers.includes(from)) {
-        const x = String(m.text || '').trim().slice(0, 280);
+        const x = String(m.text || '').trim().slice(0, STORY);
         if (x) { S.answers[from] = x; checkWritingDone(); }
       }
       break;
@@ -1144,7 +1161,8 @@ function relayOnce(first, onOk, onMsg) {
       relayLast = Date.now();
       let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.op === 'hb') try { ws.send('{"op":"p"}'); } catch (e) {} // отвечаем на пульс: сервер видит, что вкладка жива
-      if (m.op === 'ok') { ok = true; onOk(m, o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); else throw new Error('offline'); }); }
+      if (m.op === 'mic') return Mic.gotKey(m.key);
+      if (m.op === 'ok') { ok = true; Mic.srv = !!m.mic; onOk(m, o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); else throw new Error('offline'); }); }
       else if (REFUSED[m.op]) end(REFUSED[m.op]);
       else onMsg(m);
     };
@@ -1449,6 +1467,7 @@ const IC = {
   on: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/>', low: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/>',
   mute: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>', swap: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
   clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.8h5"/>',
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
@@ -1595,7 +1614,7 @@ const snd = {
   // после первого нажатия считаем все звуки заранее, по одному, чтобы ничего не подвисало
   prime() { if (this.primed || !this.ac()) return; this.primed = true; const q = Object.keys(SFX.make); const f = () => { const k = q.shift(); if (k) { this.get(k); setTimeout(f, 30); } }; setTimeout(f, 200); },
   play(k, o = {}) {
-    if (!this.on || !this.vol || !this.ac()) return;
+    if (!this.on || !this.vol || this.hush || !this.ac()) return; // во время записи истории игра молчит
     if (k === 'click') k = 'click' + (this.step++ % 3);
     const c = this.ctx, src = c.createBufferSource(), g = c.createGain();
     src.buffer = this.get(k); src.playbackRate.value = o.rate || 1; g.gain.value = SFX.trim[k] * (o.v || 1);
@@ -1652,8 +1671,9 @@ function render() {
   if (view && inSuspense()) { clearTimeout(suspenseT); suspenseT = setTimeout(render, view.revealAt - (Date.now() + clockOffset) + 30); }
   if (view) {
     const key = view.phase + ':' + view.round + ':' + view.base;
-    if (key !== lastPhaseKey) { if (view.phase === 'writing') { ui.draft = ''; ui.edit = false; } if (view.phase === 'lobby') ui.custom = null; lastPhaseKey = key; }
+    if (key !== lastPhaseKey) { if (view.phase === 'writing') { ui.draft = ''; ui.edit = false; ui.unmute = false; } if (view.phase === 'lobby') ui.custom = null; lastPhaseKey = key; }
   }
+  if ((Mic.on || ui.panel === 'mic') && !(screen === 'game' && view && (view.phase === 'writing' || ui.tryVoice))) Mic.cancel(); // раунд ушёл дальше, запись больше не нужна
   const root = document.documentElement;
   root.lang = ui.lang; root.dataset.tone = tone(); root.classList.toggle('night', lsGet('bs_dark') === '1');
   $('meta[name=theme-color]').content = { base: lsGet('bs_dark') === '1' ? '#241d2e' : '#ffc917', dark: '#17120b', truth: '#1d4ed8', lie: '#d81e3c' }[tone()];
@@ -1664,7 +1684,7 @@ function render() {
   if (screen === 'home') html = homeView();
   else if (screen === 'connecting') html = `${langSw()}<div class="mid">${big('look')}<h1 class="disp h2">${t('connecting')}</h1><p>${esc(connectingSub || t('connectingSub'))}</p><button class="btn line" data-act="home">${t('toHome')}</button></div>`;
   else if (screen === 'failed') html = failedView();
-  else html = gameView();
+  else html = ui.tryVoice ? tryView() : gameView();
   if (ui.tut >= 0) html += tutView();
   const place = screen === 'game' && view ? [view.phase, view.round, view.ri, view.resolved, inSuspense()].join() : screen;
   const moved = place !== lastPlace;
@@ -1711,6 +1731,7 @@ function drawPanel() {
   const el = $('#panel'), p = ui.panel;
   document.documentElement.classList.toggle('calm', calm());
   if (!p) { el.innerHTML = ''; return; }
+  if (p === 'mic') { el.innerHTML = Mic.html(); return; }
   if (p !== 'settings') {
     el.innerHTML = `<div class="ov" role="dialog" aria-modal="true"><div class="sheet"><p class="q">${esc(p.text)}</p><button class="btn main" data-act="askYes">${esc(p.yes || t('yes'))}</button><button class="btn line" data-act="closePanel">${t('cancel')}</button></div></div>`;
     return;
@@ -1815,6 +1836,13 @@ function lobbyView() {
   ${dock(host ? (alone ? `<p>${t('minToStart')}</p>${inv(true) || `<button class="btn main" disabled>${t('waitMore')}</button>`}` : `${n < 3 ? `<p>${t('best3')}</p>` : ''}<button class="btn main" data-act="start">${t('start')}</button>`) : `<p class="wait">${t('waitHost')}</p>`, false)}`;
 }
 
+// поле истории с кнопкой микрофона: одно и то же в раунде и на экране пробы
+const storyBox = () => `<div class="write"><textarea id="draft" data-bind="draft" maxlength="${Mic.open ? STORY : 280}" rows="4" aria-label="${t('answerPh')}" placeholder="${esc(t('answerPh'))}">${esc(ui.draft)}</textarea><span class="cnt"><span id="cnt">${ui.draft.length}</span> / ${Mic.open ? STORY : 280}</span></div>${Mic.able() ? `<div class="microw"><button class="btn line" data-act="mic">${ic('mic')}${ui.draft.trim() ? t('micMore') : t('micB')}</button></div>` : ''}${ui.unmute ? `<p class="note hint">${t('micBack')}</p>` : ''}`;
+// ?voice без комнаты: попробовать голосовой ввод одному
+function tryView() {
+  return `${langSw()}<div class="play solo"><main><h1 class="disp h3">${t('tryT')}</h1><p>${t('tryP')}</p><div class="topic"><span class="k">${t('topicL')}</span><p class="disp">${esc(QBANK[ui.lang].fun.list[13])}</p></div>${storyBox()}${Mic.able() ? '' : `<p class="note">${t('micE').net}</p>`}<button class="btn text" data-act="home">${t('tryGo')}</button></main></div>`;
+}
+
 function writingView() {
   const v = view, teller = v.tellers.includes(v.me), host = amHost(), left = v.tellers.filter(x => !v.answered.includes(x));
   const who = strip(v.tellers.map(P), p => v.answered.includes(p.id));
@@ -1824,8 +1852,8 @@ function writingView() {
     const open = !v.myAnswer || ui.edit;
     main = `${topic()}${open && !v.myAnswer && v.swaps > 0 ? `<button class="btn line sm swap" data-act="swap">${ic('swap')}${t('swap')} <small>${t('swapN', v.swaps)}</small></button>` : ''}
     <div class="card ${v.myRole}"><span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${v.myRole === 'truth' ? t('truthHint') : t('lieHint')}</p></div>`;
-    if (open) { main += `<div class="write"><textarea id="draft" data-bind="draft" maxlength="280" rows="4" aria-label="${t('answerPh')}" placeholder="${esc(t('answerPh'))}">${esc(ui.draft)}</textarea><span class="cnt"><span id="cnt">${ui.draft.length}</span> / 280</span></div>`; d = `<button class="btn main" data-act="send">${t('send')}</button>`; }
-    else main += `<div class="bubble mine"><span class="k">${t('sent')}</span><p>${esc(v.myAnswer)}</p><button class="btn line sm" data-act="edit">${t('edit')}</button></div><p class="note">${t('waitOthers')}</p>`;
+    if (open) { main += storyBox(); d = `<button class="btn main" data-act="send">${t('send')}</button>`; }
+    else main += `<div class="bubble mine"><span class="k">${t('sent')}</span><p>${esc(v.myAnswer)}</p><button class="btn line sm" data-act="edit">${t('edit')}</button></div><p class="note">${t('waitOthers')}</p>${ui.unmute ? `<p class="note hint">${t('micBack2')}</p>` : ''}`;
   } else main = `${topic()}<div class="listen">${big('hm')}<h2 class="disp h3">${t('judge')}</h2><p>${t('judgeHint')}</p></div>`;
   return topBar(t('round', v.round, v.settings.rounds)) + `<div class="play"><main>${main}${who}${hostRow}${dock(d, !d)}</main>${side()}</div>`;
 }
@@ -1838,7 +1866,7 @@ function revealView() {
   const all = allVoted(v), mv = v.myVote && v.myVote.g, others = v.players.filter(p => p.id !== v.author && p.on), nv = others.filter(p => v.voted.includes(p.id)).length;
   const asks = t('asks'), ai = hashStr(v.me + v.round + ':' + v.ri) % asks.length;
   let main = `${topic(true)}${v.missed && v.missed.length && !v.ri ? `<p class="note">${esc(t('missed', v.missed.join(', ')))}</p>` : ''}
-    <div class="tell"><div class="who">${face(a.on === false ? 'off' : 'ha', a.color, 'xl')}<div><b class="disp">${esc(a.name)}</b><span>${a.on === false ? t('away') : t('telling')}</span></div></div><div class="bubble"><p>${esc(v.text)}</p></div></div>`;
+    <div class="tell"><div class="who">${face(a.on === false ? 'off' : 'ha', a.color, 'xl')}<div><b class="disp">${esc(a.name)}</b><span>${a.on === false ? t('away') : t('telling')}</span></div></div><div class="bubble${v.text.length > 260 ? ' long' : ''}"><p>${esc(v.text)}</p></div></div>`;
   let d = '';
   if (a.on === false && !mine) main += `<div class="warn">${esc(t('authorAway', a.name))}${host ? `<button class="btn line sm" data-act="drop">${t('dropStory')}</button>` : ''}</div>`;
   if (mine) main += `<div class="card slim ${v.myRole}"><span class="k">${t('yourCard')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t('holdFace')}</p></div>`;
@@ -1906,11 +1934,158 @@ function tick() {
     el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     el.parentNode.classList.toggle('low', s <= 10);
     // время выходит, а история не отправлена — отправляем как есть, чтобы не пропала
-    if (ms < 900 && view && view.phase === 'writing' && view.tellers.includes(view.me) && (!view.myAnswer || ui.edit) && ui.draft.trim() && autoSent !== view.round) { autoSent = view.round; ui.edit = false; act({ t: 'answer', text: ui.draft.trim() }); toast(t('autoSent')); return; }
+    if (ms < 900 && view && view.phase === 'writing' && view.tellers.includes(view.me) && (!view.myAnswer || ui.edit) && ui.draft.trim() && !(Mic.step === 'wait' && ms > 500) && autoSent !== view.round) { autoSent = view.round; ui.edit = false; act({ t: 'answer', text: ui.draft.trim() }); toast(t('autoSent')); return; }
     if (s <= 5 && s > 0 && s !== lastTickS && view && view.phase === 'writing' && view.tellers.includes(view.me) && !view.myAnswer) { lastTickS = s; snd.play('tick'); }
   }
 }
 setInterval(tick, 250);
+
+/* ============================ микрофон ============================ */
+/* Весь микрофон игры живёт здесь. Кто бы ни захотел знать, что идёт запись (например, будущий голосовой чат,
+   чтобы заглушить себя), слушает событие: addEventListener('orly-mic', e => e.detail.on).
+   Два пути распознать речь: сервер игры (запись уходит одним куском и не сохраняется) и, если сервера нет
+   или кончился бесплатный лимит, распознавание самого браузера. */
+const STORY = 500;                       // сколько знаков в истории
+const Mic = {
+  MAX: 40, on: false, step: '', err: '', srv: false, dry: 0, waitKey: null,
+  open: QS.has('voice') || lsGet('bs_voice') === '1', // пока пробуем: видно только по ссылке с ?voice
+  SR: window.SpeechRecognition || window.webkitSpeechRecognition,
+  mode() {
+    const rec = window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.OfflineAudioContext || window.webkitOfflineAudioContext);
+    if (rec && this.srv && relayWs && relayWs.readyState === 1 && Date.now() > this.dry) return 'server';
+    return this.SR && window.isSecureContext !== false ? 'browser' : '';
+  },
+  able() { return this.open && !!this.mode(); },
+  hold(on) { if (this.on === on) return; this.on = on; snd.hush = on; dispatchEvent(new CustomEvent('orly-mic', { detail: { on } })); },
+  go(step, err = '') { this.step = step; this.err = err; ui.panel = 'mic'; drawPanel(); },
+  html() {
+    const s = this.step, box = x => `<div class="ov"><div class="sheet" role="dialog" aria-modal="true">${x}</div></div>`;
+    const no = `<button class="btn line" data-act="micNo">${t('cancel')}</button>`;
+    if (s === 'warn') {
+      const desk = !(window.matchMedia && matchMedia('(pointer: coarse)').matches), mac = /Mac/.test(navigator.platform || '');
+      return box(`<h2 class="disp h3">${t('micT')}</h2><p>${t('micW')}</p><p><b>${desk ? t('micKey', mac ? '⌘ + Shift + M' : 'Ctrl + Shift + M') : t('micTap')}</b></p><button class="btn main" data-act="micGo">${ic('mic')}${t('micGo')}</button>${no}<p class="tip">${t(this.mode() === 'server' ? 'micSrv' : 'micLoc')}</p>`);
+    }
+    if (s === 'ask') return box(`<div class="rec">${big('look')}<h2 class="disp h3">${t('micAsk')}</h2></div>${no}`);
+    if (s === 'rec') return box(`<div class="rec">${big('wow')}<h2 class="disp h3">${t('micRec')}</h2><b class="disp t" id="mict">0:00</b><div class="meter"><i id="micv"></i></div><span class="left2" id="micl"></span></div><button class="btn main" data-act="micStop">${t('micStop')}</button>${no}`);
+    if (s === 'wait') return box(`<div class="rec">${big('look')}<h2 class="disp h3">${t('micWait')}</h2></div>${no}`);
+    return box(`<h2 class="disp h3">${t('micErr')}</h2><p class="err">${t('micE')[this.err] || t('micE').net}</p>${this.err === 'limit' && !this.mode() ? '' : `<button class="btn main" data-act="micGo">${t('micAgain')}</button>`}<button class="btn line" data-act="micNo">${t('micType')}</button>`);
+  },
+  // разрешение просим только здесь, после нажатия
+  async start() {
+    const run = this.run = {}, mode = this.mode(), live = () => this.run === run;
+    if (!mode) return this.go('err', 'net');
+    this.hold(true); this.go('ask');
+    if (mode === 'browser') return this.listen(run, live);
+    try { run.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    catch (e) { if (live()) this.fail(/NotAllowed|Security/.test(e.name) ? 'deny' : 'none'); return; }
+    if (!live()) return this.free(run);
+    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x));
+    const parts = [];
+    try {
+      run.rec = new MediaRecorder(run.stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 48000 });
+      run.rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+      run.rec.onstop = () => { this.free(run); if (live() && run.send) this.send(new Blob(parts, { type: run.rec.mimeType }), live); };
+      run.rec.start(500);
+    } catch (e) { this.free(run); return this.fail('none'); }
+    this.level(run);
+    this.clock(run, live);
+  },
+  clock(run, live) {
+    run.t0 = Date.now(); this.go('rec');
+    const tick = () => {
+      if (!live() || this.step !== 'rec') return clearInterval(run.timer);
+      const s = (Date.now() - run.t0) / 1000, a = $('#mict'), b = $('#micl'), left = Math.max(0, Math.ceil(this.MAX - s));
+      if (a) a.textContent = '0:' + String(Math.floor(s)).padStart(2, '0');
+      if (b) b.textContent = left <= 15 ? t('micLeft', left) : '';
+      // конец записи или до конца раунда остались секунды: успеваем превратить сказанное в текст
+      if (s >= this.MAX || (view && view.deadline && view.deadline - (Date.now() + clockOffset) < 7000)) this.stop();
+    };
+    run.timer = setInterval(tick, 200); tick();
+  },
+  // полоска громкости: видно, что микрофон слышит
+  level(run) {
+    try {
+      const c = run.ctx = new (window.AudioContext || window.webkitAudioContext)(), an = c.createAnalyser(), d = new Uint8Array(an.fftSize = 512);
+      c.createMediaStreamSource(run.stream).connect(an);
+      run.lev = setInterval(() => { an.getByteTimeDomainData(d); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x - 128)); const el = $('#micv'); if (el) el.style.width = Math.min(100, Math.round(Math.sqrt(m / 128) * 115)) + '%'; }, 90);
+    } catch (e) {}
+  },
+  stop() {
+    const run = this.run; if (!run || this.step !== 'rec') return;
+    if (Date.now() - run.t0 < 700) return;
+    clearInterval(run.timer); this.go('wait');
+    if (run.sr) { run.done = true; try { run.sr.stop(); } catch (e) {} setTimeout(() => run.end && run.end(), 1500); return; }
+    run.send = true; try { run.rec.stop(); } catch (e) { this.fail('net'); }
+  },
+  free(run) { if (!run) return; clearInterval(run.timer); clearInterval(run.lev); try { run.stream && run.stream.getTracks().forEach(x => x.stop()); } catch (e) {} try { run.ctx && run.ctx.close(); } catch (e) {} },
+  cancel() {
+    const run = this.run; this.run = null; this.step = '';
+    if (run) { run.send = false; try { run.rec && run.rec.state !== 'inactive' && run.rec.stop(); } catch (e) {} try { run.sr && run.sr.abort(); } catch (e) {} this.free(run); }
+    this.hold(false);
+    if (ui.panel === 'mic') { ui.panel = null; drawPanel(); }
+  },
+  fail(err) { const run = this.run; this.free(run); this.run = null; this.hold(false); this.go('err', err); },
+  // запись любого формата -> 16 кГц моно, такой звук понимает сервер
+  async wav(blob) {
+    const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, raw = await blob.arrayBuffer();
+    let ctx; try { ctx = new O(1, 1, 16000); } catch (e) { ctx = new O(1, 1, 44100); }
+    const buf = await new Promise((ok, no) => { const p = ctx.decodeAudioData(raw, ok, no); if (p && p.then) p.then(ok, no); });
+    return this.pack(Array.from({ length: buf.numberOfChannels }, (_, i) => buf.getChannelData(i)), buf.sampleRate);
+  },
+  pack(ch, rate) {
+    const k = rate / 16000, n = Math.min(Math.floor(ch[0].length / k), 45 * 16000), x = new Float32Array(n); let peak = 0;
+    for (let i = 0; i < n; i++) { const a = Math.floor(i * k), b = Math.max(a + 1, Math.floor((i + 1) * k)); let s = 0, c = 0; for (let j = a; j < b && j < ch[0].length; j++) for (const q of ch) { s += q[j]; c++; } x[i] = s / (c || 1); peak = Math.max(peak, Math.abs(x[i])); }
+    // тишину по краям не отправляем: быстрее загрузка, меньше расход
+    const th = Math.max(.012, peak * .06); let i0 = 0, i1 = n; while (i0 < n && Math.abs(x[i0]) < th) i0++; while (i1 > i0 && Math.abs(x[i1 - 1]) < th) i1--;
+    i0 = Math.max(0, i0 - 4000); i1 = Math.min(n, i1 + 4800);
+    const m = Math.max(0, i1 - i0), out = new DataView(new ArrayBuffer(44 + m * 2)), str = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0))), g = peak ? Math.min(8, .9 / peak) : 1;
+    str(0, 'RIFF'); out.setUint32(4, 36 + m * 2, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, 16000, true); out.setUint32(28, 32000, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, m * 2, true);
+    for (let i = 0; i < m; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i0 + i] * g)) * 32767, true);
+    return { data: out.buffer, sec: m / 16000, quiet: peak < .012 };
+  },
+  key() { // разовый ключ от сервера: распознавать можно только из комнаты
+    return new Promise(res => { const tm = setTimeout(() => this.gotKey(null), 5000); this.waitKey = k => { clearTimeout(tm); this.waitKey = null; res(k); }; try { relayWs.send('{"op":"mic"}'); } catch (e) { this.gotKey(undefined); } });
+  },
+  gotKey(k) { if (this.waitKey) this.waitKey(k); },
+  async send(blob, live) {
+    try {
+      const w = await this.wav(blob); if (!live()) return;
+      if (w.quiet || w.sec < .5) return this.fail('quiet');
+      const key = await this.key(); if (!live()) return;
+      if (!key) return this.fail('net');
+      const ab = window.AbortController ? new AbortController() : null, tm = setTimeout(() => ab && ab.abort(), 30000);
+      const r = await fetch(RELAY.ws.replace(/^ws/, 'http').replace(/\/ws$/, '/stt') + '?room=' + view.code + '&key=' + key + '&lang=' + ui.lang, { method: 'POST', body: w.data, headers: { 'content-type': 'application/octet-stream' }, signal: ab ? ab.signal : undefined });
+      const o = await r.json(); clearTimeout(tm); if (!live()) return;
+      if (o.error === 'limit' || o.error === 'off') { this.dry = Date.now() + 30 * 60000; return this.fail(this.mode() ? 'net' : 'limit'); }
+      if (o.error) return this.fail('net');
+      this.put(o.text);
+    } catch (e) { if (live()) this.fail('net'); }
+  },
+  // запасной путь: распознавание браузера, текст приходит сразу
+  listen(run, live) {
+    let sr, fin = '', part = '';
+    try { sr = run.sr = new this.SR(); } catch (e) { return this.fail('none'); }
+    sr.lang = ui.lang === 'ru' ? 'ru-RU' : 'en-US'; sr.continuous = true; sr.interimResults = true;
+    run.end = () => { run.end = null; if (!live()) return; const x = (fin + ' ' + part).trim(); x ? this.put(x) : this.fail('empty'); };
+    sr.onstart = () => { if (live() && this.step === 'ask') this.clock(run, live); };
+    sr.onresult = e => { fin = ''; part = ''; for (const r of e.results) r.isFinal ? fin += r[0].transcript + ' ' : part += r[0].transcript; const m = $('#micv'); if (m) m.style.width = 40 + (fin + part).length % 45 + '%'; };
+    sr.onerror = e => { if (!live()) return; if (/not-allowed/.test(e.error)) this.fail('deny'); else if (/audio-capture/.test(e.error)) this.fail('none'); else if (/network|service/.test(e.error)) this.fail('net'); };
+    sr.onend = () => { if (live() && this.run === run) { if (this.step === 'rec') { clearInterval(run.timer); this.go('wait'); } run.end && run.end(); } };
+    try { sr.start(); } catch (e) { this.fail('none'); }
+  },
+  // на тишине и шуме модель иногда выдумывает титры из роликов
+  put(text) {
+    let x = String(text || '').replace(/\s+/g, ' ').trim();
+    if (/^(субтитры|редактор субтитров|продолжение следует|спасибо за просмотр|подписывайтесь|thanks for watching|thank you for watching|subtitles by)/i.test(x) && x.length < 80) x = '';
+    if (!/[\p{L}\d]/u.test(x)) return this.fail('empty');
+    this.run = null; this.step = ''; this.hold(false); ui.panel = null; drawPanel();
+    let all = (ui.draft.trim() ? ui.draft.trim() + ' ' : '') + x;
+    if (all.length > STORY) { all = all.slice(0, STORY).replace(/\s+\S*$/, ''); toast(t('micCut')); }
+    ui.draft = all; ui.unmute = true; render();
+    const el = $('#draft'); if (el) { el.value = all; el.focus({ preventScroll: true }); try { el.setSelectionRange(all.length, all.length); } catch (e) {} }
+  },
+};
+if (QS.has('voice')) lsSet('bs_voice', '1');
 
 /* ============================ события ============================ */
 const handlers = {
@@ -1920,10 +2095,14 @@ const handlers = {
   retry() { const f = failInfo; if (f) f.again(); },
   home() {
     try { sessionStorage.removeItem(AS + 'bs_joined'); } catch (e) {}
-    leaveNet(); S = null; isHost = false; screen = 'home'; view = null; ui.invited = false; ui.code = '';
+    leaveNet(); S = null; isHost = false; screen = 'home'; view = null; ui.invited = false; ui.code = ''; ui.tryVoice = false; ui.unmute = false; ui.draft = '';
     if (!DISCORD && !LOCAL) history.replaceState(null, '', location.pathname + (QS.get('relay') ? '?relay=' + QS.get('relay') : ''));
     render();
   },
+  mic() { ui.draft = $('#draft')?.value || ui.draft; Mic.go('warn'); },
+  micGo() { Mic.start(); },
+  micStop() { Mic.stop(); },
+  micNo() { Mic.cancel(); },
   copy() { const v = inviteLink(); navigator.clipboard?.writeText(v).then(() => toast(t('copied')), () => toast(v)); },
   lang(v) { ui.lang = v; lsSet('bs_lang', v); render(); drawPanel(); },
   snd() { snd.set(snd.vol || 32, !(snd.on && snd.vol)); if (snd.on) snd.play('voteTruth'); render(); drawPanel(); },
@@ -1993,7 +2172,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'vol') { snd.prime(); snd.play('voteTruth'); return render(); }
   if (e.target.dataset.commit === 'custom') act({ t: 'settings', s: { custom: ui.custom } }); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && ui.panel) return handlers.closePanel();
+  if (e.key === 'Escape' && ui.panel) return ui.panel === 'mic' ? Mic.cancel() : handlers.closePanel();
   if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
   if (e.target.id === 'name' || e.target.id === 'code') { e.preventDefault(); (e.target.id === 'code' || ui.code.length === 4) ? handlers.join() : handlers.create(); }
   else if (e.target.id === 'draft') { e.preventDefault(); handlers.send(); }
@@ -2001,7 +2180,8 @@ document.addEventListener('keydown', e => {
 
 // обновил страницу посреди игры — заходим обратно сами
 drawPanel();
-if (ui.code && ui.name && ssGet('bs_joined') === ui.code) clientJoin(ui.code);
+if (QS.has('voice') && !ui.code) { ui.tryVoice = true; ui.tut = -1; hostCreate(null); }
+else if (ui.code && ui.name && ssGet('bs_joined') === ui.code) clientJoin(ui.code);
 else render();
 </script>
 </body>
