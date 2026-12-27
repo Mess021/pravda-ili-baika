@@ -112,14 +112,14 @@ export class Room {
       const old = this.host;
       this.token = token; this.host = c; this.goneAt = 0; this.busyAt = Date.now(); c.role = 'host';
       if (old) { old.role = 'old'; this.end(old, 4001, 'replaced'); } // ведущий открыл комнату в другой вкладке
-      send(c, { op: 'ok', mic: !!this.env.AI });
+      send(c, { op: 'ok', mic: !!this.env.AI }); this.peek(c);
       for (const g of this.guests.values()) send(g, { op: 'host', on: true }); // игроки представятся заново
     } else if (m.op === 'join') {
       if (!this.token) return refuse('noroom', 4005);
       if (this.guests.size >= MAX_GUESTS) return refuse('full', 4004);
       c.role = 'guest'; c.cid = 'c' + (++this.seq);
       this.guests.set(c.cid, c);
-      send(c, { op: 'ok', on: !!this.host, mic: !!this.env.AI });
+      send(c, { op: 'ok', on: !!this.host, mic: !!this.env.AI }); this.peek(c);
     } else this.end(c, 4000, 'bad hello');
   }
 
@@ -130,6 +130,14 @@ export class Room {
     if (!this.env.AI || !this.host) return send(c, { op: 'mic', key: null });
     const k = crypto.randomUUID(); this.keys.set(k, { c, at: now }); send(c, { op: 'mic', key: k });
   }
+
+  // бесплатное распознавание на сегодня кончилось: говорим об этом до рассказа, а не после
+  async peek(c) {
+    if (!this.env.AI) return;
+    try { if ((await this.count({ peek: 1 })).full) send(c, { op: 'full' }); } catch (e) {}
+  }
+  async count(q) { return (await this.env.ROOM.get(this.env.ROOM.idFromName('!meter')).fetch('https://room/meter?' + new URLSearchParams(q))).json(); }
+  full() { for (const c of this.all) if (c.role) send(c, { op: 'full' }); }
 
   async stt(req, url) {
     const say = (o, status = 200) => Response.json(o, { status }), k = url.searchParams.get('key'), t = this.keys.get(k);
@@ -142,7 +150,8 @@ export class Room {
     if (this.spoken + sec > STT_ROOM / (part ? 2 : 1)) return say({ error: 'limit' }, 429);
     this.working++; this.spoken += sec;
     try {
-      const ok = await (await this.env.ROOM.get(this.env.ROOM.idFromName('!meter')).fetch('https://room/meter?' + new URLSearchParams({ ip: url.searchParams.get('ip'), sec: sec.toFixed(1), part: part ? 1 : '' }))).json();
+      const ok = await this.count({ ip: url.searchParams.get('ip'), sec: sec.toFixed(1), part: part ? 1 : '' });
+      if (ok.full) this.full();
       if (!ok.ok) return say({ error: 'limit' }, 429);
       const lang = url.searchParams.get('lang');
       let hint = ''; try { hint = decodeURIComponent(req.headers.get('x-hint') || '').replace(/[\u0000-\u001f<>]/g, ' ').slice(0, 260); } catch (e) {}
@@ -159,6 +168,7 @@ export class Room {
       return say({ text });
     } catch (e) {
       const m = String(e && e.message || e);
+      if (OVER.test(m)) { try { await this.count({ over: 1 }); } catch (x) {} this.full(); }
       return say({ error: OVER.test(m) ? 'limit' : 'fail' }, 502);
     } finally { this.working--; }
   }
@@ -169,11 +179,14 @@ export class Room {
     let m = this.m || await this.ctx.storage.get('meter');
     if (!m || m.day !== day) m = { day, all: 0, ip: {} };
     this.m = m;
-    const k = url.searchParams.get('part') === '1' ? 2 : 1;
-    if (m.all + sec > STT_DAY / k || (m.ip[ip] || 0) + sec > STT_IP / k) return Response.json({ ok: false });
+    const has = k => url.searchParams.get(k) === '1', full = () => !!m.over || m.all > STT_DAY - 20;
+    if (has('over')) { m.over = true; await this.ctx.storage.put('meter', m); }
+    if (has('peek') || has('over') || m.over) return Response.json({ ok: false, full: full() });
+    const k = has('part') ? 2 : 1;
+    if (m.all + sec > STT_DAY / k || (m.ip[ip] || 0) + sec > STT_IP / k) return Response.json({ ok: false, full: full() });
     m.all += sec; m.ip[ip] = (m.ip[ip] || 0) + sec;
     await this.ctx.storage.put('meter', m);
-    return Response.json({ ok: true });
+    return Response.json({ ok: true, full: full() });
   }
 
   bye(c) {

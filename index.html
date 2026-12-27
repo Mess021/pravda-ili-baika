@@ -1172,6 +1172,7 @@ function relayOnce(first, onOk, onMsg) {
       let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.op === 'hb') try { ws.send('{"op":"p"}'); } catch (e) {} // отвечаем на пульс: сервер видит, что вкладка жива
       if (m.op === 'mic') return Mic.gotKey(m.key);
+      if (m.op === 'full') return Mic.spend();
       if (m.op === 'ok') { ok = true; Mic.srv = !!m.mic; onOk(m, o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); else throw new Error('offline'); }); }
       else if (REFUSED[m.op]) end(REFUSED[m.op]);
       else onMsg(m);
@@ -1847,10 +1848,10 @@ function lobbyView() {
 }
 
 // поле истории с кнопкой микрофона: одно и то же в раунде и на экране пробы
-const storyBox = () => `<div class="write"><textarea id="draft" data-bind="draft" maxlength="${Mic.open ? STORY : 280}" rows="4" aria-label="${t('answerPh')}" placeholder="${esc(t('answerPh'))}">${esc(ui.draft)}</textarea><span class="cnt"><span id="cnt">${ui.draft.length}</span> / ${Mic.open ? STORY : 280}</span></div>${Mic.able() ? `<div class="microw"><button class="btn line" data-act="mic">${ic('mic')}${ui.draft.trim() ? t('micMore') : t('micB')}</button></div>` : ''}${ui.unmute ? `<p class="note hint">${t('micBack')}</p>` : ''}`;
+const storyBox = () => `<div class="write"><textarea id="draft" data-bind="draft" maxlength="${Mic.open ? STORY : 280}" rows="4" aria-label="${t('answerPh')}" placeholder="${esc(t('answerPh'))}">${esc(ui.draft)}</textarea><span class="cnt"><span id="cnt">${ui.draft.length}</span> / ${Mic.open ? STORY : 280}</span></div>${Mic.able() ? `<div class="microw"><button class="btn line" data-act="mic">${ic('mic')}${ui.draft.trim() ? t('micMore') : t('micB')}</button></div>` : ''}${Mic.open && Mic.spent() ? `<p class="note">${t('micE').limit}</p>` : ''}${ui.unmute ? `<p class="note hint">${t('micBack')}</p>` : ''}`;
 // ?voice без комнаты: попробовать голосовой ввод одному
 function tryView() {
-  return `${langSw()}<div class="play solo"><main><h1 class="disp h3">${t('tryT')}</h1><p>${t('tryP')}</p><div class="topic"><span class="k">${t('topicL')}</span><p class="disp">${esc(QBANK[ui.lang].fun.list[13])}</p></div>${storyBox()}${Mic.able() ? '' : `<p class="note">${t('micE').net}</p>`}<button class="btn text" data-act="home">${t('tryGo')}</button></main></div>`;
+  return `${langSw()}<div class="play solo"><main><h1 class="disp h3">${t('tryT')}</h1><p>${t('tryP')}</p><div class="topic"><span class="k">${t('topicL')}</span><p class="disp">${esc(QBANK[ui.lang].fun.list[13])}</p></div>${storyBox()}${Mic.able() || Mic.spent() ? '' : `<p class="note">${t('micE').net}</p>`}<button class="btn text" data-act="home">${t('tryGo')}</button></main></div>`;
 }
 
 function writingView() {
@@ -1957,10 +1958,16 @@ setInterval(tick, 250);
    или кончился бесплатный лимит, распознавание самого браузера. */
 const STORY = 500;                       // сколько знаков в истории
 const Mic = {
-  MAX: 40, on: false, step: '', err: '', srv: false, dry: 0, bad: 0, waitKey: null,
-  open: QS.has('voice') || lsGet('bs_voice') === '1', // пока пробуем: видно только по ссылке с ?voice
+  MAX: 40, on: false, step: '', err: '', srv: false, dry: 0, bad: 0, till: 0, waitKey: null,
+  open: true,                            // false прячет голосовой ввод у всех, остальная игра не меняется
   SR: window.SpeechRecognition || window.webkitSpeechRecognition,
+  spent() { return Date.now() < this.till; }, // бесплатное распознавание на сегодня кончилось, новое будет после полуночи по Гринвичу
+  spend() {
+    this.till = (Math.floor(Date.now() / 864e5) + 1) * 864e5;
+    if (/warn|tune/.test(this.step)) this.fail('limit'); else if (!this.step) render();
+  },
   mode() {
+    if (this.spent()) return '';
     const rec = window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.OfflineAudioContext || window.webkitOfflineAudioContext);
     if (rec && this.srv && relayWs && relayWs.readyState === 1 && Date.now() > this.dry) return 'server';
     return this.SR && window.isSecureContext !== false ? 'browser' : '';
@@ -2191,7 +2198,8 @@ const Mic = {
       if (w.quiet || w.sec < .5) return this.fail('quiet');
       let o = await this.ask(w, run); if (!live()) return;
       if (o.error === 'busy') { await new Promise(r => setTimeout(r, 1500)); o = await this.ask(w, run); if (!live()) return; }
-      if (o.error === 'limit' || o.error === 'off' || (o.error === 'fail' && ++this.bad > 1)) { this.bad = 0; this.dry = Date.now() + 30 * 60000; return lost(this.mode() ? 'net' : o.error === 'limit' ? 'limit' : 'off'); } // сервер больше не распознаёт: дальше браузер или клавиатура
+      if (o.error === 'limit') { this.till = (Math.floor(Date.now() / 864e5) + 1) * 864e5; return lost('limit'); }
+      if (o.error === 'off' || (o.error === 'fail' && ++this.bad > 1)) { this.bad = 0; this.dry = Date.now() + 30 * 60000; return lost(this.mode() ? 'net' : 'off'); } // сервер больше не распознаёт: дальше браузер или клавиатура
       if (o.error) return lost('net');
       this.bad = 0;
       this.put(this.clean(o.text) || run.words);
@@ -2224,7 +2232,6 @@ const Mic = {
     const el = $('#draft'); if (el) { el.value = all; el.focus({ preventScroll: true }); try { el.setSelectionRange(all.length, all.length); } catch (e) {} }
   },
 };
-if (QS.has('voice')) lsSet('bs_voice', '1');
 
 /* ============================ события ============================ */
 const handlers = {
