@@ -176,7 +176,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 /* счёт и финал */
 .narrow{width:100%;max-width:680px;margin:0 auto;padding-top:8px}.wide{width:100%;padding-top:8px;display:grid;gap:18px;align-content:start}
 .board{display:grid;gap:14px;margin-top:20px}.board li{display:flex;align-items:center;gap:12px}
-.pos{width:24px;font-size:17px;color:var(--soft)}.board .face{width:46px;height:46px}.line{flex:1;display:grid;gap:5px}.nm{font-weight:700;line-height:1.2}.me .nm{font-weight:800;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2.5px}
+.pos{width:24px;font-size:17px;color:var(--soft)}.board .face{width:46px;height:46px}.lane{flex:1;display:grid;gap:5px}.nm{font-weight:700;line-height:1.2}.me .nm{font-weight:800;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2.5px}
 .track{height:14px;border-radius:7px;background:var(--hair);overflow:hidden}.track i{display:block;height:100%;border-radius:7px;border:2.5px solid var(--ink)}
 .enter .track i{animation:fill .8s .2s cubic-bezier(.2,.8,.3,1) backwards}@keyframes fill{from{width:0}}
 .pts{font-size:28px;min-width:1.4em;text-align:right}.delta{font-weight:800;color:var(--soft)}
@@ -725,6 +725,7 @@ const RELAY = (() => {
   return { host, ws: (secure ? 'wss://' : 'ws://') + host + '/ws', page: (secure ? 'https://' : 'http://') + host + '/' };
 })();
 
+if (['ru', 'en'].includes(QS.get('lang'))) lsSet('bs_lang', QS.get('lang')); // ссылка может сразу задать язык
 const ui = {
   lang: lsGet('bs_lang') || ((navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en'),
   name: lsGet('bs_name') || '',
@@ -1898,7 +1899,7 @@ function resultView() {
 
 function board(showDelta) {
   const ps = ranked(), top = Math.max(1, ps[0].score);
-  return `<ol class="board">${ps.map(p => `<li class="${p.on ? '' : 'off'}${p.id === view.me ? ' me' : ''}"><span class="pos disp">${p.place}</span>${face(p.on ? (p.place === 1 ? 'wow' : p.delta > 0 ? 'ok' : 'hm') : 'off', p.color)}<div class="line"><span class="nm">${esc(p.name)}${p.on ? '' : ` <i>${t('left')}</i>`}</span><span class="track"><i style="width:${Math.max(3, Math.round(p.score / top * 100))}%;background:${p.color}"></i></span></div>${showDelta ? `<span class="delta">${p.delta ? '+' + p.delta : ''}</span>` : ''}<b class="disp pts">${p.score}</b></li>`).join('')}</ol>`;
+  return `<ol class="board">${ps.map(p => `<li class="${p.on ? '' : 'off'}${p.id === view.me ? ' me' : ''}"><span class="pos disp">${p.place}</span>${face(p.on ? (p.place === 1 ? 'wow' : p.delta > 0 ? 'ok' : 'hm') : 'off', p.color)}<div class="lane"><span class="nm">${esc(p.name)}${p.on ? '' : ` <i>${t('left')}</i>`}</span><span class="track"><i style="width:${Math.max(3, Math.round(p.score / top * 100))}%;background:${p.color}"></i></span></div>${showDelta ? `<span class="delta">${p.delta ? '+' + p.delta : ''}</span>` : ''}<b class="disp pts">${p.score}</b></li>`).join('')}</ol>`;
 }
 
 function scoresView() {
@@ -1955,6 +1956,7 @@ const Mic = {
     if (rec && this.srv && relayWs && relayWs.readyState === 1 && Date.now() > this.dry) return 'server';
     return this.SR && window.isSecureContext !== false ? 'browser' : '';
   },
+  lang() { return view && view.settings && view.settings.qlang || ui.lang; }, // говорят на языке комнаты, даже если кнопки у игрока на другом
   able() { return this.open && !!this.mode(); },
   hold(on) { if (this.on === on) return; this.on = on; snd.hush = on; dispatchEvent(new CustomEvent('orly-mic', { detail: { on } })); },
   go(step, err = '') { this.step = step; this.err = err; ui.panel = 'mic'; drawPanel(); },
@@ -2054,7 +2056,7 @@ const Mic = {
       const key = await this.key(); if (!live()) return;
       if (!key) return this.fail('net');
       const ab = window.AbortController ? new AbortController() : null, tm = setTimeout(() => ab && ab.abort(), 30000);
-      const r = await fetch(RELAY.ws.replace(/^ws/, 'http').replace(/\/ws$/, '/stt') + '?room=' + view.code + '&key=' + key + '&lang=' + ui.lang, { method: 'POST', body: w.data, headers: { 'content-type': 'application/octet-stream' }, signal: ab ? ab.signal : undefined });
+      const r = await fetch(RELAY.ws.replace(/^ws/, 'http').replace(/\/ws$/, '/stt') + '?room=' + view.code + '&key=' + key + '&lang=' + this.lang(), { method: 'POST', body: w.data, headers: { 'content-type': 'application/octet-stream' }, signal: ab ? ab.signal : undefined });
       const o = await r.json(); clearTimeout(tm); if (!live()) return;
       if (o.error === 'limit' || o.error === 'off') { this.dry = Date.now() + 30 * 60000; return this.fail(this.mode() ? 'net' : 'limit'); }
       if (o.error) return this.fail('net');
@@ -2065,7 +2067,7 @@ const Mic = {
   listen(run, live) {
     let sr, fin = '', part = '';
     try { sr = run.sr = new this.SR(); } catch (e) { return this.fail('none'); }
-    sr.lang = ui.lang === 'ru' ? 'ru-RU' : 'en-US'; sr.continuous = true; sr.interimResults = true;
+    sr.lang = this.lang() === 'ru' ? 'ru-RU' : 'en-US'; sr.continuous = true; sr.interimResults = true;
     run.end = () => { run.end = null; if (!live()) return; const x = (fin + ' ' + part).trim(); x ? this.put(x) : this.fail('empty'); };
     sr.onstart = () => { if (live() && this.step === 'ask') this.clock(run, live); };
     sr.onresult = e => { fin = ''; part = ''; for (const r of e.results) r.isFinal ? fin += r[0].transcript + ' ' : part += r[0].transcript; const m = $('#micv'); if (m) m.style.width = 40 + (fin + part).length % 45 + '%'; };
@@ -2104,7 +2106,7 @@ const handlers = {
   micStop() { Mic.stop(); },
   micNo() { Mic.cancel(); },
   copy() { const v = inviteLink(); navigator.clipboard?.writeText(v).then(() => toast(t('copied')), () => toast(v)); },
-  lang(v) { ui.lang = v; lsSet('bs_lang', v); render(); drawPanel(); },
+  lang(v) { ui.lang = v; lsSet('bs_lang', v); if (ui.tryVoice && S) S.settings.qlang = v; render(); drawPanel(); },
   snd() { snd.set(snd.vol || 32, !(snd.on && snd.vol)); if (snd.on) snd.play('voteTruth'); render(); drawPanel(); },
   panel() { ui.panel = 'settings'; drawPanel(); $('#vol')?.focus({ preventScroll: true }); },
   closePanel() { ui.panel = null; drawPanel(); },
