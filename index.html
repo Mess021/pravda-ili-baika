@@ -62,8 +62,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;touch-
 .where{font-weight:800;font-size:16px}
 .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
 .lang{display:flex;border:2.5px solid var(--hair);border-radius:14px;overflow:hidden}.lang button{height:40px;width:48px;font-weight:800;font-size:14px;color:var(--soft)}.lang .on{background:var(--btn);color:var(--btnfg)}
-.clock{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;border-radius:14px;background:var(--btn);color:var(--btnfg);font:400 17px/1 Dela;font-variant-numeric:tabular-nums}
-.clock.low{background:var(--lie);color:#fff;animation:beat 1s infinite}
+
 @keyframes beat{50%{transform:scale(1.07)}}
 /* лица */
 .face{width:40px;height:40px;flex:none;display:block;--brow:var(--ink)}.face.xl{width:64px;height:64px}
@@ -124,7 +123,14 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 /* игра */
 .play{flex:1;display:grid;gap:22px}.play main{display:flex;flex-direction:column;gap:16px;width:100%;max-width:680px;margin:0 auto}
 .side{display:none}
-.topic{display:grid;gap:8px}.topic p{font-size:clamp(25px,6.6vw,38px);text-wrap:balance}.topic.s p{font-size:19px;line-height:1.2}
+.topic{display:grid;gap:8px;background:var(--btn);color:var(--btnfg);border-radius:var(--r);padding:18px 20px 20px}.topic .k{color:inherit;opacity:.78}.topic p{font-size:clamp(25px,6.6vw,38px);text-wrap:balance}.topic.s{padding:14px 18px 16px;gap:4px}.topic.s p{font-size:clamp(20px,5.4vw,27px);line-height:1.18}
+/* время: крупные цифры и убывающая полоса, всегда у верхнего края */
+.time{position:sticky;top:var(--vt,0px);z-index:5;margin:0 -6px;padding:6px;background:var(--field);display:grid;gap:6px}
+.trow{display:flex;align-items:center;gap:12px;background:var(--paper);color:var(--pfg);--soft:var(--psoft);--fg:var(--pfg);border-radius:18px;padding:6px 8px 6px 16px;min-height:58px}
+.trow .timer{white-space:nowrap;font-size:32px;line-height:1;font-weight:400;font-variant-numeric:tabular-nums;min-width:2.35em}.trow .btn{flex:none}
+.tline{flex:1;height:14px;border-radius:7px;background:var(--well);overflow:hidden}.tline i{display:block;height:100%;border-radius:7px;background:var(--pfg);transform-origin:0 50%;transform:scaleX(var(--left,1));transition:transform .25s linear}
+.time.low .trow{background:var(--lie);color:#fff;--fg:#fff}.time.low .timer{animation:beat 1s infinite}.time.low .tline{background:#ffffff40}.time.low .tline i{background:#fff}.time.low .btn{border-color:#fff;color:#fff}
+.tq{display:none;font-weight:800;font-size:16px;line-height:1.25;padding:0 10px 2px;overflow:hidden;max-height:2.5em}.kb .tq{display:block}
 .swap{align-self:flex-start}
 .card{border-radius:var(--r);padding:18px 20px;color:#fff;--soft:#ffffffe0;display:grid;gap:4px}
 .card.truth,.vbtn.truth{background:var(--truth)}.card.lie,.vbtn.lie{background:var(--lie)}
@@ -696,6 +702,7 @@ const T = {
     round: (r, n) => `Раунд ${r} из ${n}`, story: (i, n) => `История ${i} из ${n}`,
     topicL: 'Тема', customTag: 'Своя тема', swap: 'Другая тема', swapN: n => `ещё ${n}`,
     secret: 'Твоя тайная карта', TRUTH: 'Правда', LIE: 'Враньё', bigTruth: 'Правда!', bigLie: 'Враньё!',
+    timeB: 'Ещё 30 с', timeAsk: 'Попросить ещё 30 секунд для всех', timeMine: 'Добавили всем 30 секунд', timeOf: n => `${n} просит время: всем ещё 30 секунд`,
     truthEasy: 'Ответь честно и добавь деталь, в которую трудно поверить.', lieEasy: 'Придумай ответ, в который поверят. Продумай детали: будут вопросы.',
     truthHint: 'Вспомни случай из своей жизни. Чем невероятнее, тем лучше.', lieHint: 'Придумай случай, в который поверят. Продумай детали: будут вопросы.',
     answerPh: 'Одно-три предложения. Подробности расскажешь вслух.', send: 'Отправить', writeSomething: 'Напиши хотя бы пару слов', autoSent: 'Время вышло, отправили то, что было написано',
@@ -775,6 +782,7 @@ const T = {
     round: (r, n) => `Round ${r} of ${n}`, story: (i, n) => `Story ${i} of ${n}`,
     topicL: 'Topic', customTag: 'Your own topic', swap: 'Another topic', swapN: n => `${n} left`,
     secret: 'Your secret card', TRUTH: 'Truth', LIE: 'Lie', bigTruth: 'True!', bigLie: 'A lie!',
+    timeB: '30 s more', timeAsk: 'Ask for 30 more seconds for everyone', timeMine: 'Everyone gets 30 more seconds', timeOf: n => `${n} asked for time: 30 more seconds for everyone`,
     truthEasy: 'Answer honestly and add a detail that is hard to believe.', lieEasy: 'Make up an answer people will believe. Think of details: they will ask.',
     truthHint: 'Remember something that really happened to you. The wilder, the better.', lieHint: 'Make up something people will believe. Think of details: they will ask.',
     answerPh: 'One to three sentences. Save the details for telling it out loud.', send: 'Send', writeSomething: 'Write at least a few words', autoSent: 'Time is up, we sent what you had written',
@@ -919,7 +927,7 @@ function newState(code) {
   return {
     code, token: rid(32), // token — ключ ведущего от комнаты, игрокам не отправляется
     hostId: me.id, phase: 'lobby', players: {}, order: [],
-    settings: { rounds: 3, packs: ['fun', 'easy', 'deep'], qlang: ui.lang, tellers: 'auto', writeTime: 90, custom: '' },
+    settings: { rounds: 3, packs: ['fun', 'easy', 'deep'], qlang: ui.lang, tellers: 'all', writeTime: 90, custom: '' },
     round: 0, q: null, qs: {}, swaps: {}, tellers: [], roles: {}, lastRoles: {}, answers: {}, missed: [], told: {}, used: loadUsed(),
     revealOrder: [], ri: 0, votes: {}, resolved: false, lastResult: null,
     stories: [], mvp: {}, final: null, deadline: 0,
@@ -989,6 +997,7 @@ function viewFor(id) {
   };
   if (S.phase === 'writing') {
     v.answered = S.tellers.filter(x => S.answers[x]);
+    v.total = S.settings.writeTime * 1000 + EXTRA * extraN(S); v.canTime = S.tellers.includes(id) && !S.answers[id] && !(S.extra || {})[id];
     v.myRole = S.roles[id] || null;
     v.myAnswer = S.answers[id] || '';
     if (S.tellers.includes(id)) { v.q = topicOf(id); v.swaps = SWAPS - (S.swaps[id] || 0); }
@@ -1055,7 +1064,7 @@ function startRound() {
   for (const x of S.tellers) S.told[x] = (S.told[x] || 0) + 1;
   S.roles = {};
   for (const x of S.tellers) S.roles[x] = dealRole(x);
-  S.answers = {}; S.qs = {}; S.swaps = {}; S.missed = [];
+  S.answers = {}; S.qs = {}; S.swaps = {}; S.extra = {}; S.missed = [];
   for (const id of S.order) S.players[id].delta = 0;
   S.phase = 'writing';
   S.deadline = Date.now() + S.settings.writeTime * 1000;
@@ -1074,6 +1083,7 @@ function startReveal() {
   S.phase = 'reveal'; S.ri = 0; beginStory();
 }
 
+const EXTRA = 30000, extraN = s => Object.keys(s.extra || {}).length; // просьба о времени: +30 секунд всем, раз за раунд с человека
 const topicOf = id => S.qs[id] || S.q; // у рассказчика может быть своя тема, если он сменил общую
 function beginStory() { S.votes = {}; S.resolved = false; S.lastResult = null; S.deadline = 0; }
 
@@ -1168,11 +1178,15 @@ function onMsg(from, m) {
       }
       break;
     case 'reroll':
-      if (host && S.phase === 'writing') { S.q = pickQ(); S.answers = {}; S.qs = {}; S.swaps = {}; S.deadline = Date.now() + S.settings.writeTime * 1000; sendAll({ t: 'toastk', k: 'hostChangedQ' }); }
+      if (host && S.phase === 'writing') { S.q = pickQ(); S.answers = {}; S.qs = {}; S.swaps = {}; S.extra = {}; S.deadline = Date.now() + S.settings.writeTime * 1000; sendAll({ t: 'toastk', k: 'hostChangedQ' }); }
       break;
     case 'swap': // «со мной такого не было»: рассказчик меняет тему себе, до двух раз за раунд
       if (S.phase !== 'writing' || !S.tellers.includes(from) || S.answers[from] || (S.swaps[from] || 0) >= SWAPS) return;
       S.swaps[from] = (S.swaps[from] || 0) + 1; S.qs[from] = pickQ();
+      break;
+    case 'time': // пишущий просит ещё времени
+      if (S.phase !== 'writing' || !S.deadline || Date.now() > S.deadline || !S.tellers.includes(from) || S.answers[from] || (S.extra || {})[from]) return;
+      S.extra = { ...S.extra, [from]: 1 }; S.deadline += EXTRA; sendAll({ t: 'time', name: S.players[from].name, id: from });
       break;
     case 'drop': // автор пропал, истории без него не будет
       if (host && S.phase === 'reveal' && !S.resolved && !S.players[author]?.on) nextStory();
@@ -1294,7 +1308,7 @@ const roomFree = code => new Promise(res => {
 const spot = v => [v.phase, v.round, v.ri].join(':');
 function comeBack(s, auto) {
   const R = s.S, now = Date.now();
-  if (R.phase === 'writing' && R.deadline) R.deadline = now + Math.min(R.settings.writeTime * 1000, Math.max(20000, R.deadline - aliveAt(s)));
+  if (R.phase === 'writing' && R.deadline) R.deadline = now + Math.min(R.settings.writeTime * 1000 + EXTRA * extraN(R), Math.max(20000, R.deadline - aliveAt(s)));
   me.id = R.hostId; ssSet('bs_id', me.id); ui.name = ui.name || R.players[me.id].name;
   ui.code = ''; ui.invited = false; ui.tut = -1; ui.back = auto ? spot(R) : '';
   if (!DISCORD && !LOCAL) history.replaceState(null, '', location.pathname + (QS.get('relay') ? '?relay=' + QS.get('relay') : ''));
@@ -1617,6 +1631,7 @@ function handleFromHost(m) {
   else if (m.t === 'fx') { showFx(m.e, m.name); snd.play('pop'); }
   else if (m.t === 'more') { showMore(m); snd.play('more'); }
   else if (m.t === 'toastk') toast(t(m.k));
+  else if (m.t === 'time') toast(m.id === (view && view.me) ? t('timeMine') : t('timeOf', String(m.name || '').slice(0, 20)));
   else if (m.t === 'kicked') { try { sessionStorage.removeItem(AS + 'bs_joined'); } catch (e) {} toast(t('kicked')); leaveNet(); screen = 'home'; view = null; render(); }
 }
 
@@ -1682,7 +1697,8 @@ const IC = {
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 
 const amHost = () => view && view.hostId === view.me;
-const timerEl = () => view.deadline ? `<span class="clock">${ic('clock')}<span class="timer" data-dl="${view.deadline}">…</span></span>` : '';
+// время раунда: полоса прилипает к верху, на телефоне с открытой клавиатурой в ней видна и тема
+const timeBar = () => view.deadline ? `<div class="time"><div class="trow"><b class="timer disp" data-dl="${view.deadline}" role="timer">…</b><span class="tline"><i></i></span>${view.canTime ? `<button class="btn line sm" data-act="moreTime" aria-label="${t('timeAsk')}">${t('timeB')}</button>` : ''}</div><p class="tq">${esc(view.q.text)}</p></div>` : '';
 const roleWord = r => r === 'truth' ? t('TRUTH') : t('LIE');
 const roleTag = r => `<span class="tag ${r}">${r === 'truth' ? t('tTruth') : t('tLie')}</span>`;
 const langSw = () => `<div class="bar"><div class="lang" role="group" aria-label="${t('langL')}">${['ru', 'en'].map(l => `<button class="${ui.lang === l ? 'on' : ''}" aria-pressed="${ui.lang === l}" data-act="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}</div><span class="grow"></span>${tools()}</div>`;
@@ -1875,6 +1891,19 @@ function confetti() {
 // цвет всего экрана: обычный, затемнение перед ответом, правда, враньё
 const tone = () => screen !== 'game' || !view || view.phase !== 'reveal' || !view.resolved ? 'base' : inSuspense() ? 'dark' : view.role;
 let lastHtml = '';
+function morph(a, b) {
+  if (a.id === 'draft' && b.id === 'draft') return;
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) return a.replaceWith(b);
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  for (const x of [...a.attributes]) if (!b.hasAttribute(x.name)) a.removeAttribute(x.name);
+  for (const x of b.attributes) if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value);
+  const A = [...a.childNodes], B = [...b.childNodes], d = $('#draft');
+  if (A.length !== B.length && a.contains(d)) { // добавился или исчез сосед поля: совпадающее с краёв оставляем
+    const i = A.findIndex(x => x.contains(d)), j = B.findIndex(x => x.nodeType === 1 && (x.id === 'draft' || x.querySelector('#draft')));
+    if (i >= 0 && j >= 0) { A.slice(0, i).forEach(x => x.remove()); A[i].before(...B.slice(0, j)); A.slice(i + 1).forEach(x => x.remove()); A[i].after(...B.slice(j + 1)); return morph(A[i], B[j]); }
+  }
+  B.forEach((x, k) => A[k] ? morph(A[k], x) : a.append(x)); A.slice(B.length).forEach(x => x.remove());
+}
 function render() {
   if (view !== prevView) { soundsFor(prevView, view); prevView = view; }
   if (view && inSuspense()) { clearTimeout(suspenseT); suspenseT = setTimeout(render, view.revealAt - (Date.now() + clockOffset) + 30); }
@@ -1899,8 +1928,9 @@ function render() {
   const moved = place !== lastPlace;
   if (html !== lastHtml || moved) {
     app.className = (screen === 'game' && view ? view.phase : screen) + (moved ? ' enter' : ''); // появление играет один раз, а не при каждой новости
-    app.innerHTML = lastHtml = html;
-    if (fid) { const el = document.getElementById(fid); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(s1, s2); } catch (e) {} } }
+    const keep = !moved && fid === 'draft' && html.includes('id="draft"');
+    if (keep) { const n = app.cloneNode(false); n.innerHTML = lastHtml = html; morph(app, n); } else app.innerHTML = lastHtml = html;
+    if (fid && !keep) { const el = document.getElementById(fid); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(s1, s2); } catch (e) {} } }
   }
   if (moved) { lastPlace = place; if (window.scrollY) scrollTo(0, 0); }
   keepAwake();
@@ -2017,7 +2047,7 @@ function homeView() {
   ${LOCAL ? `<p class="tip">${t('localMode')}</p>` : ''}`;
 }
 
-const topBar = left => `<div class="bar"><span class="where">${left}</span><span class="grow"></span>${timerEl()}${tools()}</div>`;
+const topBar = left => `<div class="bar"><span class="where">${left}</span><span class="grow"></span>${tools()}</div>`;
 const reacts = () => `<div class="reacts">${Object.entries(t('react')).map(([k, l]) => `<button data-act="react" data-v="${k}" aria-label="${l}" title="${l}">${RFACE(k)}</button>`).join('')}</div>`;
 const dock = (html, r = true) => `<div class="dock">${html}${r ? reacts() : ''}</div>`;
 // на широком экране счёт виден всегда
@@ -2089,7 +2119,7 @@ function writingView() {
     if (open) { main += storyBox(); d = `<button class="btn main" data-act="send">${t('send')}</button>`; }
     else main += `<div class="bubble mine"><span class="k">${t('sent')}</span><p>${esc(v.myAnswer)}</p><button class="btn line sm" data-act="edit">${t('edit')}</button></div><p class="note">${t('waitOthers')}</p>${ui.unmute ? `<p class="note hint">${t('micBack2')}</p>` : ''}`;
   } else main = `${topic()}<div class="listen">${big('hm')}<h2 class="disp h3">${t('judge')}</h2><p>${t('judgeHint')}</p></div>`;
-  return topBar(t('round', v.round, v.settings.rounds)) + `<div class="play"><main>${main}${who}${hostRow}${dock(d, !d)}</main>${side()}</div>`;
+  return topBar(t('round', v.round, v.settings.rounds)) + `<div class="play"><main>${timeBar()}${main}${who}${hostRow}${dock(d, !d)}</main>${side()}</div>`;
 }
 
 function revealView() {
@@ -2125,7 +2155,7 @@ function resultView() {
   const grp = (ok, title) => { const l = votes.filter(([id]) => !!r[id].ok === ok); return `<div class="grp"><span class="k">${title}</span>${l.length ? `<ul class="strip">${l.map(([id]) => `<li>${face(ok ? 'sly' : 'oh', P(id).color)}<span>${esc(P(id).name)}</span></li>`).join('')}</ul>` : `<p>${t('nobody')}</p>`}</div>`; };
   return `<div class="flood"></div><div class="moment res">${big(truth ? 'oh' : 'sly')}<h1 class="disp word">${t(truth ? 'bigTruth' : 'bigLie')}</h1>
     <p class="say1">${say}${pts ? ` <b class="disp">+${pts}</b>` : ''}</p>
-    <div class="paper after"><div class="who">${face(truth ? 'ok' : 'sly', a.color)}<div><b class="disp">${esc(a.name)}</b><span>${au.fooled ? t('fooled', au.d) : ''}</span></div></div><p class="quote">${esc(v.text)}</p>
+    <div class="paper after"><div class="who">${face(truth ? 'ok' : 'sly', a.color)}<div><b class="disp">${esc(a.name)}</b><span>${au.fooled ? t('fooled', au.d) : ''}</span></div></div><div class="qa"><span class="k">${esc(v.q.text)}</span><p class="quote">${esc(v.text)}</p></div>
     ${votes.length ? `<div class="grps">${grp(true, t('rightT'))}${grp(false, t('wrongT'))}</div>` : `<p>${t('nobodyVoted')}</p>`}</div></div>
     ${dock(mine || host ? `<button class="btn main" data-act="next">${v.ri + 1 < v.rn ? t('nextStory') : t('roundRes')}</button>` : `<p>${esc(t('waitNext', a.name))}</p>`)}`;
 }
@@ -2160,15 +2190,27 @@ function finalView() {
     <section><h2 class="disp h3">${t('score')}</h2>${board(false)}</section></div>` +
     dock(`<div class="two">${amHost() ? `<button class="btn main" data-act="lobby">${t('again')}</button>` : ''}<button class="btn ${amHost() ? 'line' : 'main'}" data-act="results">${t('results')}</button></div>${amHost() ? '' : `<p>${t('hostRestart')}</p>`}`);
 }
+const VV = window.visualViewport;
+const typing = () => { const a = document.activeElement; return !!a && a.id === 'draft' && !!window.matchMedia && matchMedia('(pointer: coarse)').matches; };
+function vvTop() { document.documentElement.style.setProperty('--vt', Math.max(0, Math.round(VV ? VV.offsetTop : 0)) + 'px'); }
+function fitDraft() {
+  vvTop(); const on = typing(); document.documentElement.classList.toggle('kb', on); if (!on) return;
+  const f = $('#draft').parentNode.getBoundingClientRect(), bar = $('.time'), top = (VV ? VV.offsetTop : 0) + (bar ? bar.offsetHeight : 0) + 10, end = VV ? VV.offsetTop + VV.height : innerHeight;
+  if (f.top < top || f.bottom > end - 6) window.scrollBy(0, f.top - top);
+}
+if (VV) { VV.addEventListener('scroll', vvTop); VV.addEventListener('resize', fitDraft); }
+document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('[data-act=moreTime]') && typing()) e.preventDefault(); }); // кнопка времени не прячет клавиатуру
+document.addEventListener('focusin', () => { fitDraft(); if (typing()) setTimeout(fitDraft, 350); });
+document.addEventListener('focusout', () => setTimeout(fitDraft, 60));
 let autoSent = 0;
 function tick() {
   for (const el of document.querySelectorAll('.timer')) {
     const ms = +el.dataset.dl - (Date.now() + clockOffset);
     const s = Math.max(0, Math.ceil(ms / 1000));
     el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    el.parentNode.classList.toggle('low', s <= 10);
+    const box = el.closest('.time'); if (box) { box.classList.toggle('low', s <= 15); box.style.setProperty('--left', Math.max(0, Math.min(1, ms / (view?.total || (view?.settings.writeTime || 90) * 1000))).toFixed(3)); }
     // время выходит, а история не отправлена — отправляем как есть, чтобы не пропала
-    if (ms < 900 && view && view.phase === 'writing' && view.tellers.includes(view.me) && (!view.myAnswer || ui.edit) && ui.draft.trim() && !(Mic.step === 'wait' && ms > 500) && autoSent !== view.round) { autoSent = view.round; ui.edit = false; act({ t: 'answer', text: ui.draft.trim() }); toast(t('autoSent')); return; }
+    if (ms < 900 && view && view.phase === 'writing' && view.tellers.includes(view.me) && (!view.myAnswer || ui.edit) && ui.draft.trim() && !(Mic.step === 'wait' && ms > 500) && autoSent !== view.deadline) { autoSent = view.deadline; ui.edit = false; act({ t: 'answer', text: ui.draft.trim() }); toast(t('autoSent')); return; }
     if (s <= 5 && s > 0 && s !== lastTickS && view && view.phase === 'writing' && view.tellers.includes(view.me) && !view.myAnswer) { lastTickS = s; snd.play('tick'); }
   }
 }
@@ -2414,7 +2456,8 @@ const Mic = {
   },
   async send(blob, run, live) {
     // раунд вот-вот кончится, а сервер думает: берём слова, которые уже показали
-    const left = view.deadline ? view.deadline - (Date.now() + clockOffset) - 1800 : 0, tm = left > 0 && setTimeout(() => { if (live() && run.words) this.put(run.words); }, left);
+    let tm = 0; const rest = () => view && view.deadline ? view.deadline - (Date.now() + clockOffset) - 1800 : 0;
+    const arm = () => { const left = rest(); if (left > 0) tm = setTimeout(() => { if (!live()) return; if (rest() > 300) arm(); else if (run.words) this.put(run.words); }, left); }; arm();
     const lost = err => { if (run.words) this.put(run.words); else this.fail(err); };
     try {
       const w = await this.wav(blob); if (!live()) return;
@@ -2502,6 +2545,7 @@ const handlers = {
   ownRoom() { ui.invited = false; ui.code = ''; if (!DISCORD) history.replaceState(null, '', location.pathname); if (!lsGet('bs_tut')) ui.tut = 0; render(); },
   more() { if (Date.now() < moreUntil) return; moreUntil = Date.now() + 6000; act({ t: 'more' }); render(); setTimeout(render, 6050); },
   dark(v) { lsSet('bs_dark', v ? '1' : '0'); render(); drawPanel(); },
+  moreTime() { ui.draft = $('#draft')?.value ?? ui.draft; act({ t: 'time' }); },
   swap() { ui.draft = $('#draft')?.value || ui.draft; act({ t: 'swap' }); },
   drop() { act({ t: 'drop' }); },
   setOpen() { ui.setOpen = !ui.setOpen; render(); },
