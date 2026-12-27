@@ -1,0 +1,7 @@
+{
+  "name": "o-rly",
+  "version": "1.0.0",
+  "private": true,
+  "description": "O RLY?! / Да Ладно?! — страница игры и сервер связи",
+  "scripts": { "start": "npx wrangler dev", "deploy": "npx wrangler deploy" }
+}

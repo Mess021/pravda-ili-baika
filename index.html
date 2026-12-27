@@ -3,21 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
-<title>Да ладно?! — No Way?!</title>
+<title>O RLY?! — Да Ладно?!</title>
 <meta name="description" content="Пати-игра для голосового чата: рассказывай правду или блефуй — друзья угадывают. Party game for voice chat: tell a true story or bluff — friends guess.">
 <meta name="theme-color" content="#120d0a">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Да ладно?! — No Way?!">
-<meta property="og:description" content="Правда или байка? Пати-игра для компании в Discord. True story or bluff? A party game for your voice chat.">
+<meta property="og:title" content="O RLY?! — Да Ладно?!">
+<meta property="og:description" content="Правда или враньё? Пати-игра для компании в Discord. True story or bluff? A party game for your voice chat.">
 <meta property="og:image" content="https://mess021.github.io/pravda-ili-baika/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
+/* шрифты лежат рядом с игрой: сторонние сайты для загрузки не нужны */
+@font-face{font-family:"Russo One";font-display:swap;src:url(russo-cyrillic.woff2) format("woff2");unicode-range:U+401-40C,U+40E-44F,U+451-45C,U+45E-45F,U+490-491,U+2116}
+@font-face{font-family:"Russo One";font-display:swap;src:url(russo-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122}
+@font-face{font-family:Manrope;font-display:swap;font-weight:200 800;src:url(manrope-cyrillic.woff2) format("woff2");unicode-range:U+400-45F,U+490-491,U+2116}
+@font-face{font-family:Manrope;font-display:swap;font-weight:200 800;src:url(manrope-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 :root{
   --bg:#120d0a; --bg2:#1d1511; --card:#261c16; --card2:#30241c; --line:#4a382b;
   --text:#f5e9dc; --muted:#b39c87; --amber:#ffb547; --pink:#ff4d8d; --teal:#3ee0b0;
@@ -111,7 +113,7 @@ textarea{resize:vertical;min-height:110px}
 .status{display:flex;gap:6px;flex-wrap:wrap}
 .status .pl{font-size:14px}
 .ok{color:var(--teal)}
-ol.rules{padding-left:20px;margin:10px 0 0} ol.rules li{margin:6px 0}
+.rules{padding-left:20px;margin:10px 0 0} .rules li{margin:6px 0}
 .crown{font-size:42px;text-align:center}
 .banner{padding:10px 14px;border-radius:12px;background:#ff4d6d22;border:1px solid var(--lie);font-weight:600}
 .note{padding:10px 14px;border-radius:12px;background:#ffb54714;border:1px solid #ffb54755;font-size:14px}
@@ -515,17 +517,19 @@ const PACKS_EN = {
 const QBANK = { ru: PACKS, en: PACKS_EN };
 
 /* =====================================================================
-   СЕРВЕР СОЕДИНЕНИЯ. Впиши сюда адрес своего сервера (папка server/),
-   например 'pravda-signal.onrender.com'. Пусто — общий сервер PeerJS.
-   Если свой сервер недоступен, игра сама переключится на общий.
+   СЕРВЕР ИГРЫ (файл worker.js, Cloudflare Workers). Впиши сюда его адрес
+   без https://, например 'o-rly.имя.workers.dev'. Тогда копия игры на
+   GitHub Pages тоже играет через него, а приглашение ведёт сразу на сервер.
+   Страница, которую отдал сам сервер, находит его без этой строки.
+   Пусто на GitHub Pages — игроки соединяются напрямую (WebRTC, PeerJS).
    ===================================================================== */
-const SIGNAL_HOST = '';
+const RELAY_HOST = 'o-rly.pavel-karp2011.workers.dev';
 
 /* ================================ тексты ================================ */
 const pluralRu = (n, a, b, c) => { n = Math.abs(n) % 100; const d = n % 10; if (n > 10 && n < 20) return c; if (d > 1 && d < 5) return b; if (d === 1) return a; return c; };
 const T = {
   ru: {
-    title: 'Да ладно?!', logo: 'Да ладно?!', tagline: 'ПРАВДА ИЛИ БАЙКА?',
+    title: 'Да Ладно?!', logo: 'Да Ладно?!', tagline: 'ПРАВДА ИЛИ ВРАНЬЁ?',
     suspense: 'Итак, это…', askTip: '💬 Спроси:', awardsT: 'Награды вечера', mute: 'Звук',
     asks: ['Когда это было?', 'Кто ещё там был?', 'А что ты сказал(а) в тот момент?', 'Чем всё закончилось?', 'Где именно это случилось?', 'Сколько тебе было лет?', 'А что было дальше?', 'Кто может это подтвердить?', 'Что ты почувствовал(а)?', 'Кому ты рассказывал(а) это раньше?', 'Почему ты вообще там оказался(ась)?', 'Что бы ты сделал(а) иначе?', 'Есть фото или пруфы?', 'Как на это отреагировали остальные?', 'Во что ты был(а) одет(а)?'],
     aw: {
@@ -536,9 +540,9 @@ const T = {
     },
     yourName: 'Как тебя звать', namePh: 'Имя', create: '☕ Создать комнату', orJoin: 'Или зайти к друзьям', codePh: 'КОД', join: 'Зайти',
     restore: c => `↩️ Вернуть свою комнату ${c}`, howTo: '📜 Как играть', localMode: 'Локальный режим (вкладки одного браузера)',
-    connecting: 'Подключаемся…', connectingSub: 'Ставим чайник ☕', waking: 'Будим сервер — иногда это до минуты…',
+    connecting: 'Подключаемся…', connectingSub: 'Ставим чайник ☕', reaching: 'Ищем путь до сервера…', direct: 'Пробуем соединиться напрямую…', hostAway: 'Ведущий сейчас без связи, ждём его…',
     needName: 'Сначала имя', codeLen: 'Код — 4 буквы', roomNotFound: c => `Комната ${c} не найдена`, net: e => 'Проблема с сетью: ' + e,
-    cantRoom: 'Не получилось создать комнату', noHost: 'Нет связи с ведущим…', kicked: 'Тебя убрали из комнаты', copied: 'Ссылка скопирована — кидай друзьям',
+    netFailT: 'Не получилось подключиться', netFailHost: 'Сервер игры не отвечает. Проверь интернет и попробуй ещё раз.', netFailJoin: c => `До комнаты ${c} не достучаться: мешает сеть, а не код. Что обычно помогает:`, netTips: ['попробуй другую сеть: Wi‑Fi вместо мобильного интернета или наоборот', 'если пользуешься VPN, переподключи его или выбери другую страну', 'попроси ведущего проверить, что его вкладка с игрой открыта'], retry: '🔄 Попробовать ещё раз', toHome: 'На главную', hostLost: 'Связь с сервером пропала, переподключаемся. Не закрывай вкладку…', otherTab: 'Комната открыта в другой вкладке, играй там', roomFull: 'В комнате нет мест', cantRoom: 'Не получилось создать комнату', noHost: 'Нет связи с ведущим…', kicked: 'Тебя убрали из комнаты', copied: 'Ссылка скопирована — кидай друзьям',
     writeSomething: 'Напиши хоть что-нибудь 🙂', hostChangedQ: 'Ведущий сменил вопрос', nobodyWrote: 'Никто не успел написать — новый вопрос!',
     lost: 'Связь с ведущим потеряна, переподключаемся…', failed: 'Не вышло',
     roomCode: 'Код комнаты', invite: '📋 Скопировать ссылку-приглашение', inRoom: n => `В комнате (${n})`, kickQ: n => `Убрать ${n}?`, kickT: 'Убрать',
@@ -584,7 +588,7 @@ const T = {
     next: 'Дальше', skipTut: 'Пропустить', go: 'Поехали!',
   },
   en: {
-    title: 'No Way?!', logo: 'No Way?!', tagline: 'TRUE STORY OR BLUFF?',
+    title: 'O RLY?!', logo: 'O RLY?!', tagline: 'TRUE STORY OR BLUFF?',
     suspense: 'And it is…', askTip: '💬 Ask:', awardsT: 'Awards of the night', mute: 'Sound',
     asks: ['When did this happen?', 'Who else was there?', 'What did you say right then?', 'How did it end?', 'Where exactly was it?', 'How old were you?', 'What happened next?', 'Who can confirm this?', 'How did you feel?', 'Who have you told this before?', 'Why were you even there?', 'What would you do differently?', 'Any photos or proof?', 'How did everyone else react?', 'What were you wearing?'],
     aw: {
@@ -595,9 +599,9 @@ const T = {
     },
     yourName: 'Your name', namePh: 'Name', create: '☕ Create a room', orJoin: 'Or join your friends', codePh: 'CODE', join: 'Join',
     restore: c => `↩️ Rejoin my room ${c}`, howTo: '📜 How to play', localMode: 'Local mode (tabs of one browser)',
-    connecting: 'Connecting…', connectingSub: 'Putting the kettle on ☕', waking: 'Waking up the server — can take up to a minute…',
+    connecting: 'Connecting…', connectingSub: 'Putting the kettle on ☕', reaching: 'Finding a way to the server…', direct: 'Trying a direct connection…', hostAway: 'The host is offline right now, waiting…',
     needName: 'Enter your name first', codeLen: 'The code is 4 letters', roomNotFound: c => `Room ${c} not found`, net: e => 'Network problem: ' + e,
-    cantRoom: 'Could not create a room', noHost: 'No connection to the host…', kicked: 'You were removed from the room', copied: 'Link copied — send it to your friends',
+    netFailT: 'Could not connect', netFailHost: 'The game server is not responding. Check your internet and try again.', netFailJoin: c => `Could not reach room ${c}: the network is in the way, not the code. What usually helps:`, netTips: ['try another network: Wi‑Fi instead of mobile data, or the other way round', 'if you use a VPN, reconnect it or pick another country', 'ask the host to check that their game tab is open'], retry: '🔄 Try again', toHome: 'Home', hostLost: 'Lost connection to the server, reconnecting. Keep this tab open…', otherTab: 'This room is open in another tab, play there', roomFull: 'The room is full', cantRoom: 'Could not create a room', noHost: 'No connection to the host…', kicked: 'You were removed from the room', copied: 'Link copied — send it to your friends',
     writeSomething: 'Write at least something 🙂', hostChangedQ: 'The host changed the question', nobodyWrote: 'Nobody wrote anything — new question!',
     lost: 'Lost connection to the host, reconnecting…', failed: 'Failed',
     roomCode: 'Room code', invite: '📋 Copy invite link', inRoom: n => `In the room (${n})`, kickQ: n => `Remove ${n}?`, kickT: 'Remove',
@@ -666,16 +670,14 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
 const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
 
-// свой сервер: SIGNAL_HOST или ?signal=host:port (для теста)
-const OWN = (() => {
-  const raw = QS.get('signal') || SIGNAL_HOST;
-  if (!raw) return null;
-  const [host, port] = raw.split(':');
-  const local = /^(localhost|127\.0\.0\.1)$/.test(host);
-  return { host, port: +(port || (local ? 9000 : 443)), path: '/', secure: !local };
+// сервер игры: ?relay=host:port (для теста), тот, кто отдал страницу, или RELAY_HOST
+const RELAY = (() => {
+  const own = /^http/.test(location.protocol) && !/\.github\.io$/.test(location.hostname) ? location.host : '';
+  const host = QS.get('relay') || own || RELAY_HOST;
+  if (!host) return null;
+  const secure = host === location.host ? location.protocol === 'https:' : !/^(localhost|127\.0\.0\.1)(:|$)/.test(host);
+  return { host, ws: (secure ? 'wss://' : 'ws://') + host + '/ws', page: (secure ? 'https://' : 'http://') + host + '/' };
 })();
-const ownUrl = () => OWN && `${OWN.secure ? 'https' : 'http'}://${OWN.host}:${OWN.port}/`;
-if (OWN) fetch(ownUrl(), { mode: 'no-cors' }).catch(() => {}); // будим сервер заранее (бесплатный хостинг засыпает)
 
 const ui = {
   lang: lsGet('bs_lang') || ((navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en'),
@@ -702,7 +704,9 @@ const me = { id: ssGet('bs_id') || rid() };
 ssSet('bs_id', me.id);
 let view = null;         // что прислал хост
 let clockOffset = 0;     // hostNow - localNow
-let screen = 'home';     // home | connecting | game
+let screen = 'home';     // home | connecting | failed | game
+let failInfo = null;     // что показать на экране «не подключились»: { host, code, again }
+let hostDown = false;    // у ведущего пропал сервер
 let connectingSub = '';
 let isHost = false;
 let clientSend = null;   // клиент -> хост
@@ -714,7 +718,8 @@ const seen = {};         // playerId -> время последнего сооб
 
 function newState(code) {
   return {
-    code, hostId: me.id, phase: 'lobby', players: {}, order: [], srv: 'pub',
+    code, token: rid(32), // token — ключ ведущего от комнаты, игрокам не отправляется
+    hostId: me.id, phase: 'lobby', players: {}, order: [],
     settings: { rounds: 3, packs: ['fun', 'deep'], qlang: ui.lang, tellers: 'auto', writeTime: 90, custom: '' },
     round: 0, q: null, tellers: [], roles: {}, answers: {}, told: {}, used: {},
     revealOrder: [], ri: 0, votes: {}, resolved: false, lastResult: null,
@@ -779,7 +784,7 @@ function pub() {
 
 function viewFor(id) {
   const v = {
-    phase: S.phase, code: S.code, hostId: S.hostId, me: id, now: S.now, deadline: S.deadline, srv: S.srv,
+    phase: S.phase, code: S.code, hostId: S.hostId, me: id, now: S.now, deadline: S.deadline,
     round: S.round, settings: S.settings, q: S.q, tellers: S.tellers,
     players: S.order.map(pid => { const p = S.players[pid]; return { id: pid, name: p.name, score: p.score, delta: p.delta, color: p.color, on: p.on }; }),
   };
@@ -990,26 +995,96 @@ setInterval(() => {
   if (!S || LOCAL) return;
   let changed = false;
   for (const id of S.order) {
-    if (id === me.id || !conns[id]) continue;
+    if (id === me.id || !conns[id] || conns[id].relay) continue; // за игроками на сервере следит сам сервер
     if (Date.now() - (seen[id] || 0) > 12000) { delete conns[id]; S.players[id].on = false; changed = true; continue; }
     try { conns[id]({ t: 'hb' }); } catch (e) {}
   }
   if (changed) { checkWritingDone(); pub(); }
 }, 3000);
 
-setInterval(() => {
+function checkDeadline() {
   if (!S) return;
   if (S.phase === 'writing' && S.deadline && Date.now() > S.deadline) { startReveal(); pub(); }
-}, 400);
+}
+setInterval(checkDeadline, 400);
 
 /* ============================ сеть ============================ */
-let peer = null;
-const peerOpts = srv => srv === 'own' && OWN ? { ...OWN, debug: 0 } : { debug: 0 };
+/* Два пути между ведущим и игроками:
+   1. relay — через сервер игры по обычному HTTPS. Работает в любой сети, где открывается страница.
+   2. p2p  — напрямую между браузерами (WebRTC, знакомит общий сервер PeerJS). Запасной.
+   Ведущий держит открытыми оба, игрок идёт первым, который ответил. */
+const STUN = { config: { iceServers: [{ urls: ['stun:stun.rtc.yandex.net:3478', 'stun:stun.nextcloud.com:3478', 'stun:stun.l.google.com:19302'] }] }, debug: 0 };
+let netGen = 0;          // растёт при выходе или новой попытке: старые циклы видят это и останавливаются
+let peer = null;         // текущий Peer (путь p2p)
+let relayWs = null;      // текущий сокет (путь relay)
+let relayLast = 0;       // когда сервер последний раз отвечал
+const wakers = new Set();
+
+function leaveNet() {
+  netGen++;
+  clientSend = null; hostDown = false;
+  const w = relayWs, p = peer; relayWs = null; peer = null;
+  try { w && w.close(); } catch (e) {}
+  try { p && p.destroy(); } catch (e) {}
+  wakeNet();
+}
+// пауза, которую можно прервать: вернулась вкладка или интернет — пробуем сразу
+const nap = ms => new Promise(res => { const done = () => { clearTimeout(tm); wakers.delete(done); res(); }; const tm = setTimeout(done, ms); wakers.add(done); });
+function wakeNet() { for (const f of [...wakers]) f(); }
+function netBack() {
+  if (document.visibilityState === 'hidden') return;
+  if (relayWs && relayWs.readyState === 1 && Date.now() - relayLast > 12000) try { relayWs.close(); relayWs.onclose && relayWs.onclose({ code: 0 }); } catch (e) {}
+  wakeNet();
+}
+document.addEventListener('visibilitychange', netBack);
+addEventListener('online', netBack);
+
+const REFUSED = { taken: 4002, full: 4004, noroom: 4005 }; // отказы сервера
+// один сеанс связи с сервером; промис завершается, когда сеанс кончился: { ok, code }
+function relayOnce(first, onOk, onMsg) {
+  return new Promise(res => {
+    let ws, ok = false, done = false;
+    const end = code => {
+      if (done) return; done = true;
+      clearTimeout(openT); clearInterval(watch);
+      if (relayWs === ws) relayWs = null;
+      try { ws.onmessage = ws.onclose = null; ws.close(); } catch (e) {}
+      res({ ok, code });
+    };
+    const openT = setTimeout(() => { if (!ok) end(0); }, 10000);
+    const watch = setInterval(() => { if (ok && Date.now() - relayLast > 12000) end(0); }, 1500);
+    try { ws = relayWs = new WebSocket(RELAY.ws + '?room=' + first.room); } catch (e) { return end(0); }
+    ws.onopen = () => ws.send(JSON.stringify(first));
+    ws.onclose = e => end(e.code || 0);
+    ws.onmessage = ev => {
+      relayLast = Date.now();
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.op === 'hb') try { ws.send('{"op":"p"}'); } catch (e) {} // отвечаем на пульс: сервер видит, что вкладка жива
+      if (m.op === 'ok') { ok = true; onOk(m, o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); else throw new Error('offline'); }); }
+      else if (REFUSED[m.op]) end(REFUSED[m.op]);
+      else onMsg(m);
+    };
+  });
+}
+
+// PeerJS нужен только запасному пути, поэтому грузится отдельно и игру не задерживает
+let peerLib = null;
+function loadPeer() {
+  if (window.Peer) return Promise.resolve();
+  return peerLib = peerLib || new Promise((res, rej) => {
+    const el = document.createElement('script');
+    el.src = 'peerjs.min.js'; el.onload = () => res(); el.onerror = () => { peerLib = null; rej(new Error('peerjs')); };
+    document.head.appendChild(el);
+  });
+}
 
 function hostCreate(restore) {
-  isHost = true; screen = 'connecting'; connectingSub = OWN ? t('waking') : ''; render();
-  if (restore) { S = restore; S.hostId = me.id; for (const id of S.order) if (id !== me.id) S.players[id].on = false; }
+  leaveNet();
+  const gen = netGen;
+  isHost = true; screen = 'connecting'; connectingSub = ''; render();
+  if (restore) { S = restore; S.hostId = me.id; S.token = S.token || rid(32); for (const id of S.order) if (id !== me.id) S.players[id].on = false; }
   else S = newState(genCode());
+  for (const id of Object.keys(conns)) delete conns[id];
   if (!S.players[me.id]) hostAddPlayer(me.id, ui.name, null);
 
   if (LOCAL) {
@@ -1024,46 +1099,99 @@ function hostCreate(restore) {
     screen = 'game'; pub(); return;
   }
 
-  const order = OWN ? ['own', 'pub'] : ['pub'];
-  let si = restore && restore.srv === 'pub' ? order.indexOf('pub') : 0, tries = 0;
+  const alive = () => gen === netGen;
+  let live = false;
+  const goLive = () => { if (live || !alive()) return; live = true; screen = 'game'; pub(); };
+  const again = () => hostCreate(restore ? S : null);
+  const giveUp = () => { if (live || !alive()) return; leaveNet(); failInfo = { host: true, again }; screen = 'failed'; render(); };
+
+  if (RELAY) {
+    connectingSub = t('reaching'); render();
+    hostRelay(alive, goLive, () => live);
+    // запасной путь: сразу после сервера или если сервер долго молчит
+    (async () => { for (let i = 0; i < 12 && !live && alive(); i++) await nap(500); if (alive()) hostP2P(alive, goLive, () => live, restore, () => {}); })();
+    setTimeout(giveUp, 30000);
+  } else hostP2P(alive, goLive, () => live, restore, giveUp);
+}
+
+// после обрыва у ведущего: кто не вернулся за 8 секунд, тот вышел, и ждать его ответа не нужно
+function dropMissing() {
+  if (!S || hostDown) return;
+  let changed = false;
+  for (const id of S.order) if (id !== me.id && !conns[id] && S.players[id].on) { S.players[id].on = false; changed = true; }
+  if (changed) { checkWritingDone(); pub(); }
+}
+
+async function hostRelay(alive, goLive, isLive) {
+  let links = {}, misses = 0;
+  while (alive()) {
+    let out = null;
+    const r = await relayOnce({ op: 'host', room: S.code, token: S.token }, (m, send) => {
+      out = send; misses = 0;
+      if (hostDown) { hostDown = false; render(); setTimeout(dropMissing, 8000); }
+      goLive();
+    }, m => {
+      if (!alive()) return;
+      if (m.op === 'm') {
+        let l = links[m.c];
+        if (!l) { const c = m.c, to = msg => out({ op: 'm', c, d: msg }); to.relay = true; l = links[c] = makeLink(to); }
+        linkData(l, m.d);
+      } else if (m.op === 'out') { const l = links[m.c]; delete links[m.c]; if (l) linkClose(l); }
+      else if (m.op === 'hb') checkDeadline(); // во вкладке на заднем плане таймеры спят, а сообщения приходят
+    });
+    if (!alive()) return;
+    if (r.code === 4002) { // код занят чужой комнатой
+      if (isLive()) return;
+      S.code = genCode(); S.token = rid(32); continue;
+    }
+    if (r.code === 4001) { leaveNet(); S = null; toast(t('otherTab')); screen = 'home'; view = null; render(); return; }
+    // связь с сервером пропала: игроки на сервере ждут, после возврата представятся заново
+    const old = links; links = {};
+    for (const l of Object.values(old)) if (l.pid && conns[l.pid] === l.send) delete conns[l.pid];
+    if (r.ok) { hostDown = true; render(); }
+    if (r.code === 4009) { await nap(24 * 3600e3); continue; } // три часа тишины: ждём, пока ведущий вернётся во вкладку
+    await nap(r.ok ? 300 : Math.min(5000, 700 * ++misses));
+  }
+}
+
+async function hostP2P(alive, goLive, isLive, restore, fail) {
+  try { await loadPeer(); } catch (e) { return fail(); }
+  let tries = 0;
   const open = () => {
-    const srv = order[si];
-    const p = peer = new Peer(peerId(S.code), peerOpts(srv));
+    if (!alive()) return;
+    const p = peer = new Peer(peerId(S.code), STUN);
     let opened = false;
-    const fallback = () => { // свой сервер не ответил — пробуем общий
-      if (opened || peer !== p) return;
-      try { p.destroy(); } catch (e) {}
-      if (si + 1 < order.length) { si++; tries = 0; open(); }
-      else { toast(t('cantRoom')); screen = 'home'; render(); }
-    };
-    const openT = setTimeout(fallback, srv === 'own' ? 20000 : 15000);
-    p.on('open', () => { opened = true; clearTimeout(openT); S.srv = srv; screen = 'game'; pub(); });
+    const openT = setTimeout(() => { if (!opened) fail(); }, 20000);
+    p.on('open', () => { opened = true; clearTimeout(openT); goLive(); });
     p.on('connection', conn => {
       const l = makeLink(msg => conn.send(msg));
-      conn.on('data', d => linkData(l, d));
-      conn.on('close', () => linkClose(l));
-      conn.on('error', () => linkClose(l));
+      conn.on('data', d => { if (alive()) linkData(l, d); });
+      conn.on('close', () => { if (alive()) linkClose(l); });
+      conn.on('error', () => { if (alive()) linkClose(l); });
     });
     p.on('error', e => {
-      if (peer !== p) return;
+      if (!alive() || peer !== p) return;
       if (e.type === 'unavailable-id') {
         clearTimeout(openT); p.destroy();
-        if (restore && tries++ < 6) return setTimeout(open, 2000);  // старый id ещё не освободился
-        if (!restore && tries++ < 5) { S.code = genCode(); return open(); }
-        toast(t('cantRoom')); screen = 'home'; render();
-      } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
-        if (!opened) { clearTimeout(openT); fallback(); }
+        // после перезагрузки страницы старый id освобождается не сразу
+        if ((restore || isLive()) && tries++ < 8) return setTimeout(open, 3000);
+        if (!isLive() && !RELAY && tries++ < 5) { S.code = genCode(); return open(); }
+        fail();
+      } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type) && !opened) {
+        clearTimeout(openT);
+        if (tries++ < 3) { try { p.destroy(); } catch (x) {} return setTimeout(open, 4000); }
+        fail();
       }
     });
-    p.on('disconnected', () => { if (opened) try { p.reconnect(); } catch (e) {} });
+    p.on('disconnected', () => { if (opened && alive()) setTimeout(() => { try { if (alive() && !p.destroyed && p.disconnected) p.reconnect(); } catch (e) {} }, 1500); });
   };
   open();
 }
 
-let retry = 0, retryT = null, hbT = null, lastSeen = 0;
 function clientJoin(code) {
-  isHost = false; screen = 'connecting'; connectingSub = ''; render();
-  const hello = () => ({ t: 'hello', id: me.id, name: ui.name });
+  leaveNet();
+  const gen = netGen, alive = () => gen === netGen;
+  isHost = false; S = null; screen = 'connecting'; connectingSub = ''; render();
 
   if (LOCAL) {
     const bc = new BroadcastChannel('bs-' + code), addr = me.id;
@@ -1075,56 +1203,85 @@ function clientJoin(code) {
     return;
   }
 
-  // по ссылке видно, где комната; иначе сначала свой сервер, потом общий
-  const hinted = QS.get('s');
-  let order = OWN ? (hinted === 'pub' ? ['pub', 'own'] : ['own', 'pub']) : ['pub'];
-  let si = 0, cur = null, joined = false;
+  (async () => {
+    const routes = RELAY ? ['relay', 'p2p'] : ['p2p'];
+    let i = 0, joined = false, noRoom = false, misses = 0, downAt = 0;
+    const t0 = Date.now();
+    while (alive()) {
+      const route = routes[i % routes.length];
+      if (!joined && RELAY) { connectingSub = t(route === 'relay' ? 'reaching' : 'direct'); render(); }
+      const r = await (route === 'relay' ? joinRelay(code, alive) : joinP2P(code, alive));
+      if (!alive()) return;
+      clientSend = null;
+      if (r === 'full') { leaveNet(); toast(t('roomFull')); screen = 'home'; view = null; return render(); }
+      if (r === 'joined') { joined = true; misses = 0; downAt = Date.now(); lostBanner(); await nap(300); continue; }
+      if (r === 'noroom' && (route === 'relay' || !RELAY)) noRoom = true; // если до сервера не дошли, «комнаты нет» говорить рано
+      i++; misses++;
+      if (!joined && misses < routes.length) continue;
+      // всё отказало мгновенно (моргнула сеть, ведущий ещё подключается) — ещё пара кругов, прежде чем сдаться
+      if (!joined && !noRoom && Date.now() - t0 < 8000) { await nap(1500); continue; }
+      if (!joined || Date.now() - downAt > 10 * 60000) {
+        leaveNet();
+        if (noRoom && !joined) { toast(t('roomNotFound', code)); screen = 'home'; }
+        else { failInfo = { host: false, code, again: () => clientJoin(code) }; screen = 'failed'; }
+        return render();
+      }
+      await nap(Math.min(4000, 500 + 500 * misses));
+    }
+  })();
+}
+const hello = () => ({ t: 'hello', id: me.id, name: ui.name });
+function lostBanner() { if (screen === 'game' && view && !view.lost) { view.lost = true; render(); } }
 
-  const notFound = () => { // комнаты нет на этом сервере — пробуем следующий
-    if (joined) return lost();
-    try { peer && peer.destroy(); } catch (e) {}
-    peer = null;
-    if (++si < order.length) return start();
-    toast(t('roomNotFound', code)); screen = 'home'; render();
-  };
+// обе функции возвращают, чем кончилась попытка: 'joined' (были в игре, связь пропала) | 'noroom' | 'full' | 'fail'
+async function joinRelay(code, alive) {
+  let got = false;
+  const r = await relayOnce({ op: 'join', room: code }, (m, send) => {
+    if (!alive()) return;
+    clientSend = msg => send({ op: 'm', d: msg });
+    if (m.on) clientSend(hello()); else if (screen === 'connecting') { connectingSub = t('hostAway'); render(); }
+  }, m => {
+    if (!alive()) return;
+    if (m.op === 'm') { got = true; handleFromHost(m.d); }
+    else if (m.op === 'host') { if (m.on) { if (clientSend) clientSend(hello()); } else lostBanner(); }
+  });
+  return got ? 'joined' : r.code === 4005 || r.code === 4006 ? 'noroom' : r.code === 4004 ? 'full' : 'fail';
+}
 
-  const connect = () => {
-    const conn = cur = peer.connect(peerId(code), { reliable: true });
-    let dead = false;
-    const fail = () => { if (dead || cur !== conn) return; dead = true; cur = null; try { conn.close(); } catch (e) {} joined ? lost() : notFound(); };
-    const openT = setTimeout(() => { if (!conn.open) fail(); }, 8000);
-    conn.on('open', () => { clearTimeout(openT); joined = true; retry = 0; lastSeen = Date.now(); clientSend = msg => conn.send(msg); conn.send(hello()); });
-    conn.on('data', d => { if (cur === conn) { lastSeen = Date.now(); handleFromHost(d); } });
-    conn.on('close', fail);
-    conn.on('error', fail);
-    clearInterval(hbT);
-    let n = 0;
-    hbT = setInterval(() => {
-      if (!conn.open) return;
-      if (Date.now() - lastSeen > 9000) return fail();
+async function joinP2P(code, alive) {
+  try { await loadPeer(); } catch (e) { return 'fail'; }
+  if (!alive()) return 'fail';
+  return new Promise(res => {
+    const p = peer = new Peer(STUN);
+    let conn = null, got = false, done = false, last = 0, n = 0;
+    const end = why => {
+      if (done) return; done = true;
+      clearTimeout(openT); clearInterval(watch); wakers.delete(check);
+      if (peer === p) peer = null;
+      try { p.destroy(); } catch (e) {}
+      res(got ? 'joined' : why);
+    };
+    const check = () => { if (!alive()) end('fail'); };
+    wakers.add(check);
+    const openT = setTimeout(() => { if (!got) end('fail'); }, 14000);
+    const watch = setInterval(() => {
+      if (!conn || !conn.open) return;
+      if (Date.now() - last > 9000) return end('fail');
       if (++n % 3 === 0) try { conn.send({ t: 'hb' }); } catch (e) {}
     }, 1000);
-  };
-  const lost = () => {
-    clientSend = null; cur = null;
-    if (screen !== 'game') return;
-    if (view && !view.lost) { view.lost = true; render(); }
-    clearTimeout(retryT);
-    if (retry++ < 60) retryT = setTimeout(() => { if (peer && !peer.destroyed) connect(); }, 2000);
-  };
-  const start = () => {
-    const srv = order[si];
-    const p = peer = new Peer(peerOpts(srv));
-    const openT = setTimeout(() => { if (!p.open && peer === p) notFound(); }, srv === 'own' ? 20000 : 15000);
-    p.on('open', () => { clearTimeout(openT); if (peer === p) connect(); });
-    p.on('disconnected', () => { if (p.open !== false) try { p.reconnect(); } catch (e) {} });
-    p.on('error', e => {
-      if (peer !== p) return;
-      if (e.type === 'peer-unavailable') { if (cur) { const c = cur; cur = null; try { c.close(); } catch (x) {} } joined ? lost() : notFound(); }
-      else if (['network', 'server-error', 'socket-error'].includes(e.type) && !joined) { clearTimeout(openT); notFound(); }
+    p.on('open', () => {
+      if (conn || done) return;
+      conn = p.connect(peerId(code), { reliable: true });
+      conn.on('open', () => { last = Date.now(); clientSend = msg => conn.send(msg); conn.send(hello()); });
+      conn.on('data', d => { last = Date.now(); if (d && d.t !== 'hb') got = true; if (alive() && !done) handleFromHost(d); });
+      conn.on('close', () => end('fail'));
+      conn.on('error', () => end('fail'));
     });
-  };
-  start();
+    p.on('error', e => {
+      if (e.type === 'peer-unavailable') end('noroom');
+      else if (['network', 'server-error', 'socket-error', 'webrtc', 'browser-incompatible'].includes(e.type) && !got) end('fail');
+    });
+  });
 }
 
 function handleFromHost(m) {
@@ -1133,19 +1290,19 @@ function handleFromHost(m) {
     view = m.s; clockOffset = m.s.now - Date.now();
     if (screen !== 'game') {
       screen = 'game';
-      history.replaceState(null, '', '?room=' + view.code + (view.srv === 'pub' && OWN ? '&s=pub' : '') + (LOCAL ? '&local' : '') + (QS.get('signal') ? '&signal=' + QS.get('signal') : ''));
+      history.replaceState(null, '', '?room=' + view.code + linkExtra());
       ssSet('bs_joined', view.code);
     }
     render();
   } else if (m.t === 'you') { me.id = m.id; ssSet('bs_id', me.id); }
   else if (m.t === 'fx') { showFx(m.e, m.name); snd.play('pop'); }
   else if (m.t === 'toastk') toast(t(m.k));
-  else if (m.t === 'kicked') { try { sessionStorage.removeItem('bs_joined'); } catch (e) {} toast(t('kicked')); screen = 'home'; view = null; try { peer && peer.destroy(); } catch (e) {} peer = null; render(); }
+  else if (m.t === 'kicked') { try { sessionStorage.removeItem('bs_joined'); } catch (e) {} toast(t('kicked')); leaveNet(); screen = 'home'; view = null; render(); }
 }
 
 function act(m) {
   if (isHost) onMsg(me.id, m);
-  else if (clientSend) clientSend(m);
+  else if (clientSend) try { clientSend(m); } catch (e) { toast(t('noHost')); }
   else toast(t('noHost'));
 }
 
@@ -1239,7 +1396,8 @@ function render() {
   const a = document.activeElement, fid = a && a.id, s1 = a && a.selectionStart, s2 = a && a.selectionEnd;
   let html = '';
   if (screen === 'home') html = homeView();
-  else if (screen === 'connecting') html = `<div class="logo"><h1>${t('logo')}</h1></div><div class="card center stack"><div class="disp" style="font-size:22px">${t('connecting')}</div><div class="muted">${esc(connectingSub || t('connectingSub'))}</div></div>`;
+  else if (screen === 'connecting') html = `<div class="logo"><h1>${t('logo')}</h1></div><div class="card center stack"><div class="disp" style="font-size:22px">${t('connecting')}</div><div class="muted">${esc(connectingSub || t('connectingSub'))}</div><button class="btn sm" data-act="home">${t('toHome')}</button></div>`;
+  else if (screen === 'failed') html = failedView();
   else html = gameView();
   if (ui.tut >= 0) html += tutView();
   app.innerHTML = html;
@@ -1259,6 +1417,17 @@ function tutView() {
     <button class="btn main wide" data-act="tutNext">${last ? t('go') : t('next')}</button>
     ${last ? '' : `<button class="btn sm" style="margin-top:8px;background:none;border:0" data-act="tutSkip">${t('skipTut')}</button>`}
   </div></div>`;
+}
+
+function failedView() {
+  const f = failInfo;
+  return `<div class="logo"><h1>${t('logo')}</h1></div><div class="card stack">
+    <div class="disp center" style="font-size:22px">${t('netFailT')}</div>
+    <div class="muted">${esc(f.host ? t('netFailHost') : t('netFailJoin', f.code))}</div>
+    <ul class="rules" style="list-style:disc">${(f.host ? t('netTips').slice(0, 2) : t('netTips')).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <button class="btn main wide" data-act="retry">${t('retry')}</button>
+    <button class="btn wide" data-act="home">${t('toHome')}</button>
+  </div>`;
 }
 
 function homeView() {
@@ -1288,6 +1457,7 @@ function rulesHtml() {
 function gameView() {
   const v = view;
   let h = '';
+  if (isHost && hostDown) h += `<div class="banner" style="margin-bottom:12px">${t('hostLost')}</div>`;
   if (v.lost) h += `<div class="banner" style="margin-bottom:12px">${t('lost')}</div>`;
   switch (v.phase) {
     case 'lobby': h += lobbyView(); break;
@@ -1304,9 +1474,10 @@ function topBar(left) {
   return `<div class="top"><div class="pill">${left}</div><div class="row" style="gap:6px">${timerEl()}<span class="pill">🚪 ${esc(view.code)}</span>${sndBtn()}</div></div>`;
 }
 
+const linkExtra = () => (LOCAL ? '&local' : '') + (QS.get('relay') ? '&relay=' + QS.get('relay') : '');
 function inviteLink() {
-  const extra = (view.srv === 'pub' && OWN ? '&s=pub' : '') + (LOCAL ? '&local' : '') + (QS.get('signal') ? '&signal=' + QS.get('signal') : '');
-  return location.origin + location.pathname + '?room=' + view.code + extra;
+  const page = RELAY && !QS.get('relay') && !LOCAL ? RELAY.page : location.origin + location.pathname; // друзьям — сразу адрес сервера
+  return page + '?room=' + view.code + linkExtra();
 }
 
 function lobbyView() {
@@ -1466,6 +1637,8 @@ const handlers = {
   create() { if (!needName()) return; hostCreate(null); },
   join() { if (!needName()) return; const c = normCode(ui.code); if (c.length !== 4) return toast(t('codeLen')); clientJoin(c); },
   restore() { if (!needName()) return; try { hostCreate(JSON.parse(ssGet('bs_host')).S); } catch (e) { toast(t('failed')); } },
+  retry() { const f = failInfo; if (f) f.again(); },
+  home() { leaveNet(); screen = 'home'; view = null; render(); },
   copy() { const v = inviteLink(); navigator.clipboard?.writeText(v).then(() => toast(t('copied')), () => toast(v)); },
   lang(v) { ui.lang = v; lsSet('bs_lang', v); render(); },
   snd() { snd.on = !snd.on; lsSet('bs_snd', snd.on ? '1' : '0'); if (snd.on) snd.play('join'); render(); },
@@ -1488,7 +1661,7 @@ const handlers = {
   finish() { act({ t: 'finish' }); },
   lobby() { act({ t: 'lobby' }); },
   kick(v) { if (confirm(t('kickQ', P(v).name))) act({ t: 'kick', id: v }); },
-  react(v) { if (isHost) onMsg(me.id, { t: 'react', e: v }); else if (clientSend) clientSend({ t: 'react', e: v }); },
+  react(v) { if (isHost) onMsg(me.id, { t: 'react', e: v }); else act({ t: 'react', e: v }); },
   tutNext() { ui.tut++; if (ui.tut >= t('tut').length) { ui.tut = -1; lsSet('bs_tut', '1'); } render(); },
   tutSkip() { ui.tut = -1; lsSet('bs_tut', '1'); render(); },
   tutOpen() { ui.tut = 0; render(); },
