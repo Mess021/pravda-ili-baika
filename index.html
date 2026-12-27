@@ -598,7 +598,7 @@ const T = {
     tryT: 'Проба голосового ввода', tryP: 'Расскажи короткую историю на тему ниже. Её никто не увидит.', tryGo: 'На главную',
     micB: 'Наговорить', micMore: 'Наговорить ещё', micT: 'Выключи микрофон в звонке', micW: 'Иначе друзья услышат историю раньше времени. Сама игра выключить его не может.', micKey: k => `В Discord открой окно и нажми ${k}. В другой программе нажми значок микрофона.`, micTap: 'В Discord и любой другой программе нажми значок микрофона.',
     micOn: 'Включить микрофон в игре', micGo: 'Выключил, записать', micSrv: 'Речь распознаёт сервер игры на Cloudflare. Запись не сохраняется.',
-    micSel: 'Микрофон для игры', micNo: 'Микрофон', micN: { say: 'Скажи что-нибудь, полоска должна двигаться', ok: 'Слышу тебя', dead: 'Не слышу тебя. Выбери другой микрофон в списке', still: 'Тихо. Говори, я слушаю' }, micSay: 'Слова появятся здесь через несколько секунд',
+    micSel: 'Микрофон для игры', micNo: 'Микрофон', micN: { say: 'Скажи что-нибудь, полоска должна двигаться', ok: 'Слышу тебя', dead: 'Не слышу тебя. Выбери другой микрофон в списке', still: 'Тихо. Говори, я слушаю' }, micSay: 'Слова появятся здесь', micLater: 'Слова появятся, когда нажмёшь «Готово»',
     micHelp: 'Не помогло? Нажми значок слева от адреса сайта: там доступ к микрофону.', micHelpG: 'Справка Google о микрофоне в Chrome', micLoc: 'Речь распознаёт твой браузер. Он может отправлять звук своему разработчику, например Google или Apple.',
     micRec: 'Говори, записываю', micLeft: s => `осталось ${s} с`, micStop: 'Готово', micWait: 'Превращаем в текст…', micBack: 'Проверь текст и включи микрофон в звонке обратно', micBack2: 'Микрофон в звонке уже включён?', micAsk: 'Разреши доступ к микрофону в окне браузера', micErr: 'Не получилось',
     micE: { deny: 'Браузер не пускает к микрофону. Разреши доступ и попробуй ещё раз.', none: 'Микрофон не нашёлся или его заняла другая программа.', quiet: 'Ничего не слышно. Нажми «Ещё раз» и выбери другой микрофон.', empty: 'Не удалось разобрать слова. Попробуй ещё раз, поближе к микрофону.', limit: 'На сегодня бесплатное распознавание закончилось. Историю можно напечатать.', off: 'Распознавание сейчас не работает. Историю можно напечатать.', net: 'Сервер не ответил. Попробуй ещё раз или напечатай.' }, micAgain: 'Ещё раз', micType: 'Напечатаю', micCut: 'Получилось длинно, конец не поместился',
@@ -668,7 +668,7 @@ const T = {
     tryT: 'Voice input test', tryP: 'Tell a short story on the topic below. Nobody else will see it.', tryGo: 'Home',
     micB: 'Say it instead', micMore: 'Say more', micT: 'Mute yourself on the call', micW: 'Otherwise your friends will hear the story too early. The game cannot mute the call for you.', micKey: k => `In Discord, open its window and press ${k}. In any other app, click the microphone icon.`, micTap: 'In Discord or any other app, tap the microphone icon.',
     micOn: 'Turn on the microphone here', micGo: 'I am muted, record', micSrv: 'The game server on Cloudflare turns speech into text. The recording is not stored.',
-    micSel: 'Microphone for the game', micNo: 'Microphone', micN: { say: 'Say something, the bar should move', ok: 'I can hear you', dead: 'I cannot hear you. Pick another microphone from the list', still: 'It is quiet. Go on, I am listening' }, micSay: 'Your words will appear here in a few seconds',
+    micSel: 'Microphone for the game', micNo: 'Microphone', micN: { say: 'Say something, the bar should move', ok: 'I can hear you', dead: 'I cannot hear you. Pick another microphone from the list', still: 'It is quiet. Go on, I am listening' }, micSay: 'Your words will appear here', micLater: 'Your words will appear when you press Done',
     micHelp: 'Still nothing? Click the icon to the left of the site address: microphone access is there.', micHelpG: 'Google help on the microphone in Chrome', micLoc: 'Your browser turns speech into text. It may send the audio to its maker, such as Google or Apple.',
     micRec: 'Speak, I am recording', micLeft: s => `${s} s left`, micStop: 'Done', micWait: 'Turning it into text…', micBack: 'Check the text and unmute yourself on the call', micBack2: 'Are you unmuted on the call?', micAsk: 'Allow the microphone in the browser window', micErr: 'That did not work',
     micE: { deny: 'The browser is blocking the microphone. Allow it and try again.', none: 'No microphone was found, or another app is using it.', quiet: 'There is no sound. Try again and pick another microphone.', empty: 'Could not make out any words. Try again, closer to the microphone.', limit: 'The free speech recognition is used up for today. You can type the story.', off: 'Speech recognition is not working right now. You can type the story.', net: 'The server did not answer. Try again or type it.' }, micAgain: 'Try again', micType: 'I will type', micCut: 'That was long, the end did not fit',
@@ -1971,7 +1971,7 @@ const Mic = {
   go(step, err = '') { this.step = step; this.err = err; ui.panel = 'mic'; drawPanel(); this.paint(); },
   list() {
     const run = this.run; if (!run || !run.stream) return '';
-    const l = (run.devs || []).map((d, i) => `<option value="${esc(d.deviceId)}"${d.deviceId === run.dev ? ' selected' : ''}>${esc(d.label || t('micNo') + ' ' + (i + 1))}</option>`).join('');
+    const l = (run.devs || []).map((d, i) => `<option value="${esc(d.deviceId)}"${d.deviceId === run.dev ? ' selected' : ''}>${esc((d.label || t('micNo') + ' ' + (i + 1)).replace(/ \([\da-f]{4}:[\da-f]{4}\)$/i, ''))}</option>`).join('');
     return `<div class="mics"><label for="micsel">${t('micSel')}</label><select id="micsel">${l || `<option>${t('micNo')} 1</option>`}</select></div><div class="meter"><i id="micv"></i></div><p class="heard" id="micn" aria-live="polite"></p>`;
   },
   // пути в меню браузеров меняются, поэтому говорим только о том, что стоит на месте, а подробности всегда свежие у самого Google
@@ -1995,7 +1995,7 @@ const Mic = {
   paint() {
     const run = this.run; if (!run) return;
     const n = $('#micn'), w = $('#mics'), h = $('#mich');
-    if (w) { const x = run.words || ''; if (w.textContent !== x || !x) { w.textContent = x || t('micSay'); w.classList.toggle('empty', !x); w.scrollTop = w.scrollHeight; } }
+    if (w) { const x = run.words || ''; if (w.textContent !== x || !x) { w.textContent = x || t(run.later ? 'micLater' : 'micSay'); w.classList.toggle('empty', !x); w.scrollTop = w.scrollHeight; } }
     if (!n) return;
     const from = this.step === 'rec' ? Math.max(run.t0, run.at) : run.at, quiet = Date.now() - from > 3000 && !(run.loud > from);
     const s = quiet ? (this.step === 'rec' && run.ok ? 'still' : 'dead') : run.loud > from ? 'ok' : this.step === 'rec' ? '' : 'say';
@@ -2091,21 +2091,32 @@ const Mic = {
       if (this.step === 'tune') this.paint();
     }, 90);
   },
-  // слова на лету: пока человек говорит, режем рассказ на паузах и отправляем кусками. Звук берём с того же микрофона, что выбран в игре
-  // (распознавание самого Chrome так не умеет: оно слушает только микрофон из настроек браузера). В конце всё заменит чистовой текст
+  // слова на лету: пока человек говорит, раз в пару секунд отправляем начатую фразу и показываем, что вышло; на паузе фраза считается готовой.
+  // Звук берём с того же микрофона, что выбран в игре (распознавание самого Chrome слушает только микрофон из своих настроек). В конце всё заменит чистовой текст
   pieces(run, live) {
-    if (!run.dst || run.node) return;
-    let buf = [], n = 0, hush = 0, any = false, stop = false; const c = run.ctx, rate = c.sampleRate;
-    try { run.node = c.createScriptProcessor(4096, 1, 1); } catch (e) { return; }
+    if (!run.dst || run.node) { run.later = true; return; }
+    const c = run.ctx, rate = c.sampleRate; let buf = [], n = 0, loud = 0, sent = 0, done = '', busy = false;
+    try { run.node = c.createScriptProcessor(4096, 1, 1); } catch (e) { run.later = true; return; }
+    const show = x => { run.words = (done + ' ' + x).trim(); this.paint(); }, fresh = () => { buf = []; n = loud = sent = 0; };
+    const go = last => {
+      const all = new Float32Array(n); let o = 0; for (const q of buf) { all.set(q, o); o += q.length; }
+      busy = true; sent = n; if (last) fresh();
+      this.ask(this.pack([all], rate), run, true).then(r => {
+        if (!live()) return; busy = false;
+        if (r.error && r.error !== 'busy') { run.later = true; run.node.onaudioprocess = null; return this.paint(); }
+        const x = this.clean(r.text); if (x) show(x); if (last) done = run.words;
+      }).catch(() => { busy = false; });
+    };
     run.node.onaudioprocess = e => {
-      if (stop || !live() || this.step !== 'rec') return;
+      if (!live() || this.step !== 'rec') return;
       const x = new Float32Array(e.inputBuffer.getChannelData(0)); let m = 0; for (const v of x) m = Math.max(m, Math.abs(v));
-      if (m > .035) { hush = 0; any = true; } else hush += x.length;
-      if (!any && n > rate) { n -= buf.shift().length; } // тишину в начале куска не копим
       buf.push(x); n += x.length;
-      if (!any || n < rate * 2.2 || (hush < rate * .25 && n < rate * 5.5)) return;
-      const all = new Float32Array(n); let o = 0; for (const q of buf) { all.set(q, o); o += q.length; } buf = []; n = 0; any = false;
-      this.ask(this.pack([all], rate), run, true).then(r => { if (!live()) return; if (r.error) stop = r.error !== 'busy'; else if (r.text) { run.words = (run.words + ' ' + this.clean(r.text)).trim(); this.paint(); } }).catch(() => { stop = true; });
+      if (m > .035) loud = n; else if (!loud) { while (n > rate * .5) n -= buf.shift().length; return; } // тишину перед словами не копим
+      const hush = n - loud > rate * .35;
+      if (busy) return;
+      if (hush && sent && loud - sent < rate * .15) { done = run.words; return fresh(); } // пауза, а всё сказанное уже на экране
+      if (hush && n > rate * 1.2) return go(n > rate * 2.2);
+      if (n - sent > rate * 1.7) go(n > rate * 12);
     };
     run.an.connect(run.node); run.node.connect(c.destination); // на выход идёт тишина, без него узел не работает
   },
