@@ -308,6 +308,52 @@ const PACKS = {
     'Самая странная вещь у тебя дома',
     'Спектакль, чтобы не платить или не стоять в очереди',
   ]},
+  easy: { name: 'Простое', list: [
+    'Как проходит твоё обычное утро',
+    'Странное сочетание еды, которое тебе нравится',
+    'Еда, которую все любят, а ты терпеть не можешь',
+    'Что лежит у тебя в холодильнике прямо сейчас',
+    'Что ты ешь, когда никто не видит',
+    'Твоё коронное блюдо и его секрет',
+    'Что ты делаешь, когда не спится',
+    'Как ты болеешь: терпишь молча или умираешь от насморка',
+    'Как ты собираешься в поездку',
+    'Как выглядит твой идеальный выходной',
+    'Домашнее дело, которое ты вечно откладываешь',
+    'Мелочь, которая бесит тебя в других людях',
+    'Что ты первым делом замечаешь в новых людях',
+    'Слово или фраза, которую ты говоришь слишком часто',
+    'Песня, которую ты включаешь, когда никто не слышит',
+    'Фильм или сериал, который можно пересматривать бесконечно',
+    'Популярный фильм или сериал, который тебе не понравился',
+    'Модное увлечение, которое ты не понимаешь',
+    'Последняя покупка, которая тебя порадовала',
+    'На что тебе никогда не жалко денег',
+    'На чём ты экономишь, хотя это глупо',
+    'Первое, на что уйдёт внезапный миллион',
+    'Последнее фото в твоём телефоне и откуда оно',
+    'Что стоит на заставке телефона и почему',
+    'Приложение, которое съедает больше всего времени',
+    'Вещь, без которой ты не выходишь из дома',
+    'Любимая вещь в шкафу и её история',
+    'Запах, который ты любишь, а другие нет',
+    'Безобидная вещь, которой ты боишься',
+    'Школьный предмет, который никак не давался',
+    'Игра из детства, в которую можно было играть до темноты',
+    'Игрушка из детства, которую ты помнишь',
+    'Что тебе запрещали в детстве',
+    'Животное, которое тебе хотелось бы завести, и как его зовут',
+    'Суперспособность для тебя и первое, что ты с ней сделаешь',
+    'Страна, куда ты полетишь по бесплатному билету',
+    'Место, которое все хвалят, а тебя туда не тянет',
+    'Работа, на которую тебя не заманить никакой зарплатой',
+    'Чему ты давно хочешь научиться, но всё откладываешь',
+    'Дело, за которым ты забываешь о времени',
+    'Как ты поднимаешь себе настроение',
+    'Праздник, без которого можно и обойтись',
+    'Первое, что ты делаешь, когда дома больше никого',
+    'Что тебя легко растрогает до слёз',
+  ]},
   spicy: { name: 'Острое 18+', list: [
     'Свидание, с которого хотелось сбежать',
     'Неловкая встреча с бывшими',
@@ -463,6 +509,52 @@ const PACKS_EN = {
     'The strangest thing in your home',
     'The act you put on to skip a line or a fee',
   ]},
+  easy: { name: 'Easy', list: [
+    'What your usual morning looks like',
+    'An odd food combination you actually like',
+    'Food everyone loves and you cannot stand',
+    'What is in your fridge right now',
+    'What you eat when nobody is watching',
+    'Your signature dish and its secret',
+    'What you do when you cannot sleep',
+    'How you handle being sick: in silence or with drama',
+    'How you pack for a trip',
+    'What your perfect day off looks like',
+    'The chore you always put off',
+    'A small thing other people do that drives you mad',
+    'The first thing you notice about new people',
+    'A word or phrase you say far too often',
+    'A song you play only when nobody can hear it',
+    'A movie or show you can rewatch forever',
+    'A popular movie or show you did not like',
+    'A trend you just do not get',
+    'The last thing you bought that made you happy',
+    'What you never mind spending money on',
+    'What you save on, even though it is silly',
+    'The first thing you would do with a surprise million',
+    'The last photo on your phone and how it got there',
+    'What is on your phone wallpaper and why',
+    'The app that eats up most of your time',
+    'The thing you never leave home without',
+    'Your favorite piece of clothing and its story',
+    'A smell you love and other people do not',
+    'Something harmless that scares you',
+    'The school subject you could never get',
+    'The game you could play until dark as a kid',
+    'A childhood toy you still remember',
+    'What you were not allowed to do as a kid',
+    'A pet you would love to have, and its name',
+    'The superpower you would pick, and the first thing you would do with it',
+    'Where you would fly with a free ticket',
+    'A place everyone praises and you have no wish to visit',
+    'A job you would not take for any money',
+    'Something you keep meaning to learn',
+    'Something that makes you lose track of time',
+    'How you cheer yourself up',
+    'A holiday you could easily do without',
+    'The first thing you do when you have the place to yourself',
+    'What can easily move you to tears',
+  ]},
   spicy: { name: 'Spicy 18+', list: [
     'A date you wanted to run from',
     'An awkward run-in with an ex',
@@ -604,6 +696,7 @@ const T = {
     round: (r, n) => `Раунд ${r} из ${n}`, story: (i, n) => `История ${i} из ${n}`,
     topicL: 'Тема', customTag: 'Своя тема', swap: 'Другая тема', swapN: n => `ещё ${n}`,
     secret: 'Твоя тайная карта', TRUTH: 'Правда', LIE: 'Враньё', bigTruth: 'Правда!', bigLie: 'Враньё!',
+    truthEasy: 'Ответь честно и добавь деталь, в которую трудно поверить.', lieEasy: 'Придумай ответ, в который поверят. Продумай детали: будут вопросы.',
     truthHint: 'Вспомни случай из своей жизни. Чем невероятнее, тем лучше.', lieHint: 'Придумай случай, в который поверят. Продумай детали: будут вопросы.',
     answerPh: 'Одно-три предложения. Подробности расскажешь вслух.', send: 'Отправить', writeSomething: 'Напиши хотя бы пару слов', autoSent: 'Время вышло, отправили то, что было написано',
     sent: 'История отправлена', edit: 'Исправить', waitOthers: 'Пока остальные пишут, продумай детали. Тебя будут расспрашивать.',
@@ -617,6 +710,8 @@ const T = {
     judge: 'В этом раунде ты слушаешь', judgeHint: 'Рассказчики пишут истории. А с тобой такое было? Обсудите вслух.',
     writing: 'пишет', ready: 'готово', away: 'не в сети', reroll: 'Сменить тему всем', skip: 'Не ждать остальных', hostChangedQ: 'Ведущий сменил тему', nobodyWrote: 'Никто не успел написать, раунд прошёл без историй', missed: n => `Не успели написать: ${n}`,
     telling: 'рассказывает', askTip: 'Спроси:', more: 'И что было дальше?',
+    voteEasy: 'Это правда?', moreEasy: 'Расскажи подробнее!',
+    asksEasy: ['Почему именно это?', 'И давно у тебя так?', 'Кто может это подтвердить?', 'Когда это было в последний раз?', 'А если подробнее?', 'Как к этому относятся близкие?', 'С чего это началось?', 'Что ты ответишь, если мы сейчас проверим?', 'Кому ещё ты об этом говоришь?', 'А что на втором месте?', 'Можешь привести пример?', 'Есть фото?'],
     asks: ['Когда это было?', 'Кто ещё там был?', 'И что ты в ответ?', 'Чем всё закончилось?', 'Где именно это случилось?', 'Сколько тебе было лет?', 'Почему всё так вышло?', 'Кто может это подтвердить?', 'Что было за минуту до этого?', 'Кто ещё знает эту историю?', 'Как тебя туда занесло?', 'А что можно было сделать иначе?', 'Есть фото?', 'Как отреагировали остальные?', 'Что на тебе было надето?', 'Какая тогда была погода?', 'Что было на следующий день?'],
     voteT: 'Было такое?', voteChange: 'Ответ можно менять до вскрытия', truthBtn: 'Правда', lieBtn: 'Враньё', votes: (a, b) => `Проголосовали ${a} из ${b}`,
     yourCard: 'Твоя карта', holdFace: 'Рассказывай вслух и держи лицо. Вскрывайся, когда все проголосуют.',
@@ -680,6 +775,7 @@ const T = {
     round: (r, n) => `Round ${r} of ${n}`, story: (i, n) => `Story ${i} of ${n}`,
     topicL: 'Topic', customTag: 'Your own topic', swap: 'Another topic', swapN: n => `${n} left`,
     secret: 'Your secret card', TRUTH: 'Truth', LIE: 'Lie', bigTruth: 'True!', bigLie: 'A lie!',
+    truthEasy: 'Answer honestly and add a detail that is hard to believe.', lieEasy: 'Make up an answer people will believe. Think of details: they will ask.',
     truthHint: 'Remember something that really happened to you. The wilder, the better.', lieHint: 'Make up something people will believe. Think of details: they will ask.',
     answerPh: 'One to three sentences. Save the details for telling it out loud.', send: 'Send', writeSomething: 'Write at least a few words', autoSent: 'Time is up, we sent what you had written',
     sent: 'Story sent', edit: 'Edit', waitOthers: 'While the others write, think through the details. They will question you.',
@@ -693,6 +789,8 @@ const T = {
     judge: 'You are listening this round', judgeHint: 'The storytellers are writing. Has this ever happened to you? Talk about it.',
     writing: 'writing', ready: 'ready', away: 'offline', reroll: 'New topic for everyone', skip: 'Stop waiting', hostChangedQ: 'The host changed the topic', nobodyWrote: 'Nobody finished in time, so this round had no stories', missed: n => `Did not finish in time: ${n}`,
     telling: 'is telling a story', askTip: 'Ask:', more: 'And then what?!',
+    voteEasy: 'Is it true?', moreEasy: 'Tell us more!',
+    asksEasy: ['Why this one?', 'How long has it been like that?', 'Who can confirm this?', 'When was the last time?', 'Can you be more specific?', 'What do the people close to you think of it?', 'How did it start?', 'What if we checked right now?', 'Who else have you told?', 'What comes second?', 'Can you give an example?', 'Got any photos?'],
     asks: ['When did this happen?', 'Who else was there?', 'What did you say to that?', 'How did it end?', 'Where exactly was it?', 'How old were you?', 'Why did it turn out that way?', 'Who can confirm this?', 'What happened a minute before that?', 'Who have you told this to?', 'What were you even doing there?', 'What would you do differently?', 'Got any photos?', 'How did the others react?', 'What were you wearing?', 'What was the weather like?', 'What happened the next day?'],
     voteT: 'Did it really happen?', voteChange: 'You can change your answer until the reveal', truthBtn: 'Truth', lieBtn: 'Lie', votes: (a, b) => `${a} of ${b} voted`,
     yourCard: 'Your card', holdFace: 'Tell it out loud and keep a straight face. Reveal when everyone has voted.',
@@ -791,7 +889,7 @@ function showMore(m) {
   const el = document.createElement('div');
   el.className = 'say';
   el.style.top = 10 + (moreRow++ % 3) * 12 + 'vh';
-  el.innerHTML = `${face('oh', m.color)}<div><small>${esc(m.name)}</small><b class="disp">${t('more')}</b></div>`;
+  el.innerHTML = `${face('oh', m.color)}<div><small>${esc(m.name)}</small><b class="disp">${t(view && view.q && view.q.pack === 'easy' ? 'moreEasy' : 'more')}</b></div>`;
   $('#fx').appendChild(el);
   setTimeout(() => el.remove(), 3200);
 }
@@ -821,7 +919,7 @@ function newState(code) {
   return {
     code, token: rid(32), // token — ключ ведущего от комнаты, игрокам не отправляется
     hostId: me.id, phase: 'lobby', players: {}, order: [],
-    settings: { rounds: 3, packs: ['fun', 'deep'], qlang: ui.lang, tellers: 'auto', writeTime: 90, custom: '' },
+    settings: { rounds: 3, packs: ['fun', 'easy', 'deep'], qlang: ui.lang, tellers: 'auto', writeTime: 90, custom: '' },
     round: 0, q: null, qs: {}, swaps: {}, tellers: [], roles: {}, lastRoles: {}, answers: {}, missed: [], told: {}, used: loadUsed(),
     revealOrder: [], ri: 0, votes: {}, resolved: false, lastResult: null,
     stories: [], mvp: {}, final: null, deadline: 0,
@@ -1945,7 +2043,7 @@ function lobbyView() {
   const n = v.players.filter(p => p.on).length, bank = QBANK[s.qlang], minutes = x => x < 60 ? x + ' ' + t('sec') : String(x / 60).replace('.', ui.lang === 'ru' ? ',' : '.') + ' ' + t('min');
   const ch = (k, val, label) => `<button class="${String(s[k]) === String(val) ? 'on' : ''}" aria-pressed="${String(s[k]) === String(val)}" data-act="set" data-k="${k}" data-v="${val}">${label}</button>`;
   const customN = s.custom.split('\n').filter(x => x.trim()).length;
-  const sum = [s.packs.map(k => bank[k].name).join(', '), customN ? t('customN', customN) : '', t('roundsN', s.rounds), minutes(s.writeTime), s.qlang === ui.lang ? '' : bank === PACKS ? 'Русский' : 'English'].filter(Boolean).join(' · ');
+  const sum = [s.packs.filter(k => bank[k]).map(k => bank[k].name).join(', '), customN ? t('customN', customN) : '', t('roundsN', s.rounds), minutes(s.writeTime), s.qlang === ui.lang ? '' : bank === PACKS ? 'Русский' : 'English'].filter(Boolean).join(' · ');
   const linkable = location.protocol.startsWith('http') && !DISCORD, canShare = navigator.share && window.matchMedia && matchMedia('(pointer: coarse)').matches;
   const inv = main => !linkable ? '' : canShare ? `<button class="btn ${main ? 'main' : 'line'}" data-act="share">${t('share')}</button>` : `<button class="btn ${main ? 'main' : 'line'}" data-act="copy">${ic('link')}${t('invite')}</button>`;
   const alone = host && n < 2;
@@ -1987,7 +2085,7 @@ function writingView() {
   if (teller) {
     const open = !v.myAnswer || ui.edit;
     main = `${topic()}${open && !v.myAnswer && v.swaps > 0 ? `<button class="btn line sm swap" data-act="swap">${ic('swap')}${t('swap')} <small>${t('swapN', v.swaps)}</small></button>` : ''}
-    <div class="card ${v.myRole}"><span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${v.myRole === 'truth' ? t('truthHint') : t('lieHint')}</p></div>`;
+    <div class="card ${v.myRole}"><span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t((v.myRole === 'truth' ? 'truth' : 'lie') + (v.q.pack === 'easy' ? 'Easy' : 'Hint'))}</p></div>`;
     if (open) { main += storyBox(); d = `<button class="btn main" data-act="send">${t('send')}</button>`; }
     else main += `<div class="bubble mine"><span class="k">${t('sent')}</span><p>${esc(v.myAnswer)}</p><button class="btn line sm" data-act="edit">${t('edit')}</button></div><p class="note">${t('waitOthers')}</p>${ui.unmute ? `<p class="note hint">${t('micBack2')}</p>` : ''}`;
   } else main = `${topic()}<div class="listen">${big('hm')}<h2 class="disp h3">${t('judge')}</h2><p>${t('judgeHint')}</p></div>`;
@@ -2000,15 +2098,15 @@ function revealView() {
   if (v.resolved && inSuspense()) return `${bar}<div class="moment">${big('look')}<p class="disp h2">${t('suspense')}</p></div>`;
   if (v.resolved) return bar + resultView();
   const all = allVoted(v), mv = v.myVote && v.myVote.g, others = v.players.filter(p => p.id !== v.author && p.on), nv = others.filter(p => v.voted.includes(p.id)).length;
-  const asks = t('asks'), ai = hashStr(v.me + v.round + ':' + v.ri) % asks.length;
+  const easy = v.q.pack === 'easy', asks = t(easy ? 'asksEasy' : 'asks'), ai = hashStr(v.me + v.round + ':' + v.ri) % asks.length;
   let main = `${topic(true)}${v.missed && v.missed.length && !v.ri ? `<p class="note">${esc(t('missed', v.missed.join(', ')))}</p>` : ''}
     <div class="tell"><div class="who">${face(a.on === false ? 'off' : 'ha', a.color, 'xl')}<div><b class="disp">${esc(a.name)}</b><span>${a.on === false ? t('away') : t('telling')}</span></div></div><div class="bubble${v.text.length > 260 ? ' long' : ''}"><p>${esc(v.text)}</p></div></div>`;
   let d = '';
   if (a.on === false && !mine) main += `<div class="warn">${esc(t('authorAway', a.name))}${host ? `<button class="btn line sm" data-act="drop">${t('dropStory')}</button>` : ''}</div>`;
   if (mine) main += `<div class="card slim ${v.myRole}"><span class="k">${t('yourCard')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t('holdFace')}</p></div>`;
   else {
-    main += `<div class="ask"><p><span class="k">${t('askTip')}</span> ${esc(asks[ai])}</p><button class="btn line" data-act="more" ${Date.now() < moreUntil ? 'disabled' : ''}>${t('more')}</button></div>`;
-    d = `<p class="q1">${mv ? t('voteChange') : t('voteT')}</p><div class="vote${mv ? ' done' : ''}">${['truth', 'lie'].map(g => `<button class="vbtn ${g}${mv === g ? ' on' : ''}" aria-pressed="${mv === g}" data-act="vote" data-v="${g}">${mv === g ? ic('check') : ''}${t(g + 'Btn')}</button>`).join('')}</div>`;
+    main += `<div class="ask"><p><span class="k">${t('askTip')}</span> ${esc(asks[ai])}</p><button class="btn line" data-act="more" ${Date.now() < moreUntil ? 'disabled' : ''}>${t(easy ? 'moreEasy' : 'more')}</button></div>`;
+    d = `<p class="q1">${mv ? t('voteChange') : t(easy ? 'voteEasy' : 'voteT')}</p><div class="vote${mv ? ' done' : ''}">${['truth', 'lie'].map(g => `<button class="vbtn ${g}${mv === g ? ' on' : ''}" aria-pressed="${mv === g}" data-act="vote" data-v="${g}">${mv === g ? ic('check') : ''}${t(g + 'Btn')}</button>`).join('')}</div>`;
   }
   main += `<h3 class="k">${t('votes', nv, others.length)}</h3>${strip(others, p => v.voted.includes(p.id))}`;
   if (all && !can) main += `<p class="note">${esc(t('waitReveal', a.name))}</p>`;
