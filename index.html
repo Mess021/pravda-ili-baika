@@ -2,13 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>O RLY?! — Да Ладно?!</title>
-<meta name="description" content="Пати-игра для голосового чата: рассказывай правду или блефуй — друзья угадывают. Party game for voice chat: tell a true story or bluff — friends guess.">
-<meta name="theme-color" content="#120d0a">
+<meta name="description" content="Пати-игра для голосового чата: один рассказывает историю, остальные решают, правда это или враньё. Party game for voice chat: one player tells a story, everyone else decides if it really happened.">
+<meta name="theme-color" content="#ffc917">
 <meta property="og:type" content="website">
 <meta property="og:title" content="O RLY?! — Да Ладно?!">
-<meta property="og:description" content="Правда или враньё? Пати-игра для компании в Discord. True story or bluff? A party game for your voice chat.">
+<meta property="og:description" content="Правда или враньё? Игра для компании в голосовом чате. True story or bluff? A party game for your voice chat.">
 <meta property="og:image" content="https://mess021.github.io/pravda-ili-baika/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -18,144 +18,201 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* шрифты лежат рядом с игрой: сторонние сайты для загрузки не нужны */
-@font-face{font-family:"Russo One";font-display:swap;src:url(russo-cyrillic.woff2) format("woff2");unicode-range:U+401-40C,U+40E-44F,U+451-45C,U+45E-45F,U+490-491,U+2116}
-@font-face{font-family:"Russo One";font-display:swap;src:url(russo-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122}
+@font-face{font-family:Dela;font-display:swap;src:url(dela-cyrillic.woff2) format("woff2");unicode-range:U+400-45F,U+490-491,U+4B0-4B1,U+2116}
+@font-face{font-family:Dela;font-display:swap;src:url(dela-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122}
 @font-face{font-family:Manrope;font-display:swap;font-weight:200 800;src:url(manrope-cyrillic.woff2) format("woff2");unicode-range:U+400-45F,U+490-491,U+2116}
 @font-face{font-family:Manrope;font-display:swap;font-weight:200 800;src:url(manrope-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+/* Цвета: жёлтое поле, чёрные чернила, белая бумага. Синий и красный значат только «правда» и «враньё»
+   (их различают и те, кто путает зелёный с красным). Размеры текста: 14, 17, 21, 28 и крупный. */
 :root{
-  --bg:#120d0a; --bg2:#1d1511; --card:#261c16; --card2:#30241c; --line:#4a382b;
-  --text:#f5e9dc; --muted:#b39c87; --amber:#ffb547; --pink:#ff4d8d; --teal:#3ee0b0;
-  --truth:#3ee0b0; --lie:#ff4d6d; --r:18px;
+  --field:#ffc917;--lid:#f2b200;--fg:#17120b;--soft:#17120bb8;--hair:#17120b2e;--ink:#17120b;--brow:#17120b;
+  --paper:#fff;--pfg:#17120b;--psoft:#5d5547;--phair:#e3ddd1;--well:#f5f1e8;
+  --btn:#17120b;--btnfg:#fff;--truth:#1d4ed8;--lie:#d81e3c;--r:22px;color-scheme:light;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Manrope,system-ui,sans-serif;min-height:100%}
-body{background:
-  radial-gradient(900px 500px at 50% -10%,#3a2316 0%,transparent 70%),
-  radial-gradient(600px 400px at 100% 100%,#2a1020 0%,transparent 70%),var(--bg);background-attachment:fixed}
-#app{max-width:720px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 110px}
-h1,h2,h3,.disp{font-family:"Russo One",Manrope,sans-serif;font-weight:400;margin:0}
-button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
-input,textarea{font:inherit;color:var(--text);background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;outline:none}
-input:focus,textarea:focus{border-color:var(--amber)}
-textarea{resize:vertical;min-height:110px}
-.muted{color:var(--muted)} .small{font-size:13px} .center{text-align:center}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .grow{flex:1}
-.stack>*+*{margin-top:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:800;transition:transform .08s,filter .15s;min-height:50px}
-.btn:active{transform:scale(.97)} .btn:hover{filter:brightness(1.15)}
-.btn[disabled]{opacity:.4;pointer-events:none}
-.btn.main{background:linear-gradient(180deg,#ffc45e,#f29a1d);color:#2a1606;border:0;box-shadow:0 6px 24px #ffb54740}
-.btn.pink{background:linear-gradient(180deg,#ff6aa1,#e8336f);color:#fff;border:0}
-.btn.wide{width:100%}
-.btn.sm{padding:8px 12px;min-height:38px;font-size:14px;border-radius:11px}
-.logo{text-align:center;padding:28px 0 10px}
-.logo h1{font-size:52px;line-height:1;transform:rotate(-3deg);color:#ffd9a0;text-shadow:0 0 12px #ff9d2e,0 0 34px #ff6a00aa}
-.logo .neon{font-family:"Russo One";color:var(--pink);text-shadow:0 0 10px var(--pink),0 0 30px #ff4d8d88;letter-spacing:.2em;font-size:14px;margin-top:10px;animation:flick 6s infinite}
-@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.3}95%{opacity:1}96%{opacity:.5}}
-.label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:6px}
-.code{font-family:"Russo One";font-size:56px;letter-spacing:.18em;color:var(--amber);text-shadow:0 0 20px #ffb54766;text-align:center;line-height:1.1}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);font-weight:600;font-size:14px}
-.chip.on{background:var(--amber);color:#2a1606;border-color:var(--amber)}
-.chip.ro{pointer-events:none}
-.chip.spicy.on{background:var(--lie);border-color:var(--lie);color:#fff}
-.langsw{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;display:flex;gap:6px;align-items:center;z-index:2}
-.langsw button{padding:5px 10px;border-radius:8px;font-weight:800;font-size:13px;color:var(--muted);border:1px solid transparent}
-.langsw button.on{color:var(--text);border-color:var(--line);background:var(--card)}
-.players{display:flex;flex-wrap:wrap;gap:8px}
-.pl{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-weight:600}
-.pl.off{opacity:.4}
-.ava{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#1a0f08;flex:none;font-size:14px}
-.ava.big{width:46px;height:46px;font-size:20px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
-.pill{padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14px}
-.timer{font-family:"Russo One";font-variant-numeric:tabular-nums}
-.timer.low{color:var(--lie);animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.5}}
-.q{background:linear-gradient(160deg,#3b2a1e,#24190f);border:1px solid #6b4d34;border-radius:22px;padding:22px 20px;box-shadow:inset 0 1px 0 #ffffff14,0 10px 30px #0006}
-.q .txt{font-family:"Russo One";font-size:26px;line-height:1.2}
-.q.smallq .txt{font-size:18px}
-.packtag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
-.role{border-radius:22px;padding:18px;text-align:center;border:2px solid}
-.role.truth{border-color:var(--truth);background:#3ee0b014;box-shadow:0 0 30px #3ee0b022}
-.role.lie{border-color:var(--lie);background:#ff4d6d14;box-shadow:0 0 30px #ff4d6d22}
-.role .big{font-family:"Russo One";font-size:36px;letter-spacing:.08em}
-.role.truth .big{color:var(--truth)} .role.lie .big{color:var(--lie)}
-.story{background:#f6ead8;color:#2b1a0e;border-radius:6px 22px 22px 22px;padding:20px;font-size:21px;font-weight:600;line-height:1.35;position:relative;box-shadow:0 12px 30px #0008;white-space:pre-wrap;word-wrap:break-word}
-.author{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.night{--field:#241d2e;--lid:#ffc917;--fg:#fff7e3;--soft:#fff7e3b8;--hair:#fff7e333;--brow:#ffc917;--paper:#352b43;--pfg:#fff7e3;--psoft:#c9bfd4;--phair:#4d4160;--well:#2a2236;--btn:#ffc917;--btnfg:#17120b;color-scheme:dark}
+[data-tone=dark]{--field:#17120b;--lid:#ffc917;--fg:#fff;--soft:#ffffffc4;--hair:#ffffff33;--brow:#ffc917;--btn:#fff;--btnfg:#17120b}
+[data-tone=truth]{--field:#1d4ed8;--lid:#ffc917;--fg:#fff;--soft:#ffffffde;--hair:#ffffff4d;--brow:#fff;--btn:#fff;--btnfg:#17120b}
+[data-tone=lie]{--field:#d81e3c;--lid:#ffc917;--fg:#fff;--soft:#ffffffe6;--hair:#ffffff4d;--brow:#fff;--btn:#fff;--btnfg:#17120b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--field);color:var(--fg);font:500 17px/1.45 Manrope,system-ui,sans-serif;overflow-x:hidden;overflow-wrap:break-word}
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:1180px;margin:0 auto;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+.disp{font-family:Dela,Manrope,sans-serif;font-weight:400;line-height:1.12;letter-spacing:-.01em}
+.h1{font-size:clamp(30px,6.5vw,46px)}.h2{font-size:28px}.h3{font-size:21px}.h4{font-size:17px}
+.k{font-size:14px;font-weight:700;color:var(--soft)}.lead{font-size:17px;color:var(--soft);margin-top:6px}.note,.tip{color:var(--soft);font-size:15px}.tip{padding-bottom:28px}
+.grow{flex:1}.left{text-align:left}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;touch-action:manipulation}
+.i{width:22px;height:22px;flex:none;display:block}
+:focus-visible{outline:3px solid var(--fg);outline-offset:3px}.paper :focus-visible,.sheet :focus-visible{outline-color:var(--pfg)}
+/* кнопки: одна главная на экран, остальные тише */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 20px;border-radius:16px;font-weight:800;text-align:center;transition:transform .1s}
+.btn:active,.vbtn:active,.ic:active{transform:scale(.96)}
+.btn.main{background:var(--btn);color:var(--btnfg);min-height:60px;font-size:19px;width:100%}
+.btn.line{border:2.5px solid currentColor;width:100%}
+.btn.text{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;font-weight:700;padding-inline:10px;min-height:44px}
+.btn.sm{min-height:44px;padding:6px 16px;font-size:15px;width:auto}.btn.sq{width:52px;flex:none;padding:0}
+.btn small{font-weight:600;opacity:.75;font-size:14px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+@media(hover:hover){.btn.main:hover{filter:brightness(1.25)}.btn.line:hover,.ic:hover{background:var(--hair)}}
+.two{display:flex;gap:10px;flex-wrap:wrap}.two .btn{flex:1 1 150px}
+/* шапка */
+.bar{display:flex;align-items:center;gap:8px;min-height:64px;flex:none}
+.where{font-weight:800;font-size:16px}
+.ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.lang{display:flex;border:2.5px solid var(--hair);border-radius:14px;overflow:hidden}.lang button{height:40px;width:48px;font-weight:800;font-size:14px;color:var(--soft)}.lang .on{background:var(--btn);color:var(--btnfg)}
+.clock{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;border-radius:14px;background:var(--btn);color:var(--btnfg);font:400 17px/1 Dela;font-variant-numeric:tabular-nums}
+.clock.low{background:var(--lie);color:#fff;animation:beat 1s infinite}
+@keyframes beat{50%{transform:scale(1.07)}}
+/* лица */
+.face{width:40px;height:40px;flex:none;display:block;--brow:var(--ink)}.face.xl{width:64px;height:64px}
+.big{display:block;width:min(74vw,330px);height:auto;margin:0 auto;overflow:visible}
+.brow{transition:transform .4s cubic-bezier(.3,1.7,.5,1)}
+.big .brow>path{stroke:var(--brow)}.big>path{stroke:var(--brow)}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite}
+.face .eye{animation:none}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.06)}}
+.big .pu{transform:translate(calc(var(--lx,0)*9px),calc(var(--ly,0)*8px));transition:transform .15s ease-out}
+.big.hm>.brow:last-child,.big.hm .brow:last-of-type{animation:lift 6s infinite}
+@keyframes lift{0%,60%,78%,100%{transform:none}64%,74%{transform:translateY(-12px)}}
+.big.look .pu{animation:look 1.4s infinite ease-in-out}
+@keyframes look{0%,100%{transform:translateX(-17px)}50%{transform:translateX(17px)}}
+.big.look .brow{animation:jump .7s infinite alternate ease-in-out}
+@keyframes jump{to{transform:translateY(-14px)}}
+/* бумага, поля, выбор */
+.paper{background:var(--paper);color:var(--pfg);border-radius:var(--r);padding:20px;--soft:var(--psoft);--hair:var(--phair);--fg:var(--pfg)}
+input,textarea{font:inherit;color:var(--pfg);background:var(--well);border:2.5px solid transparent;border-radius:16px;padding:13px 16px;width:100%;outline:none;-webkit-appearance:none;appearance:none}
+input::placeholder,textarea::placeholder{color:var(--psoft);opacity:1}
+input:focus,textarea:focus{border-color:var(--pfg)}
+textarea{resize:none;display:block;line-height:1.4}
+.fld{display:block}.fld>span,.fld>label{display:block;font-weight:700;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;min-width:48px;padding:6px 14px;border-radius:13px;background:var(--well);font-weight:700;font-size:15px}
+.seg .on{background:var(--btn);color:var(--btnfg)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;font-weight:700}
+.vol{display:flex;align-items:center;flex:1;max-width:220px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);height:44px;-webkit-appearance:auto;appearance:auto}
+.ov{position:fixed;inset:0;overflow:auto;background:#17120bb3;z-index:50;display:grid;place-items:center;padding:16px}
+.sheet{width:100%;max-width:460px;background:var(--paper);color:var(--pfg);--soft:var(--psoft);--hair:var(--phair);border-radius:28px;padding:24px;display:grid;gap:16px;animation:up .25s ease-out;text-align:left}
+.sheet .q{white-space:pre-wrap;font-size:18px;font-weight:600}.sheet .tip{padding:0}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+/* главный экран */
+.cols{display:grid;gap:22px;flex:1 0 auto;align-content:start}
+.hero{text-align:center;padding-top:26px}
+.logo{font-size:clamp(40px,13.1vw,92px);line-height:.98;margin-top:10px;letter-spacing:-.03em;white-space:nowrap}
+.sub{font-size:21px;margin-top:12px}.pitch{max-width:26em;margin:10px auto 0;text-wrap:balance}
+.form{display:grid;gap:16px}
+.codein{display:flex;gap:10px}.codein input{flex:1;text-align:center;font-size:21px;letter-spacing:.16em;text-transform:uppercase;padding-inline:8px}.codein .btn{width:auto;flex:none}
+.rules{padding:34px 0 0;display:grid;gap:16px}
+.how{display:grid;gap:14px}.how li{display:flex;gap:14px;align-items:center}.how .face{width:52px;height:52px}.how b{display:block;font-weight:800}.how span{color:var(--soft);font-size:16px;display:block;line-height:1.35}
+.mid{flex:1;display:grid;gap:18px;align-content:center;justify-items:center;text-align:center;max-width:460px;width:100%;margin:0 auto;padding-bottom:40px}
+.dots{display:grid;gap:8px;margin-top:10px}.dots li{padding-left:20px;position:relative}.dots li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:50%;background:currentColor}
+/* комната */
+.code{display:flex;gap:8px;margin:8px 0 14px}.code b{font-weight:400;font-size:clamp(34px,10vw,52px);line-height:1;width:1.45em;height:1.55em;display:grid;place-items:center;background:var(--paper);color:var(--pfg);border-radius:18px}
+.invite{display:flex;gap:10px;margin-bottom:24px;max-width:420px}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:16px 8px;margin-top:16px}
+.seats li{position:relative;display:grid;justify-items:center;gap:4px;text-align:center;font-weight:700;font-size:15px;line-height:1.2;align-content:start}
+.seats .face,.free b{width:68px;height:68px}.seats i,.nm i,.side i{font-style:normal;font-weight:600;color:var(--soft);font-size:14px}
+.free b{border-radius:50%;border:3px dashed var(--soft);opacity:.7}.free span{color:var(--soft);font-weight:600;font-size:14px}
+.off .face{opacity:.55}
+.kick{position:absolute;top:-10px;left:50%;margin-left:16px;width:44px;height:44px;display:grid;place-items:center}.kick .i{width:26px;height:26px;padding:5px;border-radius:50%;background:var(--btn);color:var(--btnfg);stroke-width:3.5}
+.opts{display:grid;gap:16px;align-self:start}.head{display:flex;gap:12px;align-items:flex-start}.head .btn{flex:none}.head p{color:var(--soft);font-size:15px;margin-top:4px}.head .hot{color:var(--lie);font-weight:800}.night .head .hot{color:#ff8a9b}
+.opt{display:grid;gap:8px}.opt>span,.opt>label{font-weight:700}.opt small{color:var(--soft);font-size:14px}
+/* игра */
+.play{flex:1;display:grid;gap:22px}.play main{display:flex;flex-direction:column;gap:16px;width:100%;max-width:680px;margin:0 auto}
+.side{display:none}
+.topic{display:grid;gap:8px}.topic p{font-size:clamp(25px,6.6vw,38px);text-wrap:balance}.topic.s p{font-size:19px;line-height:1.2}
+.swap{align-self:flex-start}
+.card{border-radius:var(--r);padding:18px 20px;color:#fff;--soft:#ffffffe0;display:grid;gap:4px}
+.card.truth,.vbtn.truth{background:var(--truth)}.card.lie,.vbtn.lie{background:var(--lie)}
+.card b{font-size:34px}.card.slim b{font-size:21px}.card p{font-size:16px}
+.write{position:relative}.write textarea{background:var(--paper);padding:16px 18px 34px;border-radius:var(--r);font-size:18px}
+.write textarea:focus{border-color:var(--fg)}
+.cnt{position:absolute;right:16px;bottom:10px;color:var(--psoft);font-size:14px;font-weight:600}
+.bubble{background:var(--paper);color:var(--pfg);--soft:var(--psoft);border-radius:26px;padding:20px 22px;position:relative}
+.bubble p{white-space:pre-wrap;font-weight:600;font-size:20px;line-height:1.38}.bubble.mine{display:grid;gap:8px;justify-items:start}.bubble.mine p{font-size:17px}
+.listen{text-align:center;display:grid;gap:8px;justify-items:center;padding:14px 0}.listen .big{width:210px;margin-bottom:6px}
+.who{display:flex;align-items:center;gap:12px}.who b{display:block;font-weight:800}.who b.disp{font-size:21px;font-weight:400}.who span{color:var(--soft);font-size:15px;font-weight:600}
+.tell .bubble{margin-top:16px}.tell .bubble::before{content:"";position:absolute;left:22px;top:-15px;border:solid transparent;border-width:0 20px 17px 0;border-bottom-color:var(--paper)}
+.ask{display:grid;gap:10px}.ask p{font-weight:700}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px 6px}
+.strip li{position:relative;display:grid;justify-items:center;gap:3px;font-size:14px;font-weight:600;line-height:1.2;text-align:center;color:var(--soft)}
+.strip li>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip .ok{color:var(--fg);font-weight:800}.strip .badge{position:absolute;top:-4px;left:50%;margin-left:9px;width:20px;height:20px;border-radius:50%;background:var(--btn);color:var(--btnfg);display:grid;place-items:center}.badge .i{width:13px;height:13px;stroke-width:4}
+.hostrow{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center}
+.warn{background:var(--btn);color:var(--btnfg);padding:12px 16px;border-radius:16px;font-weight:700;display:grid;gap:10px;justify-items:start}
+/* нижняя полка: главное действие всегда под пальцем */
+.dock{position:sticky;bottom:0;z-index:4;margin:auto auto 0;width:100%;max-width:680px;display:grid;gap:10px;padding:26px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--field) 22px)}
+.dock>p{text-align:center;font-weight:600;color:var(--soft);font-size:15px}.dock>.q1{color:var(--fg);font-weight:800;font-size:17px}
 .vote{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.vbtn{padding:20px 10px;border-radius:18px;font-family:"Russo One";font-size:22px;border:2px solid var(--line);background:var(--card)}
-.vbtn.truth.on{background:var(--truth);color:#062419;border-color:var(--truth)}
-.vbtn.lie.on{background:var(--lie);color:#2a0610;border-color:var(--lie)}
-.stamp{font-family:"Russo One";font-size:40px;text-align:center;letter-spacing:.1em;padding:8px;border:4px solid;border-radius:14px;transform:rotate(-4deg);display:inline-block;animation:stamp .35s cubic-bezier(.2,1.6,.4,1)}
-.stamp.truth{color:var(--truth);border-color:var(--truth)} .stamp.lie{color:var(--lie);border-color:var(--lie)}
-@keyframes stamp{from{transform:scale(2.4) rotate(-12deg);opacity:0}}
-.res{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
-.res:last-child{border:0}
-.delta{font-family:"Russo One";min-width:44px;text-align:right}
-.plus{color:var(--teal)} .minus{color:var(--lie)} .zero{color:var(--muted)}
-.board .res{padding:10px 0}
-.rank{font-family:"Russo One";width:26px;color:var(--muted)}
-.score{font-family:"Russo One";font-size:20px}
-.reacts{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#120d0aee 40%);z-index:5}
-.reacts button{font-size:26px;width:50px;height:50px;border-radius:50%;background:var(--card);border:1px solid var(--line)}
-.reacts button:active{transform:scale(.85)}
+.vbtn{min-height:76px;border-radius:20px;color:#fff;font:400 21px/1 Dela;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,opacity .2s}
+.vote.done .vbtn:not(.on){opacity:.42}.vbtn.on{box-shadow:0 0 0 3px var(--field),0 0 0 7px var(--fg)}
+.reacts{display:flex;justify-content:center;gap:clamp(4px,2vw,12px)}.reacts button{width:52px;height:52px;display:grid;place-items:center;transition:transform .12s}.reacts button:active{transform:scale(.8)}.reacts .face{width:42px;height:42px}
+@media(hover:hover){.reacts button:hover{transform:translateY(-4px) rotate(-6deg)}}
+/* ответ */
+.moment{flex:1;display:grid;gap:14px;align-content:center;justify-items:center;text-align:center;position:relative;z-index:1;padding:6px 0 18px}
+.res{align-content:start;padding-top:20px}
+.word{font-size:clamp(52px,17.5vw,150px);line-height:.95;letter-spacing:-.03em;margin-top:6px}
+.say1{font-size:21px;font-weight:700}.say1 .disp{font-size:28px;margin-left:6px}
+.after{width:100%;max-width:680px;text-align:left;display:grid;gap:14px;margin-top:8px}.quote{white-space:pre-wrap;color:var(--soft)}
+.grps{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:2px solid var(--hair);padding-top:14px}.grp{display:grid;gap:10px;align-content:start}
+.flood{position:fixed;inset:0;background:var(--field);z-index:0}
+.enter .flood{animation:flood .55s cubic-bezier(.3,0,.2,1)}
+[data-tone=truth] body,[data-tone=lie] body{animation:hold .5s}@keyframes hold{0%,99%{background:#17120b}}
+[data-tone=truth] .enter .dock,[data-tone=lie] .enter .dock{animation:up .3s .55s backwards}
+@keyframes flood{from{clip-path:circle(0 at 50% 34%);box-shadow:none}to{clip-path:circle(120vmax at 50% 34%)}}
+.enter .res .big{animation:pop .5s .1s cubic-bezier(.2,1.7,.4,1) backwards}.enter .word{animation:slam .45s .22s cubic-bezier(.2,1.5,.4,1) backwards}.enter .say1{animation:up .35s .6s backwards}.enter .after{animation:up .4s .8s backwards}
+@keyframes pop{from{transform:scale(.3);opacity:0}}@keyframes slam{from{transform:scale(2.6) rotate(-7deg);opacity:0}}
+.reveal .bar,.reveal .dock{position:relative;z-index:2}.reveal .dock{position:sticky}
+.enter .topic{animation:up .35s backwards}.enter .card{animation:turn .5s .15s cubic-bezier(.3,1.3,.5,1) backwards}.enter .tell .who{animation:up .3s backwards}.enter .tell .bubble{animation:grow .4s .15s cubic-bezier(.2,1.4,.4,1) backwards;transform-origin:30px 0}
+@keyframes turn{from{transform:perspective(700px) rotateX(-80deg);opacity:0}}@keyframes grow{from{transform:scale(.6);opacity:0}}
+/* счёт и финал */
+.narrow{width:100%;max-width:680px;margin:0 auto;padding-top:8px}.wide{width:100%;padding-top:8px;display:grid;gap:18px;align-content:start}
+.board{display:grid;gap:14px;margin-top:20px}.board li{display:flex;align-items:center;gap:12px}
+.pos{width:24px;font-size:17px;color:var(--soft)}.board .face{width:46px;height:46px}.line{flex:1;display:grid;gap:5px}.nm{font-weight:700;line-height:1.2}.me .nm{font-weight:800;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2.5px}
+.track{height:14px;border-radius:7px;background:var(--hair);overflow:hidden}.track i{display:block;height:100%;border-radius:7px;border:2.5px solid var(--ink)}
+.enter .track i{animation:fill .8s .2s cubic-bezier(.2,.8,.3,1) backwards}@keyframes fill{from{width:0}}
+.pts{font-size:28px;min-width:1.4em;text-align:right}.delta{font-weight:800;color:var(--soft)}
+.stories{display:grid;gap:12px}
+.st{background:var(--paper);color:var(--pfg);--soft:var(--psoft);border-radius:var(--r);padding:16px 18px;text-align:left;display:grid;gap:8px;align-content:start;border:4px solid transparent;width:100%}
+.st .who{gap:10px}.st .who b{font-size:17px;color:var(--pfg);flex:1}.st .tx{font-weight:600;white-space:pre-wrap}.st.on{border-color:var(--ink)}.night .st.on{border-color:#ffc917}.st[disabled]{opacity:.6;cursor:default}
+.st .who .tag,.tag{font-size:14px;font-weight:800;padding:3px 10px;border-radius:9px;color:#fff;flex:none}.tag.truth{background:var(--truth)}.tag.lie{background:var(--lie)}
+.fin{gap:34px;padding-bottom:16px}.champ{text-align:center;display:grid;gap:6px;justify-items:center}.heads{display:flex;justify-content:center}.heads .face{width:150px;height:150px}.heads.n2 .face{width:120px;height:120px}.heads.n3 .face,.heads.n4 .face{width:88px;height:88px}.heads .face+.face{margin-left:-14px}
+.enter .heads .face{animation:pop .6s .2s cubic-bezier(.2,1.7,.4,1) backwards}
+.awards{display:grid;gap:12px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.aw{display:flex;gap:14px;align-items:center}.aw b{display:block;font-weight:800}.aw span{display:block;font-weight:600}.aw small{color:var(--soft);font-size:14px;font-weight:600}
+section .stories{margin-top:14px}
+/* летящие реакции и реплики */
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
-.fly{position:absolute;bottom:60px;font-size:40px;animation:fly 2.4s ease-out forwards}
-.fly small{display:block;font-size:11px;text-align:center;color:var(--text);font-weight:800;text-shadow:0 1px 3px #000}
-@keyframes fly{0%{transform:translateY(0) scale(.6);opacity:0}10%{opacity:1;transform:translateY(-40px) scale(1.1)}100%{transform:translateY(-70vh) scale(1);opacity:0}}
-#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
-#toast.show{opacity:1}
-.mvp{cursor:pointer;transition:border-color .15s}
-.mvp.on{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
-.mvp.mine{opacity:.5;cursor:default}
-.tag{font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:6px;text-transform:uppercase}
-.tag.truth{background:#3ee0b026;color:var(--truth)} .tag.lie{background:#ff4d6d26;color:var(--lie)}
-.status{display:flex;gap:6px;flex-wrap:wrap}
-.status .pl{font-size:14px}
-.ok{color:var(--teal)}
-.rules{padding-left:20px;margin:10px 0 0} .rules li{margin:6px 0}
-.crown{font-size:42px;text-align:center}
-.banner{padding:10px 14px;border-radius:12px;background:#ff4d6d22;border:1px solid var(--lie);font-weight:600}
-.note{padding:10px 14px;border-radius:12px;background:#ffb54714;border:1px solid #ffb54755;font-size:14px}
-hr{border:0;border-top:1px solid var(--line);margin:14px 0}
-.drum{font-size:72px;animation:drum .18s infinite alternate}
-@keyframes drum{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(8deg) scale(1.08)}}
-.suspense{font-size:28px;margin-top:10px;animation:pulse 1s infinite}
-.asktip{text-align:center;font-size:15px;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:#7cc4ff14;border:1px dashed #7cc4ff66}
-.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.award{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;animation:pop .4s ease-out backwards}
-.award:nth-child(2){animation-delay:.15s}.award:nth-child(3){animation-delay:.3s}.award:nth-child(4){animation-delay:.45s}
-.award .em{font-size:34px}
-.ic{width:36px;height:36px;flex:none;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:16px;line-height:1;display:grid;place-items:center;padding:0}
-.langsw .ic{width:36px;height:36px;padding:0;border:1px solid var(--line);font-size:16px}
-.kick{color:var(--muted);padding:4px 6px;margin:-4px -4px -4px 0}
-.panel{text-align:left}.panel h2{margin:0 0 6px}.panel .btn{margin-top:10px}
-.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;flex-wrap:wrap;border-bottom:1px solid var(--line);font-weight:600}
-input[type=range]{padding:0;border:0;background:none;accent-color:var(--amber);height:36px;min-width:0}
-:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
-.calm *,.calm *::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-.calm .fly{display:none}
-.more{border-color:#ffb54788;color:var(--amber);margin:0 0 10px}
-.say{position:absolute;left:50%;transform:translateX(-50%);background:var(--amber);color:#2a1606;border-radius:18px 18px 18px 4px;padding:10px 18px 12px;font:20px/1.2 "Russo One",Manrope,sans-serif;box-shadow:0 10px 30px #000a;width:max-content;max-width:90vw;animation:say 3.2s ease-out forwards}
-.say b{display:table;font:800 12px/1.2 Manrope,sans-serif;background:#2a1606;padding:3px 8px;border-radius:8px;margin-bottom:5px}
-@keyframes say{0%{opacity:0;transform:translate(-50%,20px) scale(.8)}8%{opacity:1;transform:translate(-50%,0) scale(1.06)}14%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0}}
-@media(max-width:700px){.logo{padding-top:48px}.logo h1{font-size:46px}}
-@media(max-width:480px){.wideonly{display:none}.pill{font-size:13px;padding:6px 10px}.q .txt{font-size:23px}}
-@media(min-width:1100px) and (min-height:760px){#app{max-width:820px}.story{font-size:25px}.q .txt{font-size:30px}}
-/* обучение */
-.ov{position:fixed;inset:0;overflow:auto;background:#0b0806e8;z-index:50;display:grid;place-items:center;padding:16px;backdrop-filter:blur(4px)}
-.slide{max-width:420px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 22px 20px;text-align:center;animation:pop .25s ease-out}
-@keyframes pop{from{transform:scale(.94);opacity:0}}
-.slide .em{font-size:64px;line-height:1}
-.slide h2{font-size:24px;margin:14px 0 8px}
-.slide p{margin:0;color:var(--muted)}
-.dots{display:flex;justify-content:center;gap:6px;margin:18px 0 14px}
-.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)} .dots i.on{background:var(--amber)}
-@media (max-width:420px){.q .txt{font-size:22px}.code{font-size:44px}.logo h1{font-size:36px}.story{font-size:19px}}
+.fly{position:absolute;bottom:90px;display:grid;justify-items:center;gap:4px;font-size:40px;animation:fly 2.5s ease-out forwards}.fly .face{width:64px;height:64px}
+.fly small{font:800 14px/1.2 Manrope;background:#17120b;color:#fff;padding:3px 9px;border-radius:9px}
+@keyframes fly{0%{transform:scale(.4);opacity:0}12%{opacity:1;transform:translateY(-40px) scale(1.15) rotate(-6deg)}60%{opacity:1}100%{transform:translateY(-62vh) rotate(8deg);opacity:0}}
+.say{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#17120b;color:#fff;border-radius:24px;padding:10px 22px 10px 12px;width:max-content;max-width:92vw;animation:say 3.2s ease-out forwards}.say .face{width:52px;height:52px}
+.say small{display:block;font-size:14px;font-weight:700;opacity:.8}.say b{font-size:19px}
+@keyframes say{0%{opacity:0;transform:translate(-50%,24px) scale(.7)}8%{opacity:1;transform:translate(-50%,0) scale(1.06)}14%{transform:translate(-50%,0) scale(1)}86%{opacity:1}100%{opacity:0}}
+.cf{position:absolute;top:-20px;width:11px;height:17px;border-radius:3px;animation:cf 3s linear backwards}@keyframes cf{from{transform:translate(0,-30px)}to{transform:translate(var(--x),108vh) rotate(var(--r))}}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-20px);background:#17120b;color:#fff;padding:13px 20px;border-radius:16px;font-weight:700;z-index:60;opacity:0;transition:.2s;pointer-events:none;width:max-content;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.night #toast,.night .say,[data-tone=dark] .say,[data-tone=dark] #toast{background:#fff;color:#17120b}
+.calm *,.calm *::before{animation:none!important;transition:none!important}.calm .fly{display:none}
+@media(max-width:430px){.more2{display:none}}
+@media(max-height:620px) and (max-width:700px){.vbtn{min-height:60px}.btn.main{min-height:54px}}
+@media(min-width:700px){.how{grid-template-columns:1fr 1fr;gap:20px 28px}.sheet .how{grid-template-columns:1fr}.stories{grid-template-columns:1fr 1fr}.bubble p{font-size:22px}.paper{padding:26px}.after{padding:22px 26px}}
+@media(min-width:1000px){
+  #app{padding-inline:32px}
+  .cols{grid-template-columns:1.150fr 1fr;gap:64px;align-items:center;align-content:center;padding:10px 0 30px}.lob{align-items:start;align-content:start;padding-top:24px}
+  .hero{padding:0}.big{width:min(100%,430px)}.mid .big{width:330px}.logo{font-size:clamp(58px,6.6vw,84px)}.pitch{font-size:19px}.sub{font-size:28px}
+  .rules{border-top:2.5px solid var(--hair);padding-top:28px}.rules .how{grid-template-columns:repeat(4,1fr);gap:24px}.rules .how li{align-items:flex-start}
+  .play{grid-template-columns:minmax(0,1fr) 290px;gap:48px;align-items:start}.play main{max-width:none;min-height:calc(100dvh - 64px)}
+  .side{display:grid;gap:12px;position:sticky;top:16px;margin-top:4px}.side .r{display:flex;align-items:center;gap:10px;font-weight:700;line-height:1.2}.side .disp{font-size:21px}
+  .bubble p{font-size:25px}.moment .big{width:400px}.res .big{width:310px}
+  .vbtn{font-size:28px;min-height:84px}
+  .stories{grid-template-columns:repeat(3,1fr)}section .stories{grid-template-columns:repeat(auto-fit,minmax(300px,460px))}
+  .fin{grid-template-columns:1fr 1fr;gap:40px 56px;align-items:start}.fin .champ{grid-row:span 1}
+}
+@media(min-width:1000px) and (min-height:900px){.after{margin-top:18px}}
 </style>
 </head>
+
 <body>
 <div id="app"></div>
 <div id="fx"></div>
@@ -167,369 +224,313 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--amber);h
    PACKS — русские, PACKS_EN — английские (ключи тем одинаковые).
    ===================================================================== */
 const PACKS = {
-  fun: { name: 'Смешное', emoji: '😂', list: [
-    'Самая нелепая травма, которую ты получал',
-    'Самая тупая покупка, о которой ты жалеешь',
-    'Самый неловкий момент на работе или учёбе',
-    'Как ты однажды заблудился',
-    'Самая странная еда, которую ты пробовал',
-    'Случай, когда тебя с кем-то перепутали',
-    'Самый провальный подарок — подаренный или полученный',
-    'Как ты однажды опозорился перед незнакомыми людьми',
-    'Самая странная подработка или работа',
-    'Самый нелепый способ, которым ты что-то сломал',
-    'Твоя самая абсурдная ссора',
-    'Случай с животным, который пошёл не по плану',
-    'Как ты однажды попал не туда (не та квартира, не тот поезд, не тот праздник)',
-    'Самая глупая вещь, которую ты делал на спор',
-    'Твой худший кулинарный эксперимент',
-    'Сообщение, отправленное не тому человеку',
-    'Случай, когда ты врал и тебя спалили',
-    'Самое странное место, где ты засыпал',
-    'Как ты пытался выглядеть круто, а вышло наоборот',
-    'Самый странный сосед, который у тебя был',
-    'Самая нелепая причина, по которой ты опоздал',
-    'История из школы, которую до сих пор вспоминаешь',
-    'Самый странный сон, который ты помнишь',
-    'Случай в такси или общественном транспорте',
-    'Как ты что-то потерял и нашёл в самом неожиданном месте',
-    'Самый эпичный фейл в игре — настоящей или компьютерной',
-    'Что ты стащил в детстве',
-    'Как ты оказался у охраны, в полиции или у директора',
-    'Самый странный комплимент, который тебе делали',
-    'Случай, когда ты делал вид, что разбираешься в чём-то',
-    'Самый неудачный эксперимент с внешностью (стрижка, тату, цвет волос)',
-    'Самая нелепая покупка на маркетплейсе',
-    'Как ты однажды застрял (в лифте, в заборе, в ситуации)',
-    'Самое странное, что ты находил на улице',
-    'Случай, когда ты заржал в самый неподходящий момент',
-    'Самый странный подарок от родственников',
-    'Как тебя однажды развели или обманули',
-    'Самый абсурдный разговор с незнакомцем',
-    'Твоя худшая поездка или отпуск',
-    'Как ты сломал что-то чужое и скрыл это',
-    'Самый эпичный момент из ваших совместных игр',
-    'Самое странное, что ты делал от скуки',
-    'Самый странный коллега, с которым ты работал',
-    'Самое нелепое собеседование в твоей жизни',
-    'Что тебя бесит в людях до трясучки — и случай, когда это случилось',
-    'Самая бесполезная планёрка или совещание',
-    'Случай, когда ты случайно написал не в тот рабочий чат',
-    'Самое странное поручение от начальника',
-    'Как ты откосил от работы или учёбы',
-    'Самая дурацкая причина увольнения — твоя или чужая',
-    'Самый бесячий сосед — по дому, офису или общаге',
-    'Случай, когда ты спалился перед начальником',
-    'Самый тупой спор, который ты выиграл',
-    'Самое странное, что ты гуглил на работе',
-    'Твой провал в спорте или на тренировке',
-    'Самый нелепый момент на чьей-то свадьбе или дне рождения',
-    'Самая хитрая отмазка, чтобы не идти в гости',
-    'Случай, когда автозамена тебя подставила',
-    'Как ты пытался что-то починить сам',
-    'Самая странная привычка, которую ты за собой знаешь',
-    'Самый бесячий звук или запах — и откуда эта ненависть',
-    'Как ты перепутал день, время или место встречи',
-    'Самый нелепый наряд, в котором ты выходил из дома',
-    'Случай в магазине, после которого ты туда больше не ходишь',
-    'Самая абсурдная претензия от клиента или заказчика',
-    'Самый позорный момент в караоке, на танцполе или на сцене',
-    'Как ты сделал вид, что узнал человека, хотя не узнал',
-    'Самая смешная ошибка в письме, документе или отчёте',
-    'Случай, когда ты переоценил свои силы',
-    'Самый странный звонок или сообщение от незнакомца',
-    'Как тебя однажды выгнали — из класса, магазина или чата',
-    'Самое нелепое, что ты делал ради фото или лайков',
-    'Как ты готовился к чему-то и всё равно облажался',
-    'Самый эпичный фейл с доставкой или курьером',
-    'Случай, когда ты застрял в неловком разговоре и не мог уйти',
-    'Самое странное, что ты ел на спор или с голодухи',
-    'Случай, когда ты был уверен, что прав, а оказалось — нет',
-    'Что тебя бесит в совместных играх с друзьями',
-    'Самая глупая травма на работе или дома',
-    'Самый неловкий созвон с включённой камерой',
-    'Что тебя бесит в общественном транспорте — и самый яркий случай',
-    'Самая бесполезная вещь, которую ты купил по рекламе',
+  fun: { name: 'Смешное', list: [
+    'Самая нелепая травма',
+    'Покупка, за которую до сих пор стыдно',
+    'Как тебя приняли за другого человека',
+    'Сообщение, которое ушло не тому',
+    'Самое странное место, где удалось уснуть',
+    'Поломка по твоей вине, а подумали на другого',
+    'Встреча с животным, которая пошла не по плану',
+    'Не та дверь, не тот поезд, не та свадьба: куда тебя занесло по ошибке',
+    'Кулинарный эксперимент, который пришлось выбросить',
+    'Самая глупая вещь на спор',
+    'Подарок, который было некуда деть',
+    'Попытка выглядеть круто, которая провалилась',
+    'Самая нелепая причина опоздать',
+    'Чужой праздник, где всё пошло не так',
+    'Стрижка, цвет волос или тату, о которых лучше забыть',
+    'Как тебя развели',
+    'Самый странный разговор с таксистом',
+    'Смех в самый неподходящий момент',
+    'Самая странная подработка',
+    'Собеседование, которое хочется забыть',
+    'Самая странная просьба от начальника или учителя',
+    'Отмазка, которая сработала слишком хорошо',
+    'Ремонт своими руками, после которого стало хуже',
+    'Странная находка на улице',
+    'Пропажа, которая нашлась в самом глупом месте',
+    'Сон, который хочется всем пересказать',
+    'Самый странный комплимент',
+    'Как пришлось притворяться экспертом',
+    'Самый долгий спор из-за полной ерунды',
+    'Как автозамена всё испортила',
+    'Наряд, в котором не стоило выходить из дома',
+    'Магазин или кафе, куда больше нельзя возвращаться',
+    'Твой выход на сцену, который все запомнили',
+    'Человек поздоровался, а ты без понятия, кто это',
+    'Опечатка, из-за которой были проблемы',
+    'Самый странный звонок с незнакомого номера',
+    'Место, откуда тебя выгнали',
+    'Фото, ради которого пришлось помучиться',
+    'Доставка, которая превратилась в квест',
+    'Еда, которую не стоило пробовать',
+    'Спор против всех, где правы оказались они',
+    'Созвон, где забыли выключить камеру или микрофон',
+    'Самая бесполезная вещь, купленная по рекламе',
+    'Самый странный сосед',
+    'Самый странный коллега или одногруппник',
+    'Как пришлось застрять: в лифте, в заборе, в туалете',
+    'Отпуск, который пошёл не по плану',
+    'Детская проделка, о которой родители узнали через годы',
+    'Самый неожиданный выигрыш',
+    'Спорт, с которым не сложилось',
+    'Розыгрыш, который зашёл слишком далеко',
+    'Паника на ровном месте',
+    'Примета, в которую ты тайно веришь',
+    'Твоя странная привычка',
+    'Самый нелепый урок или лекция',
+    'Проигрыш, который до сих пор обиден',
+    'Ночь, когда никто не выспался',
+    'Гениальный план, который рухнул',
+    'Случай в самолёте, поезде или автобусе',
+    'Встреча со знаменитостью',
+    'Дверь захлопнулась, а ключи внутри',
+    'Неловкость в спортзале или бассейне',
+    'Самая странная вещь у тебя дома',
+    'Спектакль, чтобы не платить или не стоять в очереди',
   ]},
-  spicy: { name: 'Острое 18+', emoji: '🌶️', list: [
-    'Самое неудачное свидание',
-    'Самый неловкий момент с бывшими',
-    'Самое странное место, где ты целовался',
-    'Как тебя однажды застукали',
-    'Самая безумная вещь, которую ты делал ночью',
-    'Самое неловкое, что ты говорил человеку, который нравился',
-    'Как ты кого-то отшил (или отшили тебя)',
-    'Самый стыдный поиск в твоём браузере',
-    'Самое безумное, что ты делал ради чьего-то внимания',
-    'Утро после вечеринки, которое ты не забудешь',
-    'Самая странная история из приложения для знакомств',
-    'Случай, когда ты флиртовал совершенно не с тем человеком',
-    'Самый неловкий подкат — твой или к тебе',
-    'Как ты проснулся не там, где засыпал',
-    'Самая дерзкая вещь, которую ты сказал начальнику или учителю',
-    'Самая большая ложь, которую ты говорил партнёру',
-    'Самое безрассудное, что ты сделал из-за ревности',
-    'Твоё самое стыдное ночное сообщение',
-    'Самая странная вечеринка, на которой ты был',
-    'Случай, когда ты нарушил закон (по мелочи… или нет)',
-    'Самая неловкая встреча с родителями партнёра',
-    'Самый неловкий момент в бане, сауне или на пляже',
-    'Тайная влюблённость, о которой никто не знал',
-    'Как ты сбежал со свидания',
-    'Самая странная вещь, которую ты делал в отношениях',
-    'Случай, когда тебя чуть не спалили на вранье',
-    'Самый безумный поступок в отпуске',
-    'Что ты творил, когда родителей не было дома',
-    'Самое смелое, что ты делал ради денег',
-    'Человек, перед которым ты до сих пор должен извиниться',
-    'Самый неловкий момент с соседями за стенкой',
-    'Самое неловкое, что видели твои родители',
-    'Самое странное предложение, которое тебе делали',
-    'Самый жёсткий розыгрыш, который ты устроил',
-    'Самая стыдная вещь, которую ты делал в 16',
-    'Самое неловкое первое свидание',
-    'Случай, когда ты прикинулся кем-то другим',
-    'Самое странное, что ты делал, чтобы кого-то впечатлить',
-    'Самый неловкий момент в раздевалке или примерочной',
-    'Сообщение, которое ты удалил, но его успели прочитать',
-    'Как тебя ревновали без повода (или с поводом)',
-    'Самый дерзкий поступок в школе или универе',
-    'Самый неловкий вопрос, который тебе задали на свидании',
-    'Случай, когда ты сказал что-то важное совсем не вовремя',
+  spicy: { name: 'Острое 18+', list: [
+    'Свидание, с которого хотелось сбежать',
+    'Неловкая встреча с бывшими',
+    'Самый странный поцелуй',
+    'Ночное сообщение, о котором пришлось пожалеть',
+    'Худший подкат: твой или к тебе',
+    'Флирт совсем не с тем человеком',
+    'История из приложения для знакомств',
+    'Вечеринка, которую утром восстанавливали по кусочкам',
+    'Как вас застукали',
+    'Соседи, которые всё слышали',
+    'Знакомство с родителями, которое пошло не так',
+    'Враньё партнёру, которое раскрылось',
+    'Глупость из ревности',
     'Самая странная причина расставания',
-    'Как ты подслушал то, что не должен был',
-    'Самая безбашенная поездка',
-    'Самое неловкое, что ты видел у соседей',
-    'Самая наглая ложь, чтобы отпроситься с работы',
-    'Как ты оказался на чужой вечеринке',
-    'Самая неловкая встреча с бывшим коллегой или одноклассником',
-    'Самое странное, что ты видел в чужом телефоне',
-    'Самая безумная месть, которую ты устроил',
-    'Как ты чуть не ушёл, не заплатив',
-    'Самый стыдный момент, который видел кто-то из сидящих тут',
-    'Самый неловкий разговор с родителями',
-    'Самый дерзкий комментарий, который ты оставлял в интернете',
-    'Самое рискованное, что ты делал на камеру',
-    'Случай, когда вас с чужим человеком приняли за пару',
-    'Самый неловкий подарок от или для партнёра',
+    'Побег со свидания',
+    'Тайная влюблённость в друга или коллегу',
+    'Находка в чужом телефоне',
+    'Курортный роман',
+    'Сообщение, удалённое слишком поздно',
+    'Признание в любви в самый неудачный момент',
+    'Вечеринка, о которой не рассказывают родителям',
+    'Ночь, которая закончилась не дома',
+    'Самый неловкий подарок партнёру',
+    'То, чего партнёр до сих пор не знает',
+    'Вас приняли за пару, и пришлось подыграть',
+    'Неловкость в бане, раздевалке или на нудистском пляже',
+    'Самый странный запрос в истории браузера',
+    'Фото, которое увидел не тот человек',
+    'Самая дорогая глупость ради чувств',
+    'Месть бывшим',
+    'Самый откровенный разговор с незнакомцем',
+    'Вопрос, который убил свидание',
+    'Чужое имя в неподходящий момент',
+    'Спор, который закончился поцелуем',
+    'Самая безумная поездка ради свидания',
+    'Комплимент, который прозвучал как оскорбление',
+    'Как раскрылся чужой роман',
+    'Отказ, который запомнился навсегда',
+    'Самое странное предложение от незнакомца',
+    'Вещь, забытая у бывших',
   ]},
-  deep: { name: 'По душам', emoji: '🕯️', list: [
-    'Момент, когда ты по-настоящему гордился собой',
-    'Человек, который сильно изменил твою жизнь',
-    'Решение, которое ты бы сейчас принял иначе',
-    'Самый страшный момент в твоей жизни',
-    'Когда ты последний раз плакал от счастья',
-    'Мечта из детства, которая сбылась (или нет)',
-    'Самый смелый поступок, который ты совершал',
-    'Совет, который ты запомнил навсегда',
-    'Место, куда ты хочешь вернуться',
-    'Случай, когда незнакомец тебе помог',
-    'Чему ты научился на собственной ошибке',
-    'Самый счастливый день, который ты помнишь',
-    'Чем бы ты занимался, если бы не надо было зарабатывать',
-    'Привычка, от которой ты избавился',
-    'Момент, когда ты понял, что стал взрослым',
-    'Что ты сделал ради друга, о чём он не знает',
-    'Самое тяжёлое расставание — с человеком, городом или работой',
+  deep: { name: 'По душам', list: [
+    'Момент, которым ты до сих пор гордишься',
+    'Человек, который изменил твою жизнь',
+    'Решение, которое сегодня было бы другим',
+    'Самый страшный момент в жизни',
+    'Помощь от незнакомца, которую не забыть',
+    'Самый счастливый день',
+    'Совет, который пригодился через годы',
+    'Место, куда хочется вернуться',
+    'Привычка, от которой удалось избавиться',
+    'Момент, когда закончилось детство',
     'Вещь, которую ты хранишь много лет',
-    'Случай, когда ты рискнул и не пожалел',
-    'Самое странное совпадение в твоей жизни',
-    'Что тебя больше всего пугало в детстве',
-    'Момент, когда ты чуть не сдался, но не сдался',
-    'Самое тёплое воспоминание о семье',
-    'Случай, когда ты за кого-то заступился',
-    'Кем ты хотел стать в детстве и почему',
-    'Поступок, за который до сих пор стыдно',
-    'Лучший подарок, который ты когда-либо получал',
-    'Путешествие, которое тебя изменило',
-    'Как ты познакомился с кем-то из сегодняшней компании',
-    'Момент, когда ты был на волоске от беды',
-    'Твоё увлечение, о котором мало кто знает',
-    'Случай, когда ты кого-то сильно удивил',
-    'Что ты впервые сделал в этом году',
-    'Самое полезное, чему тебя научили родители',
-    'Чем ты гордишься, но редко рассказываешь',
-    'Встреча со знаменитостью или очень необычным человеком',
-    'Самая сумасшедшая бизнес-идея, которая у тебя была',
-    'Самое необычное, что ты умеешь',
-    'Работа мечты — и почему ты не там (или уже там)',
-    'Лучший начальник или учитель в твоей жизни',
-    'Самое трудное, что тебе приходилось делать на работе',
-    'Момент, когда ты чуть не бросил работу или учёбу',
-    'Что тебя по-настоящему бесит — и с какой истории это началось',
-    'Главный урок с первой работы',
-    'Чему ты научился сам, без всяких курсов',
-    'Случай, когда ты изменил мнение о человеке',
-    'Самый уютный момент последнего года',
-    'Человек, по которому ты скучаешь',
-    'Случай, когда твоя помощь кому-то всё изменила',
-    'Самое странное место, где ты жил',
-    'Самое смелое решение, связанное с работой',
-    'Твои лучшие выходные',
-    'Первая зарплата — сколько и на что ушла',
-    'Что бы ты сделал, если бы точно знал, что не облажаешься',
-    'Игра, книга или фильм, которые реально на тебя повлияли',
-    'Самое детское, что ты делаешь до сих пор',
-    'Момент, когда ты понял, что дружба настоящая',
-    'Самая долгая обида, которую ты простил',
-    'Случай, когда тебя всё достало и ты сорвался',
-    'Чем бы ты занимался, если бы жил в другой стране',
-    'Случай, когда интуиция тебя спасла',
-    'Что ты хочешь успеть в ближайший год',
-    'Самый неожиданный поворот в твоей жизни',
+    'Риск, о котором не жалеешь',
+    'Совпадение, в которое трудно поверить',
+    'Главный страх детства',
+    'Кем хотелось стать в детстве, и что из этого вышло',
+    'Как пришлось заступиться за другого',
+    'Подарок, который запомнился навсегда',
+    'Поездка, которая многое изменила',
+    'Как началась дружба с кем-то из этой компании',
+    'На волосок от беды',
+    'Увлечение, о котором мало кто знает',
+    'Самое необычное умение',
+    'Бизнес-идея, которая казалась гениальной',
+    'Первая зарплата, и на что она ушла',
+    'Лучший учитель или начальник',
+    'Обида, которую удалось простить',
+    'Как интуиция не подвела',
+    'Самый неожиданный поворот в жизни',
+    'Фильм, книга или игра, которые на тебя повлияли',
+    'Что ты до сих пор делаешь как ребёнок',
+    'Момент, когда хотелось всё бросить',
+    'Семейная история, которую рассказывают каждый год',
+    'Человек, с которым жаль было потерять связь',
+    'Поступок, за который хочется извиниться',
+    'Как первое впечатление обмануло',
+    'Город, который стал своим',
+    'Навык, освоенный без учителей',
+    'Добрый поступок, о котором никто не узнал',
+    'Самое трудное прощание',
+    'Слова, которые ты помнишь до сих пор',
+    'Мечта, которая сбылась не так, как хотелось',
+    'День, который хочется прожить ещё раз',
+    'Традиция, которая есть только у вас',
   ]},
 };
-
 const PACKS_EN = {
-  fun: { name: 'Funny', emoji: '😂', list: [
-    'The dumbest injury you ever got',
-    'The purchase you still regret',
-    'Your most awkward moment at work or school',
-    'The time you got completely lost',
-    'The weirdest food you have ever tried',
-    'The time someone mistook you for someone else',
-    'The worst gift you ever gave or received',
-    'How you embarrassed yourself in front of strangers',
-    'The strangest job or side gig you ever had',
-    'The most ridiculous way you broke something',
-    'Your most absurd argument',
-    'An animal encounter that did not go as planned',
-    'The time you ended up in the wrong place (wrong apartment, wrong train, wrong party)',
-    'The dumbest thing you did on a dare',
-    'Your worst cooking experiment',
-    'A message you sent to the wrong person',
-    'The time you lied and got caught',
+  fun: { name: 'Funny', list: [
+    'The dumbest way you ever got hurt',
+    'A purchase you are still embarrassed about',
+    'The time you were mistaken for someone else',
+    'A message that went to the wrong person',
     'The weirdest place you ever fell asleep',
-    'When you tried to look cool and it backfired',
-    'The strangest neighbor you ever had',
+    'You broke it, and someone else got the blame',
+    'An animal encounter that went wrong',
+    'Wrong door, wrong train, wrong wedding: where you ended up by mistake',
+    'A dish so bad it went straight in the bin',
+    'The dumbest thing you did on a dare',
+    'A gift nobody knew what to do with',
+    'The time you tried to look cool and failed',
     'The most ridiculous reason you were late',
-    'A school story you still remember',
-    'The weirdest dream you remember',
-    'Something that happened in a taxi or on public transport',
-    'Something you lost and found in the most unexpected place',
-    'Your most epic fail in a game — real or video',
-    'Something you stole as a kid',
-    'How you ended up dealing with security, police or the principal',
-    'The weirdest compliment you ever got',
-    'The time you pretended to be an expert',
-    'Your worst haircut, tattoo or style experiment',
-    'The weirdest thing you ever bought online',
-    'The time you got stuck (in an elevator, a fence, a situation)',
-    'The strangest thing you ever found on the street',
+    'A party or wedding where everything went wrong',
+    'A haircut, hair color or tattoo best forgotten',
+    'The time you got scammed',
+    'The strangest conversation with a taxi driver',
     'The time you laughed at the worst possible moment',
-    'The weirdest gift from a relative',
-    'The time you got scammed or tricked',
-    'The most absurd conversation with a stranger',
-    'Your worst trip or vacation',
-    'The time you broke something that wasn\'t yours and hid it',
-    'The most epic moment from your games together',
-    'The weirdest coworker you ever had',
-    'Your most ridiculous job interview',
-    'Something about people that drives you crazy — and when it happened',
-    'The most useless meeting you ever sat through',
-    'The time you posted in the wrong work chat',
-    'The strangest task a boss ever gave you',
-    'How you got out of work or school',
-    'The time your boss caught you',
-    'Your most embarrassing karaoke, dance floor or stage moment',
-    'The time autocorrect betrayed you',
-    'Your attempt to fix something yourself',
-    'Your weirdest habit',
-    'A sound or smell you hate — and where that hate comes from',
-    'The time you mixed up the day, time or place of a meeting',
-    'The most awkward video call with the camera on',
-    'The most absurd complaint from a customer or client',
-    'The time you were sure you were right — and you weren\'t',
-    'The most useless thing you bought because of an ad',
-    'Your most epic delivery fail',
+    'The oddest job you ever took',
+    'A job interview you would rather forget',
+    'The strangest thing a boss or teacher asked you to do',
+    'An excuse that worked too well',
+    'A DIY repair that made things worse',
+    'Something strange you found in the street',
+    'Something you lost and found in the silliest place',
+    'A dream you keep telling people about',
+    'The strangest compliment you ever got',
+    'The time you had to pretend to be an expert',
+    'The longest argument over nothing',
+    'The time autocorrect ruined everything',
+    'An outfit you should never have left the house in',
+    'A shop or café you can never go back to',
+    'A moment on stage that nobody forgot',
+    'Someone greeted you, and you had no idea who they were',
+    'A typo that caused real trouble',
+    'The strangest call from an unknown number',
+    'A place you got thrown out of',
+    'The ridiculous effort behind one photo',
+    'A delivery that turned into a quest',
+    'Food you should never have tried',
+    'You argued with everyone, and they were right',
+    'A call where someone forgot the camera or mic was on',
+    'The most useless thing an ad made you buy',
+    'The strangest neighbor you ever had',
+    'The strangest coworker or classmate',
+    'The time you got stuck: in an elevator, a fence, a bathroom',
+    'A vacation that went off the rails',
+    'A childhood stunt your parents found out about years later',
+    'The most unexpected thing you ever won',
+    'A sport that was just not for you',
+    'A prank that went too far',
+    'The funniest panic over nothing',
+    'A superstition you secretly believe',
+    'Your odd little habit',
+    'The most absurd lesson or lecture',
+    'A loss that still hurts',
+    'A night when nobody got any sleep',
+    'A genius plan that fell apart',
+    'Something that happened on a plane, train or bus',
+    'The time you ran into someone famous',
+    'Locked out, with the keys inside',
+    'An awkward moment at the gym or pool',
+    'The strangest thing in your home',
+    'The act you put on to skip a line or a fee',
   ]},
-  spicy: { name: 'Spicy 18+', emoji: '🌶️', list: [
-    'Your worst date ever',
-    'Your most awkward moment with an ex',
-    'The strangest place you ever kissed someone',
-    'The time you got caught',
-    'The craziest thing you did late at night',
-    'The most awkward thing you said to a crush',
-    'The time you rejected someone (or got rejected)',
-    'The most embarrassing thing in your search history',
-    'The craziest thing you did for someone\'s attention',
-    'A morning after a party you will never forget',
-    'Your strangest dating app story',
+  spicy: { name: 'Spicy 18+', list: [
+    'A date you wanted to run from',
+    'An awkward run-in with an ex',
+    'The strangest kiss of your life',
+    'A late-night text you regretted',
+    'The worst pickup line, yours or someone else\'s',
     'The time you flirted with completely the wrong person',
-    'The worst pickup line — yours or used on you',
-    'The time you woke up somewhere you did not fall asleep',
-    'The boldest thing you ever said to a boss or teacher',
-    'The biggest lie you told a partner',
-    'The most reckless thing you did out of jealousy',
-    'Your most embarrassing late-night text',
-    'The strangest party you have been to',
-    'The time you broke the law (a little… or not)',
-    'The most awkward meeting with a partner\'s parents',
-    'Your most awkward moment at a sauna, pool or beach',
-    'A secret crush nobody knew about',
-    'The time you escaped from a date',
-    'The strangest thing you did in a relationship',
-    'The time you almost got caught lying',
-    'The craziest thing you did on vacation',
-    'What you got up to when your parents were away',
-    'The boldest thing you did for money',
-    'The most awkward moment with the neighbors through the wall',
-    'The weirdest proposition you ever got',
-    'The harshest prank you ever pulled',
-    'The most embarrassing thing you did at 16',
-    'A message you deleted — but it was already read',
+    'Your best dating app story',
+    'A party you had to piece together the next morning',
+    'The time you got walked in on',
+    'The time the neighbors heard everything',
+    'Meeting the parents, gone wrong',
+    'A lie to a partner that came out',
+    'Something silly you did out of jealousy',
     'The strangest reason for a breakup',
-    'The time you overheard something you shouldn\'t have',
-    'The most outrageous lie to get a day off work',
-    'The time you crashed someone else\'s party',
-    'The craziest revenge you ever took',
-    'The most embarrassing moment someone in this room witnessed',
+    'How you escaped from a date',
+    'A secret crush on a friend or coworker',
+    'Something you saw on someone else\'s phone',
+    'A vacation romance',
+    'A message you deleted one second too late',
+    '"I love you" at the worst possible moment',
+    'A party you would never tell your parents about',
+    'A night that did not end at home',
+    'The most awkward gift for a partner',
+    'Something a partner still does not know',
+    'You were mistaken for a couple and played along',
+    'An awkward moment in a sauna, a locker room or on a nude beach',
+    'The strangest thing in your search history',
+    'A photo the wrong person saw',
+    'The most expensive silly thing you did for love',
+    'Revenge on an ex',
+    'The most honest talk you had with a stranger',
+    'A question that killed a date',
+    'The wrong name at the wrong moment',
+    'A bet that ended in a kiss',
+    'The craziest trip you made for a date',
+    'A compliment that landed as an insult',
+    'How someone\'s secret affair came out',
+    'A rejection you will never forget',
+    'The strangest offer from a stranger',
+    'Something you left at an ex\'s place',
   ]},
-  deep: { name: 'Heart to heart', emoji: '🕯️', list: [
-    'A moment you were truly proud of yourself',
+  deep: { name: 'Heart to heart', list: [
+    'A moment you are still proud of',
     'A person who changed your life',
-    'A decision you would make differently now',
+    'A decision you would make differently today',
     'The scariest moment of your life',
-    'The last time you cried from happiness',
-    'A childhood dream that came true (or didn\'t)',
-    'The bravest thing you have ever done',
-    'Advice you will never forget',
+    'Help from a stranger you will never forget',
+    'Your happiest day',
+    'Advice that paid off years later',
     'A place you want to go back to',
-    'The time a stranger helped you',
-    'What you learned from your own mistake',
-    'The happiest day you remember',
-    'What you would do if you didn\'t need money',
     'A habit you managed to quit',
-    'The moment you realized you were an adult',
-    'Something you did for a friend that they don\'t know about',
-    'Your hardest goodbye — to a person, a city or a job',
-    'Something you have kept for many years',
-    'A risk you took and never regretted',
-    'The strangest coincidence in your life',
-    'What scared you most as a kid',
-    'A time you almost gave up — but didn\'t',
-    'Your warmest family memory',
+    'The moment you first felt like a grown-up',
+    'Something you have kept for years',
+    'A risk you never regretted',
+    'A coincidence that is hard to believe',
+    'What scared you most as a child',
+    'What you wanted to be as a child, and what came of it',
     'The time you stood up for someone',
-    'What you wanted to be as a kid, and why',
-    'Something you still feel ashamed of',
-    'The best gift you ever received',
-    'A trip that changed you',
-    'How you met someone in this group',
-    'The time you narrowly escaped disaster',
+    'A gift you will always remember',
+    'A trip that changed a lot',
+    'How your friendship with someone here began',
+    'A close call',
     'A hobby few people know about',
-    'The craziest business idea you ever had',
-    'The most unusual skill you have',
-    'Your dream job — and why you are not there (or are)',
-    'The best boss or teacher you ever had',
-    'The hardest thing you had to do at work',
-    'The main lesson from your first job',
-    'The time you changed your mind about someone',
-    'Your first paycheck — how much and where it went',
-    'A game, book or movie that really changed you',
-    'The most childish thing you still do',
-    'The moment you knew a friendship was real',
-    'What you want to do in the next year',
+    'Your most unusual skill',
+    'A business idea that seemed brilliant',
+    'Your first paycheck, and where it went',
+    'The best teacher or boss you ever had',
+    'A grudge you finally let go of',
+    'The time your gut feeling was right',
     'The most unexpected turn in your life',
+    'A movie, book or game that changed you',
+    'Something childish you still do',
+    'The time you almost gave up',
+    'A family story that gets told every year',
+    'Someone you wish you had kept in touch with',
+    'Something you want to apologize for',
+    'The time a first impression was wrong',
+    'A city that became home',
+    'Something you taught yourself',
+    'A good deed nobody found out about',
+    'The hardest goodbye',
+    'Words you still remember',
+    'A dream that came true in an unexpected way',
+    'A day you would live all over again',
+    'A tradition only you and your people have',
   ]},
 };
 const QBANK = { ru: PACKS, en: PACKS_EN };
@@ -547,126 +548,130 @@ const RELAY_HOST = 'o-rly.pavel-karp2011.workers.dev';
 const pluralRu = (n, a, b, c) => { n = Math.abs(n) % 100; const d = n % 10; if (n > 10 && n < 20) return c; if (d > 1 && d < 5) return b; if (d === 1) return a; return c; };
 const T = {
   ru: {
-    title: 'Да Ладно?!', logo: 'Да Ладно?!', tagline: 'ПРАВДА ИЛИ ВРАНЬЁ?',
-    suspense: 'Итак, это…', askTip: '💬 Спроси:', awardsT: 'Награды вечера', mute: 'Звук',
-    asks: ['Когда это было?', 'Кто ещё там был?', 'А что ты сказал(а) в тот момент?', 'Чем всё закончилось?', 'Где именно это случилось?', 'Сколько тебе было лет?', 'А почему именно так?', 'Кто может это подтвердить?', 'Что ты почувствовал(а)?', 'Кому ты рассказывал(а) это раньше?', 'Почему ты вообще там оказался(ась)?', 'Что бы ты сделал(а) иначе?', 'Есть фото или пруфы?', 'Как на это отреагировали остальные?', 'Во что ты был(а) одет(а)?'],
+    title: 'Да Ладно?!', logo: 'Да Ладно?!', tagline: 'Правда или враньё?',
+    pitch: 'Один рассказывает историю, остальные решают: было или не было.',
+    howT: 'Как играть',
+    how: [
+      ['Тайная карта', 'Правда или враньё. Её видишь только ты.'],
+      ['Короткая история', 'По карте: из жизни или из головы.'],
+      ['Рассказ вслух', 'Друзья задают вопросы и голосуют.'],
+      ['Вскрытие', 'За верную догадку +1. Автору +1 за каждого, кто ошибся.'],
+    ],
+    voiceTip: 'Нужен голос: созвон, Discord или одна комната. Лучше всего играть от 3 человек.',
+    gotIt: 'Понятно',
+    yourName: 'Твоё имя', namePh: 'Имя', create: 'Создать игру', haveCode: 'Есть код комнаты?', codePh: 'КОД', join: 'Войти',
+    restore: c => `Вернуться в свою комнату ${c}`, localMode: 'Локальный режим (вкладки одного браузера)',
+    invitedTo: c => `Тебя зовут в комнату ${c}`, joinRoom: 'Войти в игру', ownRoom: 'Создать свою комнату',
+    connecting: 'Подключаемся…', connectingSub: 'Пара секунд', reaching: 'Ищем путь до сервера…', direct: 'Пробуем соединиться напрямую…', hostAway: 'Ведущий сейчас без связи, ждём его…',
+    needName: 'Сначала напиши имя', codeLen: 'В коде 4 буквы', roomNotFound: c => `Комната ${c} не найдена`,
+    setT: 'Настройки', langL: 'Язык', volL: 'Громкость', mute: 'Звук', fullL: 'На весь экран', darkL: 'Тёмный фон', calmL: 'Меньше движения', onL: 'Вкл', offL: 'Выкл', close: 'Готово',
+    leave: 'Выйти из комнаты', leaveQ: 'Выйти из комнаты?', leaveHostQ: 'Игра держится на твоей вкладке. Если выйти, остальные останутся ждать. Вернуться можно с главного экрана.',
+    yes: 'Да', cancel: 'Отмена', change: 'Изменить', hide: 'Свернуть',
+    netFailT: 'Не получилось подключиться', netFailHost: 'Сервер игры не отвечает. Проверь интернет и попробуй ещё раз.', netFailJoin: c => `До комнаты ${c} не достучаться: мешает сеть, а не код. Что обычно помогает:`, netTips: ['другая сеть: Wi‑Fi вместо мобильного интернета или наоборот', 'если включён VPN, переподключи его или выбери другую страну', 'попроси ведущего проверить, что его вкладка с игрой открыта'], retry: 'Попробовать ещё раз', toHome: 'На главную',
+    hostLost: 'Связь с сервером пропала, подключаемся снова. Не закрывай вкладку.', lost: 'Связь с ведущим пропала, подключаемся снова…', otherTab: 'Комната открыта в другой вкладке, играй там', roomFull: 'В комнате нет мест', noHost: 'Нет связи с ведущим', kicked: 'Тебя убрали из комнаты', failed: 'Не вышло',
+    roomCode: 'Код комнаты', invite: 'Скопировать ссылку', share: 'Позвать друзей', shareText: 'Заходи играть в «Да Ладно?!»', copied: 'Ссылка скопирована, отправь её друзьям',
+    inRoom: n => `${n} ${pluralRu(n, 'игрок', 'игрока', 'игроков')} в комнате`, freeSeat: 'место для друга', hostTag: 'ведущий', youTag: 'ты', kickQ: n => `Убрать ${n} из комнаты?`, kickT: 'Убрать',
+    start: 'Начать игру', waitMore: 'Ждём друзей', minToStart: 'Отправь друзьям ссылку. Нужен хотя бы ещё один игрок.', best3: 'Можно начинать, но втроём и больше веселее.', waitHost: 'Ведущий скоро начнёт',
+    settings: 'Настройки игры', byHost: 'Выбирает ведущий', topics: 'Темы', qlang: 'Язык тем', rounds: 'Раунды', roundsN: n => `${n} ${pluralRu(n, 'раунд', 'раунда', 'раундов')}`,
+    tellers: 'Рассказчиков за раунд', auto: 'Авто', all: 'Все', tellersNote: 'Авто: до 4 игроков рассказывают все, в компании побольше трое или четверо. Остальные слушают и голосуют.',
+    writeTime: 'Время на историю', sec: 'с', min: 'мин',
+    custom: 'Свои темы, каждая с новой строки', customPh: 'Самый странный момент нашей прошлой встречи', customN: n => `${n} ${pluralRu(n, 'своя тема', 'своих темы', 'своих тем')}`, customNote: 'Свои темы выпадают чаще остальных.',
+    confirm18: 'Включить острые темы 18+?\n\nТам свидания, бывшие и неловкие ситуации. Включай, только если все в комнате взрослые и не против.', spicyOn: 'Включены темы 18+',
+    round: (r, n) => `Раунд ${r} из ${n}`, story: (i, n) => `История ${i} из ${n}`,
+    topicL: 'Тема', customTag: 'Своя тема', swap: 'Другая тема', swapN: n => `ещё ${n}`,
+    secret: 'Твоя тайная карта', TRUTH: 'Правда', LIE: 'Враньё', bigTruth: 'Правда!', bigLie: 'Враньё!',
+    truthHint: 'Вспомни случай из своей жизни. Чем невероятнее, тем лучше.', lieHint: 'Придумай случай, в который поверят. Продумай детали: будут вопросы.',
+    answerPh: 'Одно-три предложения. Подробности расскажешь вслух.', send: 'Отправить', writeSomething: 'Напиши хотя бы пару слов', autoSent: 'Время вышло, отправили то, что было написано',
+    sent: 'История отправлена', edit: 'Исправить', waitOthers: 'Пока остальные пишут, продумай детали. Тебя будут расспрашивать.',
+    judge: 'В этом раунде ты слушаешь', judgeHint: 'Рассказчики пишут истории. А с тобой такое было? Обсудите вслух.',
+    writing: 'пишет', ready: 'готово', away: 'не в сети', reroll: 'Сменить тему всем', skip: 'Не ждать остальных', hostChangedQ: 'Ведущий сменил тему', nobodyWrote: 'Никто не успел написать, раунд прошёл без историй', missed: n => `Не успели написать: ${n}`,
+    telling: 'рассказывает', askTip: 'Спроси:', more: 'И что было дальше?',
+    asks: ['Когда это было?', 'Кто ещё там был?', 'И что ты в ответ?', 'Чем всё закончилось?', 'Где именно это случилось?', 'Сколько тебе было лет?', 'Почему всё так вышло?', 'Кто может это подтвердить?', 'Что было за минуту до этого?', 'Кто ещё знает эту историю?', 'Как тебя туда занесло?', 'А что можно было сделать иначе?', 'Есть фото?', 'Как отреагировали остальные?', 'Что на тебе было надето?', 'Какая тогда была погода?', 'Что было на следующий день?'],
+    voteT: 'Было такое?', voteChange: 'Ответ можно менять до вскрытия', truthBtn: 'Правда', lieBtn: 'Враньё', votes: (a, b) => `Проголосовали ${a} из ${b}`,
+    yourCard: 'Твоя карта', holdFace: 'Рассказывай вслух и держи лицо. Вскрывайся, когда все проголосуют.',
+    reveal: 'Вскрыть карту', revealEarly: 'Вскрыть, не дожидаясь всех', allVotedT: 'Все проголосовали, вскрывай!', waitReveal: n => `Все проголосовали. Ждём, пока ${n} вскроет карту.`,
+    authorAway: n => `${n} не в сети. Можно подождать или пропустить историю.`, dropStory: 'Пропустить историю',
+    suspense: 'Итак, это…', rightT: 'Угадали', wrongT: 'Ошиблись', nobody: 'Никто', nobodyVoted: 'Никто не проголосовал',
+    meRight: 'Тебя не проведёшь', meFooledLie: 'Тебя провели', meFooledTruth: 'А ведь это было на самом деле', meNoVote: 'В этот раз без твоего голоса',
+    auFooledLie: n => `Поверили ${n} ${pluralRu(n, 'человек', 'человека', 'человек')}`, auFooledTruth: n => `Не поверили ${n} ${pluralRu(n, 'человек', 'человека', 'человек')}`, auNoneLie: 'Тебя раскусили все', auNoneTruth: 'Тебе поверили все',
+    fooled: n => `автору +${n}`, tTruth: 'правда', tLie: 'враньё',
+    nextStory: 'Следующая история', roundRes: 'Итоги раунда', waitNext: n => `Дальше переключит ${n} или ведущий`,
+    score: 'Счёт', scoreAfter: (r, n) => `После ${r} раунда из ${n}`, lastRound: 'Впереди последний раунд', nextRound: n => `Раунд ${n}`, waitRound: 'Ведущий запустит следующий раунд. Самое время обсудить, кто как прокололся.',
+    final: 'Финал', mvpT: 'Лучшая история вечера', mvpH: 'Выбери одну, кроме своей. Автору +2.', voted: (a, b) => `Выбрали ${a} из ${b}`, finish: 'Подвести итоги', mvpNoOther: 'Здесь только твои истории, выбирают остальные', mvpWait: 'Выбор можно поменять, пока ждём остальных',
+    winner: 'Победа!', winSub: n => `${n} ${pluralRu(n, 'очко', 'очка', 'очков')}`, tieT: 'Ничья!', tieAll: 'Ничья у всех', winSubs: n => `по ${n} ${pluralRu(n, 'очку', 'очка', 'очков')}`,
+    mvpWin: 'Лучшая история вечера', votesN: n => `${n} ${pluralRu(n, 'голос', 'голоса', 'голосов')}, автору +2`,
+    awardsT: 'Награды вечера',
     aw: {
-      detector: ['🕵️', 'Детектор лжи', n => `угадал(а) ${n} ${pluralRu(n, 'раз', 'раза', 'раз')}`],
-      bluffer: ['🎭', 'Мастер блефа', n => `обвёл(а) враньём ${n} ${pluralRu(n, 'человека', 'человек', 'человек')}`],
-      honest: ['😇', 'Подозрительно честный', n => `правде не поверили ${n} ${pluralRu(n, 'раз', 'раза', 'раз')}`],
-      gullible: ['🐑', 'Самый доверчивый', n => `поверил(а) вранью ${n} ${pluralRu(n, 'раз', 'раза', 'раз')}`],
+      detector: ['Детектор лжи', n => `${n} ${pluralRu(n, 'верный ответ', 'верных ответа', 'верных ответов')}`],
+      bluffer: ['Мастер блефа', n => `${n} ${pluralRu(n, 'обманутый', 'обманутых', 'обманутых')}`],
+      honest: ['Подозрительная честность', n => `правде не поверили ${n} ${pluralRu(n, 'раз', 'раза', 'раз')}`],
+      gullible: ['Доверчивая душа', n => `${n} ${pluralRu(n, 'раз', 'раза', 'раз')} на крючке`],
     },
-    yourName: 'Как тебя звать', namePh: 'Имя', create: '☕ Создать комнату', orJoin: 'Или зайти к друзьям', codePh: 'КОД', join: 'Зайти',
-    restore: c => `↩️ Вернуть свою комнату ${c}`, howTo: '📜 Как играть', localMode: 'Локальный режим (вкладки одного браузера)',
-    connecting: 'Подключаемся…', connectingSub: 'Ставим чайник ☕', reaching: 'Ищем путь до сервера…', direct: 'Пробуем соединиться напрямую…', hostAway: 'Ведущий сейчас без связи, ждём его…',
-    needName: 'Сначала имя', codeLen: 'Код — 4 буквы', roomNotFound: c => `Комната ${c} не найдена`, net: e => 'Проблема с сетью: ' + e,
-    more: 'И что было дальше?', setT: 'Настройки', langL: 'Язык', volL: 'Громкость', fullL: 'На весь экран', calmL: 'Меньше анимации', onL: 'Вкл', offL: 'Выкл', close: 'Готово', leave: '🚪 Выйти из комнаты', leaveQ: 'Выйти из комнаты?', leaveHostQ: 'Партия держится на твоей вкладке. Если выйти, остальные останутся ждать. Вернуться в комнату можно с главного экрана.',
-    yes: 'Да', cancel: 'Отмена', invitedTo: c => `Тебя зовут в комнату ${c}`, joinRoom: '☕ Войти', ownRoom: 'Создать свою комнату', share: '📤 Пригласить', shareText: 'Заходи играть в «Да Ладно?!»', change: 'Изменить', hide: 'Свернуть', edit: '✏️ Исправить', yourTurn: 'Твоя очередь', results: '📋 Скопировать итоги', resultsOk: 'Итоги скопированы', resultsT: 'итоги вечера', winSubs: n => `ничья, у победителей по ${n} ${pluralRu(n, 'очку', 'очка', 'очков')}`,
-    autoSent: 'Время вышло, отправили то, что ты успел написать', allVotedT: 'Все проголосовали, можно вскрывать!', waitReveal: n => `Ждём, пока ${n} вскроет карту`, roundsN: n => `${n} ${pluralRu(n, 'раунд', 'раунда', 'раундов')}`, minToStart: 'Нужен хотя бы ещё один игрок. Отправь друзьям ссылку.', netFailT: 'Не получилось подключиться', netFailHost: 'Сервер игры не отвечает. Проверь интернет и попробуй ещё раз.', netFailJoin: c => `До комнаты ${c} не достучаться: мешает сеть, а не код. Что обычно помогает:`, netTips: ['попробуй другую сеть: Wi‑Fi вместо мобильного интернета или наоборот', 'если пользуешься VPN, переподключи его или выбери другую страну', 'попроси ведущего проверить, что его вкладка с игрой открыта'], retry: '🔄 Попробовать ещё раз', toHome: 'На главную', hostLost: 'Связь с сервером пропала, переподключаемся. Не закрывай вкладку…', otherTab: 'Комната открыта в другой вкладке, играй там', roomFull: 'В комнате нет мест', cantRoom: 'Не получилось создать комнату', noHost: 'Нет связи с ведущим…', kicked: 'Тебя убрали из комнаты', copied: 'Ссылка скопирована — кидай друзьям',
-    writeSomething: 'Напиши хоть что-нибудь 🙂', hostChangedQ: 'Ведущий сменил вопрос', nobodyWrote: 'Никто не успел написать — новый вопрос!',
-    lost: 'Связь с ведущим потеряна, переподключаемся…', failed: 'Не вышло',
-    roomCode: 'Код комнаты', invite: '📋 Скопировать ссылку-приглашение', inRoom: n => `В комнате (${n})`, kickQ: n => `Убрать ${n}?`, kickT: 'Убрать',
-    settings: 'Настройки', byHost: '(выбирает ведущий)', topics: 'Темы вопросов', qlang: 'Язык вопросов', rounds: 'Раундов',
-    tellers: 'Рассказчиков за раунд', tellersSub: '(остальные — судьи)', auto: 'Авто', all: 'Все',
-    tellersNote: 'Авто: до 4 игроков — все, 5–6 — трое, 7+ — четверо. Чтобы никто не скучал в ожидании.',
-    writeTime: 'Время написать историю', sec: 'с', min: 'мин',
-    custom: 'Свои вопросы (по одному на строку) — добавятся в колоду', customPh: 'Самый странный момент на нашей прошлой встрече\n…', customN: n => `+ ${n} своих вопросов`,
-    confirm18: 'Включить острые вопросы 18+?\n\nТам свидания, бывшие, неловкие ситуации. Включайте, только если все в комнате взрослые и не против.',
-    spicyOn: '🌶️ Включены вопросы 18+', voiceTip: '🎧 Нужен голосовой чат — Discord, звонок или просто сидите рядом. Игра — это повод болтать.',
-    start: '🔔 Начинаем!', waitMore: 'Ждём хотя бы ещё одного…', best3: 'Веселее всего от 3 человек', waitHost: 'Ведущий скоро начнёт. Можно пока глянуть, как играть 👇',
-    round: (r, n) => `Раунд ${r}/${n}`, secret: 'твоя тайная карта', TRUTH: 'ПРАВДА', LIE: 'ВРАНЬЁ',
-    truthHint: 'Напиши реальную историю из своей жизни. Чем невероятнее — тем лучше.', lieHint: 'Придумай историю так, чтобы поверили. Готовься отвечать на каверзные вопросы!',
-    sent: 'Отправлено ✓', waitOthers: 'Ждём остальных. Продумай детали — тебя будут допрашивать 😏',
-    answerPh: 'Коротко, в 1–3 предложения. Подробности расскажешь голосом.', send: 'Отправить',
-    judge: '⚖️ В этом раунде ты судья', judgeHint: 'Пока рассказчики пишут — а у вас самих что было на эту тему? Обсудите!',
-    tellersL: 'Рассказчики', reroll: '🔄 Другой вопрос', skip: '⏭ Хватит ждать', customTag: '✍️ Свой вопрос',
-    story: (i, n) => `история ${i}/${n}`, telling: '🎤 рассказывает…', told: 'рассказал(а)',
-    yourStory: 'это твоя история, и она —', holdFace: 'Рассказывай подробности и держи лицо. Отвечай на вопросы. Вскрывайся, когда все проголосуют.',
-    interrogate: 'Допрашивайте рассказчика! Голос можно менять до вскрытия.', truthBtn: 'ПРАВДА', lieBtn: 'ВРАНЬЁ',
-    votes: (a, b) => `Голоса ${a}/${b}`, reveal: '🃏 Вскрыть', notAll: ' (не все проголосовали)',
-    fooled: n => `обвёл(а) ${n} ${pluralRu(n, 'человека', 'человек', 'человек')}`, tTruth: 'правда', tLie: 'враньё', nobodyVoted: 'Никто не голосовал',
-    nextStory: 'Следующая история →', roundRes: 'Итоги раунда →', waitNext: n => `${n} или ведущий переключит дальше`,
-    roundDone: (r, n) => `Раунд ${r}/${n} позади`, score: 'Счёт', nextRound: n => `🔔 Раунд ${n}`, waitRound: 'Ведущий запустит следующий раунд. Самое время обсудить, кто как спалился 😄',
-    final: 'Финал', mvpT: 'История вечера', mvpH: 'Голосуй за лучшую (не свою). Автору +2.', voted: (a, b) => `Проголосовали ${a}/${b}`, finish: '🏆 Подвести итоги',
-    winSub: n => `лучший лжец и детектор лжи вечера — ${n} ${pluralRu(n, 'очко', 'очка', 'очков')}`,
-    mvpWin: n => `⭐ История вечера (${n} ${pluralRu(n, 'голос', 'голоса', 'голосов')})`, again: '🔁 Ещё партию', hostRestart: 'Ведущий может начать новую партию', left: '(вышел)',
-    rules: [
-      'Каждый раунд — вопрос-тема. Рассказчики тайно получают карту: <b style="color:var(--truth)">ПРАВДА</b> или <b style="color:var(--lie)">ВРАНЬЁ</b>.',
-      'Правда — пишешь реальную историю из жизни. Враньё — сочиняешь, но так, чтобы поверили.',
-      'Истории открываются по одной. Автор рассказывает подробности <b>голосом</b>, остальные допрашивают.',
-      'Остальные голосуют: «правда» или «враньё». Угадал — +1.',
-      'Автор получает +1 за каждого, кто ошибся.',
-      'В конце выбираете «Историю вечера» — её автору +2.',
-    ],
-    rulesNote: 'Голос — в Дискорде или звонке. Игра — просто подсказка, поводы и счёт. Главное — болтать.',
-    tut: [
-      ['🎧', 'Соберитесь в голосовом', 'Discord, звонок или просто рядом на диване. Игра на экране, а вся соль — в разговоре. Нужно от 3 человек.'],
-      ['🃏', 'Тайная карта', 'Каждый раунд — тема. Тебе тайно выпадает ПРАВДА или ВРАНЬЁ. Пишешь короткую историю: реальную или выдуманную.'],
-      ['🎤', 'Рассказывай и допрашивай', 'Истории открываются по одной. Автор рассказывает голосом, остальные задают каверзные вопросы и голосуют.'],
-      ['🏆', 'Очки', 'Угадал — +1. Обманул кого-то — +1 за каждого. В конце выбираете историю вечера.'],
-    ],
-    next: 'Дальше', skipTut: 'Пропустить', go: 'Поехали!',
+    results: 'Скопировать итоги', resultsOk: 'Итоги скопированы', resultsT: 'итоги вечера', again: 'Сыграть ещё', hostRestart: 'Ведущий может начать ещё одну игру', left: 'не в сети', yourTurn: 'Твоя очередь',
+    react: { ha: 'Смешно', oh: 'Ого', hm: 'Не верю', nose: 'Врёшь', wow: 'Браво' }, playersL: 'Игроки',
   },
   en: {
-    title: 'O RLY?!', logo: 'O RLY?!', tagline: 'TRUE STORY OR BLUFF?',
-    suspense: 'And it is…', askTip: '💬 Ask:', awardsT: 'Awards of the night', mute: 'Sound',
-    asks: ['When did this happen?', 'Who else was there?', 'What did you say right then?', 'How did it end?', 'Where exactly was it?', 'How old were you?', 'Why did it go that way?', 'Who can confirm this?', 'How did you feel?', 'Who have you told this before?', 'Why were you even there?', 'What would you do differently?', 'Any photos or proof?', 'How did everyone else react?', 'What were you wearing?'],
+    title: 'O RLY?!', logo: 'O RLY?!', tagline: 'True story or bluff?',
+    pitch: 'One player tells a story. Everyone else decides if it really happened.',
+    howT: 'How to play',
+    how: [
+      ['Secret card', 'Truth or lie. Only you can see it.'],
+      ['Short story', 'Follow the card: real life or pure fiction.'],
+      ['Tell it out loud', 'Friends ask questions and vote.'],
+      ['The reveal', 'A right guess is +1. The author gets +1 for everyone who was wrong.'],
+    ],
+    voiceTip: 'You need voice: a call, Discord or the same room. Best with 3 or more players.',
+    gotIt: 'Got it',
+    yourName: 'Your name', namePh: 'Name', create: 'Create a game', haveCode: 'Have a room code?', codePh: 'CODE', join: 'Join',
+    restore: c => `Back to my room ${c}`, localMode: 'Local mode (tabs of one browser)',
+    invitedTo: c => `You are invited to room ${c}`, joinRoom: 'Join the game', ownRoom: 'Create my own room',
+    connecting: 'Connecting…', connectingSub: 'Just a couple of seconds', reaching: 'Finding a way to the server…', direct: 'Trying a direct connection…', hostAway: 'The host is offline right now, waiting…',
+    needName: 'Enter your name first', codeLen: 'The code has 4 letters', roomNotFound: c => `Room ${c} not found`,
+    setT: 'Settings', langL: 'Language', volL: 'Volume', mute: 'Sound', fullL: 'Full screen', darkL: 'Dark background', calmL: 'Less motion', onL: 'On', offL: 'Off', close: 'Done',
+    leave: 'Leave the room', leaveQ: 'Leave the room?', leaveHostQ: 'The game runs in your tab. If you leave, everyone else will be stuck waiting. You can come back from the home screen.',
+    yes: 'Yes', cancel: 'Cancel', change: 'Change', hide: 'Hide',
+    netFailT: 'Could not connect', netFailHost: 'The game server is not responding. Check your internet and try again.', netFailJoin: c => `Could not reach room ${c}. The network is in the way, not the code. What usually helps:`, netTips: ['another network: Wi‑Fi instead of mobile data, or the other way round', 'if you use a VPN, reconnect it or pick another country', 'ask the host to check that their game tab is open'], retry: 'Try again', toHome: 'Home',
+    hostLost: 'Lost the server, reconnecting. Keep this tab open.', lost: 'Lost the host, reconnecting…', otherTab: 'This room is open in another tab, play there', roomFull: 'The room is full', noHost: 'No connection to the host', kicked: 'You were removed from the room', failed: 'That did not work',
+    roomCode: 'Room code', invite: 'Copy the link', share: 'Invite friends', shareText: 'Come play O RLY?!', copied: 'Link copied, send it to your friends',
+    inRoom: n => `${n} player${n === 1 ? '' : 's'} in the room`, freeSeat: 'seat for a friend', hostTag: 'host', youTag: 'you', kickQ: n => `Remove ${n} from the room?`, kickT: 'Remove',
+    start: 'Start the game', waitMore: 'Waiting for friends', minToStart: 'Send the link to your friends. You need at least one more player.', best3: 'You can start, but it is more fun with 3 or more.', waitHost: 'The host will start soon',
+    settings: 'Game settings', byHost: 'Chosen by the host', topics: 'Topics', qlang: 'Topic language', rounds: 'Rounds', roundsN: n => `${n} round${n === 1 ? '' : 's'}`,
+    tellers: 'Storytellers per round', auto: 'Auto', all: 'All', tellersNote: 'Auto: with up to 4 players everyone tells a story, in bigger groups three or four do. The rest listen and vote.',
+    writeTime: 'Time to write', sec: 's', min: 'min',
+    custom: 'Your own topics, one per line', customPh: 'The weirdest moment of our last hangout', customN: n => `${n} topic${n === 1 ? '' : 's'} of your own`, customNote: 'Your own topics come up more often than the rest.',
+    confirm18: 'Turn on spicy 18+ topics?\n\nDates, exes and awkward situations. Only turn them on if everyone in the room is an adult and okay with it.', spicyOn: '18+ topics are on',
+    round: (r, n) => `Round ${r} of ${n}`, story: (i, n) => `Story ${i} of ${n}`,
+    topicL: 'Topic', customTag: 'Your own topic', swap: 'Another topic', swapN: n => `${n} left`,
+    secret: 'Your secret card', TRUTH: 'Truth', LIE: 'Lie', bigTruth: 'True!', bigLie: 'A lie!',
+    truthHint: 'Remember something that really happened to you. The wilder, the better.', lieHint: 'Make up something people will believe. Think of details: they will ask.',
+    answerPh: 'One to three sentences. Save the details for telling it out loud.', send: 'Send', writeSomething: 'Write at least a few words', autoSent: 'Time is up, we sent what you had written',
+    sent: 'Story sent', edit: 'Edit', waitOthers: 'While the others write, think through the details. They will question you.',
+    judge: 'You are listening this round', judgeHint: 'The storytellers are writing. Has this ever happened to you? Talk about it.',
+    writing: 'writing', ready: 'ready', away: 'offline', reroll: 'New topic for everyone', skip: 'Stop waiting', hostChangedQ: 'The host changed the topic', nobodyWrote: 'Nobody finished in time, so this round had no stories', missed: n => `Did not finish in time: ${n}`,
+    telling: 'is telling a story', askTip: 'Ask:', more: 'And then what?!',
+    asks: ['When did this happen?', 'Who else was there?', 'What did you say to that?', 'How did it end?', 'Where exactly was it?', 'How old were you?', 'Why did it turn out that way?', 'Who can confirm this?', 'What happened a minute before that?', 'Who have you told this to?', 'What were you even doing there?', 'What would you do differently?', 'Got any photos?', 'How did the others react?', 'What were you wearing?', 'What was the weather like?', 'What happened the next day?'],
+    voteT: 'Did it really happen?', voteChange: 'You can change your answer until the reveal', truthBtn: 'Truth', lieBtn: 'Lie', votes: (a, b) => `${a} of ${b} voted`,
+    yourCard: 'Your card', holdFace: 'Tell it out loud and keep a straight face. Reveal when everyone has voted.',
+    reveal: 'Reveal the card', revealEarly: 'Reveal without waiting', allVotedT: 'Everyone has voted. Reveal it!', waitReveal: n => `Everyone has voted. Waiting for ${n} to reveal the card.`,
+    authorAway: n => `${n} is offline. You can wait or skip this story.`, dropStory: 'Skip this story',
+    suspense: 'And it is…', rightT: 'Got it right', wrongT: 'Got it wrong', nobody: 'Nobody', nobodyVoted: 'Nobody voted',
+    meRight: 'Nobody fools you', meFooledLie: 'You got played', meFooledTruth: 'It really did happen', meNoVote: 'You did not vote this time',
+    auFooledLie: n => `${n} ${n === 1 ? 'person' : 'people'} believed you`, auFooledTruth: n => `${n} ${n === 1 ? 'person' : 'people'} did not believe you`, auNoneLie: 'Everyone saw through you', auNoneTruth: 'Everyone believed you',
+    fooled: n => `+${n} for the author`, tTruth: 'truth', tLie: 'lie',
+    nextStory: 'Next story', roundRes: 'Round results', waitNext: n => `${n} or the host will continue`,
+    score: 'Score', scoreAfter: (r, n) => `After round ${r} of ${n}`, lastRound: 'The last round is next', nextRound: n => `Round ${n}`, waitRound: 'The host will start the next round. A good time to discuss who slipped up.',
+    final: 'Finale', mvpT: 'Best story of the night', mvpH: 'Pick one that is not yours. The author gets +2.', voted: (a, b) => `${a} of ${b} have picked`, finish: 'Show the results', mvpNoOther: 'Only your stories are here, the others will pick', mvpWait: 'You can change your pick while we wait',
+    winner: 'Winner!', winSub: n => `${n} point${n === 1 ? '' : 's'}`, tieT: 'It is a tie!', tieAll: 'Everyone tied', winSubs: n => `${n} point${n === 1 ? '' : 's'} each`,
+    mvpWin: 'Best story of the night', votesN: n => `${n} vote${n === 1 ? '' : 's'}, +2 for the author`,
+    awardsT: 'Awards of the night',
     aw: {
-      detector: ['🕵️', 'Lie Detector', n => `guessed right ${n} time${n === 1 ? '' : 's'}`],
-      bluffer: ['🎭', 'Master Bluffer', n => `fooled ${n} ${n === 1 ? 'person' : 'people'} with lies`],
-      honest: ['😇', 'Suspiciously Honest', n => `truth doubted ${n} time${n === 1 ? '' : 's'}`],
-      gullible: ['🐑', 'Most Gullible', n => `believed a lie ${n} time${n === 1 ? '' : 's'}`],
+      detector: ['Lie detector', n => `${n} right answer${n === 1 ? '' : 's'}`],
+      bluffer: ['Master bluffer', n => `fooled ${n} ${n === 1 ? 'person' : 'people'}`],
+      honest: ['Suspiciously honest', n => `truth doubted ${n} time${n === 1 ? '' : 's'}`],
+      gullible: ['Trusting soul', n => `took the bait ${n} time${n === 1 ? '' : 's'}`],
     },
-    yourName: 'Your name', namePh: 'Name', create: '☕ Create a room', orJoin: 'Or join your friends', codePh: 'CODE', join: 'Join',
-    restore: c => `↩️ Rejoin my room ${c}`, howTo: '📜 How to play', localMode: 'Local mode (tabs of one browser)',
-    connecting: 'Connecting…', connectingSub: 'Putting the kettle on ☕', reaching: 'Finding a way to the server…', direct: 'Trying a direct connection…', hostAway: 'The host is offline right now, waiting…',
-    needName: 'Enter your name first', codeLen: 'The code is 4 letters', roomNotFound: c => `Room ${c} not found`, net: e => 'Network problem: ' + e,
-    more: 'And then what?!', setT: 'Settings', langL: 'Language', volL: 'Volume', fullL: 'Full screen', calmL: 'Less animation', onL: 'On', offL: 'Off', close: 'Done', leave: '🚪 Leave the room', leaveQ: 'Leave the room?', leaveHostQ: 'The game runs in your tab. If you leave, everyone else will be waiting. You can come back from the home screen.',
-    yes: 'Yes', cancel: 'Cancel', invitedTo: c => `You are invited to room ${c}`, joinRoom: '☕ Join', ownRoom: 'Create my own room', share: '📤 Invite', shareText: 'Come play O RLY?!', change: 'Change', hide: 'Hide', edit: '✏️ Edit', yourTurn: 'Your turn', results: '📋 Copy results', resultsOk: 'Results copied', resultsT: 'results', winSubs: n => `a tie, ${n} point${n === 1 ? '' : 's'} each`,
-    autoSent: 'Time is up, we sent what you had written', allVotedT: 'Everyone has voted, time to reveal!', waitReveal: n => `Waiting for ${n} to reveal the card`, roundsN: n => `${n} round${n === 1 ? '' : 's'}`, minToStart: 'You need at least one more player. Send the link to your friends.', netFailT: 'Could not connect', netFailHost: 'The game server is not responding. Check your internet and try again.', netFailJoin: c => `Could not reach room ${c}: the network is in the way, not the code. What usually helps:`, netTips: ['try another network: Wi‑Fi instead of mobile data, or the other way round', 'if you use a VPN, reconnect it or pick another country', 'ask the host to check that their game tab is open'], retry: '🔄 Try again', toHome: 'Home', hostLost: 'Lost connection to the server, reconnecting. Keep this tab open…', otherTab: 'This room is open in another tab, play there', roomFull: 'The room is full', cantRoom: 'Could not create a room', noHost: 'No connection to the host…', kicked: 'You were removed from the room', copied: 'Link copied — send it to your friends',
-    writeSomething: 'Write at least something 🙂', hostChangedQ: 'The host changed the question', nobodyWrote: 'Nobody wrote anything — new question!',
-    lost: 'Lost connection to the host, reconnecting…', failed: 'Failed',
-    roomCode: 'Room code', invite: '📋 Copy invite link', inRoom: n => `In the room (${n})`, kickQ: n => `Remove ${n}?`, kickT: 'Remove',
-    settings: 'Settings', byHost: '(chosen by the host)', topics: 'Question topics', qlang: 'Question language', rounds: 'Rounds',
-    tellers: 'Storytellers per round', tellersSub: '(the rest are judges)', auto: 'Auto', all: 'All',
-    tellersNote: 'Auto: up to 4 players — everyone, 5–6 — three, 7+ — four. So nobody waits around.',
-    writeTime: 'Time to write a story', sec: 's', min: 'min',
-    custom: 'Your own questions (one per line) — added to the deck', customPh: 'The weirdest moment of our last hangout\n…', customN: n => `+ ${n} custom question${n === 1 ? '' : 's'}`,
-    confirm18: 'Turn on Spicy 18+ questions?\n\nDates, exes, awkward situations. Only enable if everyone in the room is an adult and okay with it.',
-    spicyOn: '🌶️ 18+ questions are on', voiceTip: '🎧 You need voice chat — Discord, a call, or just sit together. The game is an excuse to talk.',
-    start: '🔔 Let\'s go!', waitMore: 'Waiting for at least one more…', best3: 'Best with 3+ people', waitHost: 'The host will start soon. Meanwhile, check how to play 👇',
-    round: (r, n) => `Round ${r}/${n}`, secret: 'your secret card', TRUTH: 'TRUTH', LIE: 'LIE',
-    truthHint: 'Write a real story from your life. The crazier, the better.', lieHint: 'Make up a story people will believe. Get ready for tricky questions!',
-    sent: 'Sent ✓', waitOthers: 'Waiting for the others. Think through the details — you will be grilled 😏',
-    answerPh: 'Short, 1–3 sentences. Tell the details out loud.', send: 'Send',
-    judge: '⚖️ You are a judge this round', judgeHint: 'While the storytellers write — what happened to you on this topic? Talk about it!',
-    tellersL: 'Storytellers', reroll: '🔄 Another question', skip: '⏭ Stop waiting', customTag: '✍️ Custom question',
-    story: (i, n) => `story ${i}/${n}`, telling: '🎤 is telling…', told: 'told',
-    yourStory: 'this is your story, and it is', holdFace: 'Tell the details and keep a straight face. Answer questions. Reveal when everyone has voted.',
-    interrogate: 'Grill the storyteller! You can change your vote until the reveal.', truthBtn: 'TRUTH', lieBtn: 'LIE',
-    votes: (a, b) => `Votes ${a}/${b}`, reveal: '🃏 Reveal', notAll: ' (not everyone voted)',
-    fooled: n => `fooled ${n} ${n === 1 ? 'person' : 'people'}`, tTruth: 'truth', tLie: 'lie', nobodyVoted: 'Nobody voted',
-    nextStory: 'Next story →', roundRes: 'Round results →', waitNext: n => `${n} or the host will continue`,
-    roundDone: (r, n) => `Round ${r}/${n} done`, score: 'Score', nextRound: n => `🔔 Round ${n}`, waitRound: 'The host will start the next round. Good time to discuss who got busted 😄',
-    final: 'Finale', mvpT: 'Story of the night', mvpH: 'Vote for the best one (not yours). The author gets +2.', voted: (a, b) => `Voted ${a}/${b}`, finish: '🏆 Show results',
-    winSub: n => `best liar and lie detector of the night — ${n} point${n === 1 ? '' : 's'}`,
-    mvpWin: n => `⭐ Story of the night (${n} vote${n === 1 ? '' : 's'})`, again: '🔁 Play again', hostRestart: 'The host can start a new game', left: '(left)',
-    rules: [
-      'Each round has a topic. Storytellers secretly get a card: <b style="color:var(--truth)">TRUTH</b> or <b style="color:var(--lie)">LIE</b>.',
-      'Truth — write a real story from your life. Lie — make one up, convincingly.',
-      'Stories are revealed one by one. The author tells the details <b>out loud</b>, others interrogate.',
-      'Everyone else votes: truth or lie. Guess right — +1.',
-      'The author gets +1 for every person who guessed wrong.',
-      'At the end you pick the "Story of the night" — its author gets +2.',
-    ],
-    rulesNote: 'Voice goes through Discord or a call. The game just gives prompts and keeps score. The point is to talk.',
-    tut: [
-      ['🎧', 'Get on a voice call', 'Discord, a call, or the same couch. The game is on screen, the fun is in the conversation. 3+ people.'],
-      ['🃏', 'Secret card', 'Each round has a topic. You secretly get TRUTH or LIE. Write a short story — real or made up.'],
-      ['🎤', 'Tell and interrogate', 'Stories are revealed one by one. The author tells it out loud, others ask tricky questions and vote.'],
-      ['🏆', 'Points', 'Guess right — +1. Fool someone — +1 for each. At the end, pick the story of the night.'],
-    ],
-    next: 'Next', skipTut: 'Skip', go: 'Let\'s play!',
+    results: 'Copy the results', resultsOk: 'Results copied', resultsT: 'results of the night', again: 'Play again', hostRestart: 'The host can start another game', left: 'offline', yourTurn: 'Your turn',
+    react: { ha: 'Funny', oh: 'Whoa', hm: 'Not buying it', nose: 'Liar', wow: 'Bravo' }, playersL: 'Players',
   },
 };
 
@@ -675,7 +680,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid = (n = 10) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const COLORS = ['#ffb547','#3ee0b0','#ff6aa1','#7cc4ff','#c49bff','#ffe066','#ff8a5c','#9be36b','#5ce1e6','#f4a3c0'];
+const COLORS = ['#ff8a1f','#2fbf71','#56ccf2','#ff8ac4','#a06bff','#ffffff','#7ef0cf','#b8734a','#c3e83a','#9aa3b8'];
 // коды из латиницы без похожих букв — одинаково набираются в любой раскладке
 const CODE_CHARS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
 const PREFIX = 'pravda-ili-baika-v2-';
@@ -687,10 +692,11 @@ const normCode = s => String(s || '').toUpperCase().replace(/[А-ЯЁ]/g, c => C
 const signed = n => n > 0 ? '+' + n : String(n);
 const QS = new URLSearchParams(location.search);
 const LOCAL = QS.has('local'); // тест в нескольких вкладках без интернета
-const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
-const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
+const AS = LOCAL && QS.get('as') ? QS.get('as') + ':' : ''; // ?local&as=имя — отдельный игрок в той же вкладке
+const lsGet = k => { try { return localStorage.getItem(AS + k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(AS + k, v); } catch (e) {} };
+const ssGet = k => { try { return sessionStorage.getItem(AS + k); } catch (e) { return null; } };
+const ssSet = (k, v) => { try { sessionStorage.setItem(AS + k, v); } catch (e) {} };
 
 // сервер игры: ?relay=host:port (для теста), тот, кто отдал страницу, или RELAY_HOST
 const RELAY = (() => {
@@ -718,13 +724,15 @@ const t = (k, ...a) => { const v = T[ui.lang][k] ?? T.ru[k]; return typeof v ===
 let toastT;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2800); }
 
+const RF = { ha: '#ff8ac4', oh: '#56ccf2', hm: '#ff8a1f', nose: '#2fbf71', wow: '#a06bff' };
+const RFACE = k => face(k, RF[k]);
 function showFx(e, name) {
   const el = document.createElement('div');
   el.className = 'fly';
-  el.style.left = (8 + Math.random() * 84) + 'vw';
-  el.innerHTML = esc(e) + (name ? `<small>${esc(name)}</small>` : '');
+  el.style.left = (6 + Math.random() * 80) + 'vw';
+  el.innerHTML = (RF[e] ? RFACE(e) : esc(e)) + (name ? `<small>${esc(name)}</small>` : '');
   $('#fx').appendChild(el);
-  setTimeout(() => el.remove(), 2500);
+  setTimeout(() => el.remove(), 2600);
 }
 
 // реплика слушателя поверх истории: видно всем, кто спросил
@@ -732,8 +740,8 @@ let moreUntil = 0, moreRow = 0;
 function showMore(m) {
   const el = document.createElement('div');
   el.className = 'say';
-  el.style.top = 12 + (moreRow++ % 3) * 11 + 'vh';
-  el.innerHTML = `<b style="color:${/^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#ffb547'}">${esc(m.name)}</b><span>${t('more')}</span>`;
+  el.style.top = 10 + (moreRow++ % 3) * 12 + 'vh';
+  el.innerHTML = `${face('oh', m.color)}<div><small>${esc(m.name)}</small><b class="disp">${t('more')}</b></div>`;
   $('#fx').appendChild(el);
   setTimeout(() => el.remove(), 3200);
 }
@@ -755,12 +763,16 @@ let S = null;            // полное состояние игры (тольк
 const conns = {};        // playerId -> send(msg)
 const seen = {};         // playerId -> время последнего сообщения
 
+// темы, которые уже были в прошлые вечера на этом устройстве: сначала выпадают новые
+function loadUsed() { try { return Object.fromEntries(JSON.parse(lsGet('bs_used') || '[]').map(x => [x, 1])); } catch (e) { return {}; } }
+const saveUsed = () => lsSet('bs_used', JSON.stringify(Object.keys(S.used).slice(-400)));
+
 function newState(code) {
   return {
     code, token: rid(32), // token — ключ ведущего от комнаты, игрокам не отправляется
     hostId: me.id, phase: 'lobby', players: {}, order: [],
     settings: { rounds: 3, packs: ['fun', 'deep'], qlang: ui.lang, tellers: 'auto', writeTime: 90, custom: '' },
-    round: 0, q: null, tellers: [], roles: {}, answers: {}, told: {}, used: {},
+    round: 0, q: null, qs: {}, swaps: {}, tellers: [], roles: {}, lastRoles: {}, answers: {}, missed: [], told: {}, used: loadUsed(),
     revealOrder: [], ri: 0, votes: {}, resolved: false, lastResult: null,
     stories: [], mvp: {}, final: null, deadline: 0,
   };
@@ -805,7 +817,7 @@ function linkClose(link) {
   if (link.pid && conns[link.pid] === link.send) {
     delete conns[link.pid];
     const p = S.players[link.pid]; if (p) p.on = false;
-    checkWritingDone();
+    checkWritingDone(); checkMvp();
     pub();
   }
 }
@@ -825,17 +837,18 @@ function pub() {
 function viewFor(id) {
   const v = {
     phase: S.phase, code: S.code, hostId: S.hostId, me: id, now: S.now, deadline: S.deadline,
-    round: S.round, settings: S.settings, q: S.q, tellers: S.tellers,
+    round: S.round, settings: S.settings, q: S.q, base: S.q && S.q.text, tellers: S.tellers,
     players: S.order.map(pid => { const p = S.players[pid]; return { id: pid, name: p.name, score: p.score, delta: p.delta, color: p.color, on: p.on }; }),
   };
   if (S.phase === 'writing') {
     v.answered = S.tellers.filter(x => S.answers[x]);
     v.myRole = S.roles[id] || null;
     v.myAnswer = S.answers[id] || '';
+    if (S.tellers.includes(id)) { v.q = topicOf(id); v.swaps = SWAPS - (S.swaps[id] || 0); }
   }
   if (S.phase === 'reveal') {
     const a = S.revealOrder[S.ri];
-    Object.assign(v, { ri: S.ri, rn: S.revealOrder.length, author: a, text: S.answers[a], resolved: S.resolved, voted: Object.keys(S.votes), myVote: S.votes[id] || null });
+    Object.assign(v, { q: topicOf(a), missed: S.missed, ri: S.ri, rn: S.revealOrder.length, author: a, text: S.answers[a], resolved: S.resolved, voted: Object.keys(S.votes), myVote: S.votes[id] || null });
     if (id === a) v.myRole = S.roles[a];
     if (S.resolved) { v.role = S.roles[a]; v.votes = S.votes; v.result = S.lastResult; v.revealAt = S.revealAt; }
   }
@@ -859,16 +872,24 @@ function cleanSettings(s) {
 function customList() { return S.settings.custom.split('\n').map(x => x.trim()).filter(Boolean); }
 
 function pickQ() {
-  const bank = QBANK[S.settings.qlang] || PACKS;
+  const bank = QBANK[S.settings.qlang] || PACKS, fresh = l => l.filter(q => !S.used[q.text]);
   let pool = [];
   for (const p of S.settings.packs) for (const x of bank[p].list) pool.push({ text: x, pack: p });
-  for (const x of customList()) pool.push({ text: x, pack: 'custom' });
-  if (!pool.length) pool = bank.fun.list.map(x => ({ text: x, pack: 'fun' }));
-  let fresh = pool.filter(q => !S.used[q.text]);
-  if (!fresh.length) { for (const q of pool) delete S.used[q.text]; fresh = pool; }
-  const q = fresh[Math.floor(Math.random() * fresh.length)];
-  S.used[q.text] = 1;
+  const own = customList().map(x => ({ text: x, pack: 'custom' }));
+  if (!pool.length && !own.length) pool = bank.fun.list.map(x => ({ text: x, pack: 'fun' }));
+  // свои темы не должны тонуть в большой колоде: пока они есть, выпадают примерно в двух случаях из трёх
+  const f = fresh(own); let from = f.length && (!pool.length || Math.random() < .65) ? f : fresh(pool);
+  if (!from.length) { from = pool.length ? pool : own; for (const q of from) delete S.used[q.text]; }
+  const q = from[Math.floor(Math.random() * from.length)];
+  S.used[q.text] = 1; saveUsed();
   return q;
+}
+// карта случайная, но третий раз подряд одна и та же выпадает редко
+function dealRole(id) {
+  const h = S.lastRoles[id] || '', same = /tt$/.test(h) ? 'lie' : /ll$/.test(h) ? 'truth' : null;
+  const r = same && Math.random() < .6 ? same : Math.random() < .5 ? 'truth' : 'lie';
+  S.lastRoles[id] = (h + r[0]).slice(-2);
+  return r;
 }
 
 function tellerCount(n) {
@@ -886,8 +907,8 @@ function startRound() {
   S.tellers = shuffle(on).sort((a, b) => (S.told[a] || 0) - (S.told[b] || 0)).slice(0, n);
   for (const x of S.tellers) S.told[x] = (S.told[x] || 0) + 1;
   S.roles = {};
-  for (const x of S.tellers) S.roles[x] = Math.random() < 0.5 ? 'truth' : 'lie';
-  S.answers = {};
+  for (const x of S.tellers) S.roles[x] = dealRole(x);
+  S.answers = {}; S.qs = {}; S.swaps = {}; S.missed = [];
   for (const id of S.order) S.players[id].delta = 0;
   S.phase = 'writing';
   S.deadline = Date.now() + S.settings.writeTime * 1000;
@@ -896,15 +917,17 @@ function startRound() {
 function checkWritingDone() {
   if (S.phase !== 'writing') return;
   const waiting = S.tellers.filter(x => S.players[x]?.on && !S.answers[x]);
-  if (!waiting.length) startReveal();
+  if (!waiting.length && S.tellers.length) startReveal();
 }
 
 function startReveal() {
   S.revealOrder = shuffle(S.tellers.filter(x => S.answers[x]));
+  S.missed = S.tellers.filter(x => !S.answers[x] && S.players[x]).map(x => S.players[x].name);
   if (!S.revealOrder.length) { sendAll({ t: 'toastk', k: 'nobodyWrote' }); endRound(); return; }
   S.phase = 'reveal'; S.ri = 0; beginStory();
 }
 
+const topicOf = id => S.qs[id] || S.q; // у рассказчика может быть своя тема, если он сменил общую
 function beginStory() { S.votes = {}; S.resolved = false; S.lastResult = null; S.deadline = 0; }
 
 function resolve() {
@@ -920,7 +943,7 @@ function resolve() {
   res[a] = { d: fooled, fooled, author: true };
   S.lastResult = res; S.resolved = true; S.deadline = 0;
   S.revealAt = Date.now() + 2800; // барабанная дробь у всех одновременно
-  S.stories.push({ a, name: S.players[a].name, color: S.players[a].color, text: S.answers[a], role, q: S.q.text, fooled, round: S.round, votes: { ...S.votes } });
+  S.stories.push({ a, name: S.players[a].name, color: S.players[a].color, text: S.answers[a], role, q: topicOf(a).text, fooled, round: S.round, votes: { ...S.votes } });
 }
 
 function nextStory() { S.ri++; if (S.ri < S.revealOrder.length) beginStory(); else endRound(); }
@@ -931,14 +954,18 @@ function endRound() {
   else S.phase = 'scores';
 }
 
+// лучшая история: если голосов поровну, +2 получает каждый из авторов
 function finish() {
   const cnt = {};
   for (const i of Object.values(S.mvp)) cnt[i] = (cnt[i] || 0) + 1;
-  let best = null, bv = 0;
-  for (const [i, c] of Object.entries(cnt)) if (c > bv) { bv = c; best = +i; }
-  if (best !== null) { const st = S.stories[best]; if (S.players[st.a]) S.players[st.a].score += 2; }
-  S.final = { best, votes: bv, awards: computeAwards() };
-  S.phase = 'final';
+  const top = Math.max(0, ...Object.values(cnt)), best = top ? Object.keys(cnt).filter(i => cnt[i] === top).map(Number) : [];
+  for (const a of new Set(best.map(i => S.stories[i].a))) if (S.players[a]) S.players[a].score += 2;
+  S.final = { best, votes: top, awards: computeAwards() };
+  S.phase = 'final'; S.deadline = 0;
+}
+function checkMvp() {
+  const on = online();
+  if (S.phase === 'mvp' && Object.keys(S.mvp).length && on.every(id => S.mvp[id] !== undefined || S.stories.every(s => s.a === id))) finish();
 }
 
 // номинации: у каждой свой победитель, если есть за что
@@ -961,6 +988,7 @@ function computeAwards() {
   return out;
 }
 
+const SWAPS = 2;
 const asked = {}; // кто и когда просил «что было дальше»
 function onMsg(from, m) {
   const host = from === S.hostId;
@@ -982,7 +1010,7 @@ function onMsg(from, m) {
     case 'start':
       if (host && S.phase === 'lobby' && online().length >= 2) {
         for (const id of S.order) { S.players[id].score = 0; S.players[id].delta = 0; }
-        S.round = 0; S.stories = []; S.told = {}; S.mvp = {}; S.final = null;
+        S.round = 0; S.stories = []; S.told = {}; S.lastRoles = {}; S.mvp = {}; S.final = null;
         startRound();
       }
       break;
@@ -993,7 +1021,14 @@ function onMsg(from, m) {
       }
       break;
     case 'reroll':
-      if (host && S.phase === 'writing') { S.q = pickQ(); S.answers = {}; S.deadline = Date.now() + S.settings.writeTime * 1000; sendAll({ t: 'toastk', k: 'hostChangedQ' }); }
+      if (host && S.phase === 'writing') { S.q = pickQ(); S.answers = {}; S.qs = {}; S.swaps = {}; S.deadline = Date.now() + S.settings.writeTime * 1000; sendAll({ t: 'toastk', k: 'hostChangedQ' }); }
+      break;
+    case 'swap': // «со мной такого не было»: рассказчик меняет тему себе, до двух раз за раунд
+      if (S.phase !== 'writing' || !S.tellers.includes(from) || S.answers[from] || (S.swaps[from] || 0) >= SWAPS) return;
+      S.swaps[from] = (S.swaps[from] || 0) + 1; S.qs[from] = pickQ();
+      break;
+    case 'drop': // автор пропал, истории без него не будет
+      if (host && S.phase === 'reveal' && !S.resolved && !S.players[author]?.on) nextStory();
       break;
     case 'vote':
       if (S.phase === 'reveal' && !S.resolved && from !== author && ['truth', 'lie'].includes(m.g)) S.votes[from] = { g: m.g };
@@ -1011,7 +1046,7 @@ function onMsg(from, m) {
       const i = parseInt(m.i);
       if (S.phase === 'mvp' && S.stories[i] && S.stories[i].a !== from) {
         S.mvp[from] = i;
-        if (online().every(id => S.mvp[id] !== undefined || S.stories.every(s => s.a === id))) finish();
+        checkMvp();
       }
       break;
     }
@@ -1023,14 +1058,15 @@ function onMsg(from, m) {
         sendTo(m.id, { t: 'kicked' });
         delete S.players[m.id]; delete conns[m.id];
         S.order = S.order.filter(x => x !== m.id);
-        S.tellers = S.tellers.filter(x => x !== m.id);
+        S.tellers = S.tellers.filter(x => x !== m.id); delete S.votes[m.id]; delete S.mvp[m.id];
         if (S.phase === 'reveal' && S.revealOrder.includes(m.id)) {
           const cur = S.revealOrder[S.ri];
           S.revealOrder = S.revealOrder.filter(x => x !== m.id);
           if (cur === m.id) { if (S.ri < S.revealOrder.length) beginStory(); else endRound(); }
           else S.ri = S.revealOrder.indexOf(cur);
         }
-        checkWritingDone();
+        if (S.phase === 'writing' && !S.tellers.length) endRound();
+        checkWritingDone(); checkMvp();
       }
       break;
     default: return;
@@ -1047,7 +1083,7 @@ setInterval(() => {
     if (Date.now() - (seen[id] || 0) > 12000) { delete conns[id]; S.players[id].on = false; changed = true; continue; }
     try { conns[id]({ t: 'hb' }); } catch (e) {}
   }
-  if (changed) { checkWritingDone(); pub(); }
+  if (changed) { checkWritingDone(); checkMvp(); pub(); }
 }, 3000);
 
 function checkDeadline() {
@@ -1130,7 +1166,7 @@ function hostCreate(restore) {
   leaveNet();
   const gen = netGen;
   isHost = true; screen = 'connecting'; connectingSub = ''; render();
-  if (restore) { S = restore; S.hostId = me.id; S.token = S.token || rid(32); for (const id of S.order) if (id !== me.id) S.players[id].on = false; }
+  if (restore) { S = Object.assign(newState(restore.code), restore); S.hostId = me.id; S.token = S.token || rid(32); for (const id of S.order) if (id !== me.id) S.players[id].on = false; }
   else S = newState(genCode());
   for (const id of Object.keys(conns)) delete conns[id];
   if (!S.players[me.id]) hostAddPlayer(me.id, ui.name, null);
@@ -1167,7 +1203,7 @@ function dropMissing() {
   if (!S || hostDown) return;
   let changed = false;
   for (const id of S.order) if (id !== me.id && !conns[id] && S.players[id].on) { S.players[id].on = false; changed = true; }
-  if (changed) { checkWritingDone(); pub(); }
+  if (changed) { checkWritingDone(); checkMvp(); pub(); }
 }
 
 async function hostRelay(alive, goLive, isLive) {
@@ -1332,10 +1368,18 @@ async function joinP2P(code, alive) {
   });
 }
 
+// данные приходят с чужого компьютера: цвет и карта попадают в разметку, поэтому пропускаем только известное
+function tidy(s) {
+  const hex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#9aa3b8', card = r => r === 'truth' || r === 'lie' ? r : null;
+  for (const p of s.players) { p.color = hex(p.color); p.score = +p.score || 0; p.delta = +p.delta || 0; }
+  for (const x of s.stories || []) { x.color = hex(x.color); x.role = card(x.role); }
+  s.myRole = card(s.myRole); s.role = card(s.role);
+  return s;
+}
 function handleFromHost(m) {
   if (!m) return;
   if (m.t === 'state') {
-    view = m.s; clockOffset = m.s.now - Date.now();
+    view = tidy(m.s); clockOffset = m.s.now - Date.now();
     if (screen !== 'game') {
       screen = 'game';
       if (!DISCORD) history.replaceState(null, '', '?room=' + view.code + linkExtra());
@@ -1347,7 +1391,7 @@ function handleFromHost(m) {
   else if (m.t === 'fx') { showFx(m.e, m.name); snd.play('pop'); }
   else if (m.t === 'more') { showMore(m); snd.play('more'); }
   else if (m.t === 'toastk') toast(t(m.k));
-  else if (m.t === 'kicked') { try { sessionStorage.removeItem('bs_joined'); } catch (e) {} toast(t('kicked')); leaveNet(); screen = 'home'; view = null; render(); }
+  else if (m.t === 'kicked') { try { sessionStorage.removeItem(AS + 'bs_joined'); } catch (e) {} toast(t('kicked')); leaveNet(); screen = 'home'; view = null; render(); }
 }
 
 function act(m) {
@@ -1358,18 +1402,66 @@ function act(m) {
 
 /* ============================ отрисовка ============================ */
 const P = id => view.players.find(p => p.id === id) || { name: '???', color: '#777', score: 0 };
-const ava = (p, big) => `<div class="ava${big ? ' big' : ''}" style="background:${p.color}">${esc((p.name || '?')[0].toUpperCase())}</div>`;
-const plChip = (p, extra = '') => `<div class="pl${p.on === false ? ' off' : ''}">${ava(p)}<span>${esc(p.name)}</span>${extra}</div>`;
-const amHost = () => view && view.hostId === view.me;
-const timerEl = () => view.deadline ? `<span class="pill">⏱ <span class="timer" data-dl="${view.deadline}">…</span></span>` : '';
-const packName = (k, lang) => (QBANK[lang] || PACKS)[k];
-const qCard = small => {
-  const pk = view.q.pack === 'custom' ? t('customTag') : (p => p.emoji + ' ' + p.name)(packName(view.q.pack, ui.lang));
-  return `<div class="q${small ? ' smallq' : ''}"><div class="packtag">${esc(pk)}</div><div class="txt">${esc(view.q.text)}</div></div>`;
+/* ---- лица ----
+   Вся игра держится на одной эмоции: «да ладно?!». Глаза и брови рисуются кодом: крупные на главных
+   экранах, маленькие вместо аватарок, они же реакции. Настроение: [веко, взгляд x, взгляд y, бровь выше, наклон, изгиб] для каждого глаза и рот. */
+const INK = '#17120b';
+const MOODS = {
+  hm:   [[.42, .3, .1, -.1, 7, .1], [0, .3, 0, .62, -5, .62], 'skew'],
+  oh:   [[0, 0, 0, .7, -8, .7], [0, 0, 0, .7, 8, .7], 'o'],
+  ha:   [[-1, 0, 0, .3, -6, .5], [-1, 0, 0, .3, 6, .5], 'laugh'],
+  sly:  [[.3, .35, .1, .55, -6, .6], [-2, 0, 0, -.2, 10, .1], 'smirk'],
+  nose: [[.3, .35, 0, .3, 8, .2], [.3, .35, 0, .3, -8, .2], 'nose'],
+  wow:  [[0, 0, -.12, .45, -4, .6], [0, 0, -.12, .45, 4, .6], 'smile'],
+  ok:   [[.12, 0, 0, .15, -3, .4], [.12, 0, 0, .15, 3, .4], 'smile'],
+  wr:   [[.35, -.15, .4, 0, 4, .2], [.35, -.15, .4, 0, -4, .2], 'flat'],
+  off:  [[-2, 0, 0, -9, 0, 0], [-2, 0, 0, -9, 0, 0], 'flat'],
+  look: [[0, 0, 0, .55, -4, .6], [0, 0, 0, .55, 4, .6], 'none'],
 };
+function eyesSvg(mood, x1, x2, cy, rx, ry, sw, bw, lid) {
+  const [l, r] = MOODS[mood] || MOODS.ok, f = n => +n.toFixed(1);
+  return [[x1, l], [x2, r]].map(([cx, [lidK, px, py, up, rot, bend]]) => {
+    let e = '';
+    if (lidK < 0) e = `<path d="M${f(cx - rx)} ${f(cy + (lidK === -1 ? ry * .3 : 0))}Q${cx} ${f(cy + (lidK === -1 ? -ry : ry * .55))} ${f(cx + rx)} ${f(cy + (lidK === -1 ? ry * .3 : 0))}" fill="none" stroke="var(--brow)" stroke-width="${sw * 1.7}" stroke-linecap="round"/>`;
+    else {
+      const pr = rx * (mood === 'oh' ? .3 : mood === 'wow' ? .56 : .44);
+      e = `<g class="eye"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" stroke="var(--ink)" stroke-width="${sw}"/><g class="pu"><circle cx="${f(cx + px * rx)}" cy="${f(cy + py * ry)}" r="${f(pr)}" fill="var(--ink)"/><circle cx="${f(cx + px * rx + pr * .32)}" cy="${f(cy + py * ry - pr * .38)}" r="${f(pr * .28)}" fill="#fff"/></g>`;
+      if (lidK > 0) { const y0 = -1 + 2 * lidK, xh = rx * Math.sqrt(1 - y0 * y0), y = f(cy + y0 * ry); e += `<path d="M${f(cx - xh)} ${y}A${rx} ${ry} 0 ${y0 > 0 ? 1 : 0} 1 ${f(cx + xh)} ${y}Z" fill="${lid}" stroke="var(--ink)" stroke-width="${sw}" stroke-linejoin="round"/>`; }
+      e += '</g>';
+    }
+    const by = f(cy - ry * (1.32 + up * .62)), w = rx * 1.08;
+    if (up > -5) e += `<g class="brow" style="transform-origin:${cx}px ${by}px"><path transform="rotate(${rot} ${cx} ${by})" d="M${f(cx - w)} ${f(by + bend * ry * .3)}Q${cx} ${f(by - bend * ry * .55)} ${f(cx + w)} ${f(by + bend * ry * .3)}" fill="none" stroke="var(--brow)" stroke-width="${bw}" stroke-linecap="round"/></g>`;
+    return e;
+  }).join('');
+}
+const mouthSvg = m => ({
+  skew: '<path d="M38 78Q50 73 63 74"/>', flat: '<path d="M40 77H60"/>', smile: '<path d="M36 73Q50 86 64 73"/>', smirk: '<path d="M38 76Q54 82 66 70"/>',
+  o: '<ellipse cx="50" cy="79" rx="7" ry="8.5" fill="var(--ink)"/>', laugh: '<path d="M33 69H67Q65 88 50 88Q35 88 33 69Z" fill="var(--ink)"/>',
+  nose: '<path d="M50 60L93 66Q96 70 92 72L50 71" fill="#ffb27a"/><path d="M38 82H58"/>',
+}[m] || '');
+// маленькое лицо в круге: игроки и реакции
+const face = (mood, color, cls = '') => `<svg class="face ${cls}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="${color}" stroke="var(--ink)" stroke-width="5"/>${eyesSvg(mood, 34, 66, 50, 12, 14, 4, 6, color)}<g fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${mouthSvg((MOODS[mood] || MOODS.ok)[2])}</g></svg>`;
+// большое лицо: им становится весь экран, рот — это сама надпись под ним
+const big = (mood, cls = '') => `<svg class="big ${mood} ${cls}" viewBox="0 0 300 172" aria-hidden="true">${eyesSvg(mood, 82, 218, 110, 50, 55, 8, 19, 'var(--lid)')}</svg>`;
+
+const IC = {
+  gear: '<path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.8"/><circle cx="9" cy="17" r="2.8"/>',
+  on: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/>', low: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/>',
+  mute: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>', swap: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
+  clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.8h5"/>',
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+
+const amHost = () => view && view.hostId === view.me;
+const timerEl = () => view.deadline ? `<span class="clock">${ic('clock')}<span class="timer" data-dl="${view.deadline}">…</span></span>` : '';
 const roleWord = r => r === 'truth' ? t('TRUTH') : t('LIE');
 const roleTag = r => `<span class="tag ${r}">${r === 'truth' ? t('tTruth') : t('tLie')}</span>`;
-const langSw = () => `<div class="langsw">${['ru', 'en'].map(l => `<button class="${ui.lang === l ? 'on' : ''}" data-act="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}${tools()}</div>`;
+const langSw = () => `<div class="bar"><div class="lang" role="group" aria-label="${t('langL')}">${['ru', 'en'].map(l => `<button class="${ui.lang === l ? 'on' : ''}" aria-pressed="${ui.lang === l}" data-act="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}</div><span class="grow"></span>${tools()}</div>`;
+const packTitle = q => q.pack === 'custom' ? t('customTag') : ((QBANK[ui.lang] || PACKS)[q.pack] || { name: '' }).name;
+const topic = small => `<div class="topic${small ? ' s' : ''}"><span class="k">${t('topicL')} · ${esc(packTitle(view.q))}</span><p class="disp">${esc(view.q.text)}</p></div>`;
+// кто уже готов: лица с именами
+const strip = (ps, done) => `<ul class="strip">${ps.map(p => { const ok = done(p); return `<li class="${p.on === false ? 'off' : ok ? 'ok' : ''}">${face(p.on === false ? 'off' : ok ? 'ok' : 'wr', p.color)}${ok ? `<b class="badge">${ic('check')}</b>` : ''}<span>${esc(p.name)}</span></li>`; }).join('')}</ul>`;
 
 /* ============================ звук ============================ */
 /* ---- звуки ----
@@ -1514,15 +1606,16 @@ const snd = {
     if (this.out) this.out.gain.setTargetAtTime(this.gain(), this.ctx.currentTime, .02);
   },
 };
-const sndIcon = () => !snd.on || !snd.vol ? '🔇' : snd.vol < 50 ? '🔉' : '🔊';
-const tools = () => `<button class="ic" data-act="snd" aria-label="${t('mute')}" title="${t('mute')}">${sndIcon()}</button><button class="ic" data-act="panel" aria-label="${t('setT')}" title="${t('setT')}">⚙️</button>`;
+const sndIcon = () => ic(!snd.on || !snd.vol ? 'mute' : snd.vol < 50 ? 'low' : 'on');
+const tools = () => `<button class="ic" data-act="snd" aria-label="${t('mute')}" title="${t('mute')}">${sndIcon()}</button><button class="ic" data-act="panel" aria-label="${t('setT')}" title="${t('setT')}">${ic('gear')}</button>`;
 const hashStr = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 const inSuspense = () => !!(view && view.phase === 'reveal' && view.resolved && view.revealAt && Date.now() + clockOffset < view.revealAt);
 
 let prevView = null, suspenseT = null, lastTickS = -1;
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16]; // каждый новый игрок в комнате — на ступень выше
 const inGame = v => v.players.filter(q => q.on).length;
-const allVoted = v => v.phase === 'reveal' && !v.resolved && v.voted.length > 0 && v.voted.length >= v.players.filter(q => q.on && q.id !== v.author).length;
+const voters = v => v.players.filter(q => q.on && q.id !== v.author);
+const allVoted = v => v.phase === 'reveal' && !v.resolved && v.voted.length > 0 && voters(v).every(q => v.voted.includes(q.id));
 function soundsFor(p, v) {
   if (!v || p === v) return;
   if (!p) { if (v.phase === 'lobby') snd.play('join'); return; }
@@ -1540,40 +1633,52 @@ function soundsFor(p, v) {
   if (v.phase === 'mvp' && p.phase !== 'mvp') snd.play('turn');
   if (v.phase === 'final' && p.phase !== 'final') { snd.play('fanfare'); confetti(); }
 }
-function confetti() { if (!calm()) for (let i = 0; i < 26; i++) setTimeout(() => showFx(['🎉', '✨', '🎊', '🏆'][i % 4]), 1500 + i * 70); }
+// бумажки на победу: цвета игроков
+function confetti() {
+  if (calm()) return;
+  const cs = view.players.map(p => p.color);
+  for (let i = 0; i < 70; i++) {
+    const el = document.createElement('i'); el.className = 'cf';
+    el.style.cssText = `left:${Math.random() * 100}vw;background:${cs[i % cs.length]};animation-delay:${(1.2 + Math.random() * 1.4).toFixed(2)}s;animation-duration:${(2.4 + Math.random() * 1.8).toFixed(2)}s;--r:${Math.round(Math.random() * 900 - 450)}deg;--x:${Math.round(Math.random() * 30 - 15)}vw`;
+    $('#fx').appendChild(el); setTimeout(() => el.remove(), 6500);
+  }
+}
 
+// цвет всего экрана: обычный, затемнение перед ответом, правда, враньё
+const tone = () => screen !== 'game' || !view || view.phase !== 'reveal' || !view.resolved ? 'base' : inSuspense() ? 'dark' : view.role;
+let lastHtml = '';
 function render() {
   if (view !== prevView) { soundsFor(prevView, view); prevView = view; }
   if (view && inSuspense()) { clearTimeout(suspenseT); suspenseT = setTimeout(render, view.revealAt - (Date.now() + clockOffset) + 30); }
   if (view) {
-    const key = view.phase + ':' + view.round + ':' + (view.q && view.q.text);
+    const key = view.phase + ':' + view.round + ':' + view.base;
     if (key !== lastPhaseKey) { if (view.phase === 'writing') { ui.draft = ''; ui.edit = false; } if (view.phase === 'lobby') ui.custom = null; lastPhaseKey = key; }
   }
-  document.documentElement.lang = ui.lang;
+  const root = document.documentElement;
+  root.lang = ui.lang; root.dataset.tone = tone(); root.classList.toggle('night', lsGet('bs_dark') === '1');
+  $('meta[name=theme-color]').content = { base: lsGet('bs_dark') === '1' ? '#241d2e' : '#ffc917', dark: '#17120b', truth: '#1d4ed8', lie: '#d81e3c' }[tone()];
   document.title = titleNow();
   const app = $('#app');
   const a = document.activeElement, fid = a && a.id, s1 = a && a.selectionStart, s2 = a && a.selectionEnd;
   let html = '';
   if (screen === 'home') html = homeView();
-  else if (screen === 'connecting') html = `${langSw()}<div class="logo"><h1>${t('logo')}</h1></div><div class="card center stack"><div class="disp" style="font-size:22px">${t('connecting')}</div><div class="muted">${esc(connectingSub || t('connectingSub'))}</div><button class="btn sm" data-act="home">${t('toHome')}</button></div>`;
+  else if (screen === 'connecting') html = `${langSw()}<div class="mid">${big('look')}<h1 class="disp h2">${t('connecting')}</h1><p>${esc(connectingSub || t('connectingSub'))}</p><button class="btn line" data-act="home">${t('toHome')}</button></div>`;
   else if (screen === 'failed') html = failedView();
   else html = gameView();
   if (ui.tut >= 0) html += tutView();
-  app.innerHTML = html;
-  document.body.querySelector('.reacts')?.remove();
-  if (screen === 'game' && view && view.phase !== 'lobby') {
-    document.body.insertAdjacentHTML('beforeend', `<div class="reacts">${['😂', '😱', '🤨', '🔥', '👏', '🤡'].map(e => `<button data-act="react" data-v="${e}">${e}</button>`).join('')}</div>`);
-  }
-  if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { el.setSelectionRange(s1, s2); } catch (e) {} } }
   const place = screen === 'game' && view ? [view.phase, view.round, view.ri, view.resolved, inSuspense()].join() : screen;
-  if (place !== lastPlace) { // новый этап: на телефоне показываем его начало, а при вскрытии — сам ответ
-    lastPlace = place;
-    const el = document.querySelector('.drum,.stamp');
-    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); else if (window.scrollY) scrollTo(0, 0);
+  const moved = place !== lastPlace;
+  if (html !== lastHtml || moved) {
+    app.className = (screen === 'game' && view ? view.phase : screen) + (moved ? ' enter' : ''); // появление играет один раз, а не при каждой новости
+    app.innerHTML = lastHtml = html;
+    if (fid) { const el = document.getElementById(fid); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(s1, s2); } catch (e) {} } }
   }
+  if (moved) { lastPlace = place; if (window.scrollY) scrollTo(0, 0); }
   keepAwake();
   tick();
 }
+// большие глаза следят за мышкой
+addEventListener('pointermove', e => { const s = document.documentElement.style; s.setProperty('--lx', (e.clientX / innerWidth * 2 - 1).toFixed(2)); s.setProperty('--ly', (e.clientY / innerHeight * 2 - 1).toFixed(2)); }, { passive: true });
 let lastPhaseKey = '', lastPlace = 'home';
 
 // игроки сидят в Discord, а вкладка сзади: заголовок подсказывает, что их ждут
@@ -1607,42 +1712,38 @@ function drawPanel() {
   document.documentElement.classList.toggle('calm', calm());
   if (!p) { el.innerHTML = ''; return; }
   if (p !== 'settings') {
-    el.innerHTML = `<div class="ov" role="dialog" aria-modal="true"><div class="slide"><p style="white-space:pre-wrap;margin:0 0 18px">${esc(p.text)}</p><button class="btn main wide" data-act="askYes">${esc(p.yes || t('yes'))}</button><button class="btn wide" style="margin-top:8px" data-act="closePanel">${t('cancel')}</button></div></div>`;
+    el.innerHTML = `<div class="ov" role="dialog" aria-modal="true"><div class="sheet"><p class="q">${esc(p.text)}</p><button class="btn main" data-act="askYes">${esc(p.yes || t('yes'))}</button><button class="btn line" data-act="closePanel">${t('cancel')}</button></div></div>`;
     return;
   }
-  const seg = (a, items) => `<div class="chips">${items.map(([v, l, on]) => `<button class="chip${on ? ' on' : ''}" aria-pressed="${!!on}" data-act="${a}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const seg = (a, items) => `<div class="seg">${items.map(([v, l, on]) => `<button class="${on ? 'on' : ''}" aria-pressed="${!!on}" data-act="${a}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const onoff = (a, on) => seg(a, [['1', t('onL'), on], ['', t('offL'), !on]]);
   const sysCalm = lsGet('bs_calm') !== '1' && calm();
-  el.innerHTML = `<div class="ov" data-act="closePanel"><div class="slide panel" role="dialog" aria-modal="true" aria-label="${t('setT')}" data-act="stay">
-    <h2>${t('setT')}</h2>
+  el.innerHTML = `<div class="ov" data-act="closePanel"><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('setT')}" data-act="stay">
+    <h2 class="disp h3">${t('setT')}</h2>
     <div class="set"><span>${t('langL')}</span>${seg('lang', [['ru', 'Русский', ui.lang === 'ru'], ['en', 'English', ui.lang === 'en']])}</div>
-    <div class="set"><label for="vol">${t('volL')}</label><div class="row" style="flex-wrap:nowrap;flex:1;max-width:230px"><button class="ic" data-act="snd" aria-label="${t('mute')}">${sndIcon()}</button><input id="vol" type="range" min="0" max="100" value="${snd.on ? snd.vol : 0}"></div></div>
-    ${canFull() ? `<div class="set"><span>${t('fullL')}</span>${seg('full', [['1', t('onL'), isFull()], ['', t('offL'), !isFull()]])}</div>` : ''}
-    ${sysCalm ? '' : `<div class="set"><span>${t('calmL')}</span>${seg('calm', [['1', t('onL'), calm()], ['', t('offL'), !calm()]])}</div>`}
-    ${screen === 'game' ? `<button class="btn wide" data-act="leave">${t('leave')} ${esc(view.code)}</button>` : ''}
-    <button class="btn wide" data-act="tutOpen">${t('howTo')}</button>
-    <button class="btn main wide" data-act="closePanel">${t('close')}</button>
+    <div class="set"><label for="vol">${t('volL')}</label><div class="vol"><button class="ic" data-act="snd" aria-label="${t('mute')}">${sndIcon()}</button><input id="vol" type="range" min="0" max="100" value="${snd.on ? snd.vol : 0}"></div></div>
+    <div class="set"><span>${t('darkL')}</span>${onoff('dark', lsGet('bs_dark') === '1')}</div>
+    ${canFull() ? `<div class="set"><span>${t('fullL')}</span>${onoff('full', isFull())}</div>` : ''}
+    ${sysCalm ? '' : `<div class="set"><span>${t('calmL')}</span>${onoff('calm', calm())}</div>`}
+    <button class="btn main" data-act="closePanel">${t('close')}</button>
+    <div class="two"><button class="btn line" data-act="tutOpen">${t('howT')}</button>${screen === 'game' ? `<button class="btn line" data-act="leave">${t('leave')}</button>` : ''}</div>
   </div></div>`;
 }
 const ask = (text, run, yes) => { ui.panel = { text, run, yes }; drawPanel(); };
 for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { if (ui.panel === 'settings') drawPanel(); });
 
+// правила целиком: четыре шага, у каждого своё лицо
+const howList = () => `<ol class="how">${t('how').map(([h, p], i) => `<li>${face(['hm', 'wr', 'ha', 'oh'][i], ['#ff8a1f', '#56ccf2', '#ff8ac4', '#2fbf71'][i])}<div><b>${h}</b><span>${p}</span></div></li>`).join('')}</ol>`;
 function tutView() {
-  const sl = t('tut'), i = ui.tut, [em, h, p] = sl[i], last = i === sl.length - 1;
-  return `<div class="ov">${langSw()}<div class="slide"><div class="em">${em}</div><h2>${esc(h)}</h2><p>${esc(p)}</p>
-    <div class="dots">${sl.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
-    <button class="btn main wide" data-act="tutNext">${last ? t('go') : t('next')}</button>
-    ${last ? '' : `<button class="btn sm" style="margin-top:8px;background:none;border:0" data-act="tutSkip">${t('skipTut')}</button>`}
-  </div></div>`;
+  return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('howT')}"><h2 class="disp h3">${t('howT')}</h2>${howList()}<p class="tip">${t('voiceTip')}</p><button class="btn main" data-act="tutSkip">${t('gotIt')}</button></div></div>`;
 }
 
 function failedView() {
   const f = failInfo;
-  return `${langSw()}<div class="logo"><h1>${t('logo')}</h1></div><div class="card stack">
-    <div class="disp center" style="font-size:22px">${t('netFailT')}</div>
-    <div class="muted">${esc(f.host ? t('netFailHost') : t('netFailJoin', f.code))}</div>
-    <ul class="rules" style="list-style:disc">${(f.host ? t('netTips').slice(0, 2) : t('netTips')).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-    <button class="btn main wide" data-act="retry">${t('retry')}</button>
-    <button class="btn wide" data-act="home">${t('toHome')}</button>
+  return `${langSw()}<div class="mid">${big('hm')}<h1 class="disp h2">${t('netFailT')}</h1><div class="paper left">
+    <p>${esc(f.host ? t('netFailHost') : t('netFailJoin', f.code))}</p>
+    <ul class="dots">${(f.host ? t('netTips').slice(0, 2) : t('netTips')).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <button class="btn main" data-act="retry">${t('retry')}</button><button class="btn line" data-act="home">${t('toHome')}</button>
   </div>`;
 }
 
@@ -1650,54 +1751,30 @@ const savedRoom = () => JSON.parse(ssGet('bs_host') || (LOCAL ? '' : lsGet('bs_h
 function homeView() {
   let saved = null;
   try { const s = savedRoom(); if (s && Date.now() - s.at < 3 * 3600e3 && (s.S.phase !== 'lobby' || s.S.order.length > 1)) saved = s; } catch (e) {}
-  if (ui.invited && ui.code) return `${langSw()}
-  <div class="logo"><h1>${t('logo')}</h1><div class="neon">${t('tagline')}</div></div>
-  <div class="card stack">
-    <div class="disp center" style="font-size:20px">${esc(t('invitedTo', ui.code))}</div>
-    <div><label class="label" for="name" style="display:block">${t('yourName')}</label><input id="name" data-bind="name" maxlength="16" placeholder="${t('namePh')}" value="${esc(ui.name)}" autocomplete="nickname"></div>
-    <button class="btn main wide" data-act="join">${t('joinRoom')}</button>
-    <button class="btn sm wide" data-act="ownRoom">${t('ownRoom')}</button>
-  </div>
-  <div class="card" style="margin-top:12px">${rulesHtml()}</div>`;
-  return `${langSw()}
-  <div class="logo"><h1>${t('logo')}</h1><div class="neon">${t('tagline')}</div></div>
-  <div class="card stack">
-    <div><div class="label">${t('yourName')}</div><input id="name" data-bind="name" maxlength="16" placeholder="${t('namePh')}" value="${esc(ui.name)}" autocomplete="off"></div>
-    <button class="btn main wide" data-act="create">${t('create')}</button>
-    <hr>
-    <div class="label">${t('orJoin')}</div>
-    <div class="row"><input id="code" data-bind="code" maxlength="4" placeholder="${t('codePh')}" value="${esc(ui.code)}" style="text-transform:uppercase;letter-spacing:.2em;font-family:'Russo One';font-size:22px;text-align:center;flex:1;min-width:0" autocomplete="off" autocapitalize="characters"><button class="btn pink" data-act="join">${t('join')}</button></div>
-    ${saved ? `<button class="btn wide" data-act="restore">${esc(t('restore', saved.S.code))}</button>` : ''}
-  </div>
-  <div class="card stack" style="margin-top:12px">
-    <button class="btn wide" data-act="tutOpen">${t('howTo')}</button>
-    ${rulesHtml()}
-  </div>
-  ${LOCAL ? `<p class="small muted center">${t('localMode')}</p>` : ''}`;
+  const inv = ui.invited && ui.code;
+  const name = `<label class="fld"><span>${t('yourName')}</span><input id="name" data-bind="name" maxlength="16" placeholder="${t('namePh')}" value="${esc(ui.name)}" autocomplete="nickname"></label>`;
+  return `${langSw()}<div class="cols"><div class="hero">${big('hm')}<h1 class="disp logo">${t('logo')}</h1><p class="disp sub">${t('tagline')}</p><p class="pitch">${t('pitch')}</p></div>
+  <div class="paper form">${inv
+    ? `<h2 class="disp h3">${esc(t('invitedTo', ui.code))}</h2>${name}<button class="btn main" data-act="join">${t('joinRoom')}</button><button class="btn text" data-act="ownRoom">${t('ownRoom')}</button>`
+    : `${saved ? `<button class="btn line" data-act="restore">${esc(t('restore', saved.S.code))}</button>` : ''}${name}<button class="btn main" data-act="create">${t('create')}</button>
+      <div class="fld"><label for="code">${t('haveCode')}</label><div class="codein"><input id="code" class="disp" data-bind="code" maxlength="4" placeholder="${t('codePh')}" value="${esc(ui.code)}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn line" data-act="join">${t('join')}</button></div></div>`}
+  </div></div>
+  <section class="rules"><h2 class="disp h3">${t('howT')}</h2>${howList()}<p class="tip">${t('voiceTip')}</p></section>
+  ${LOCAL ? `<p class="tip">${t('localMode')}</p>` : ''}`;
 }
 
-function rulesHtml() {
-  return `<ol class="rules">${t('rules').map(r => `<li>${r}</li>`).join('')}</ol><p class="small muted">${t('rulesNote')}</p>`;
-}
+const topBar = left => `<div class="bar"><span class="where">${left}</span><span class="grow"></span>${timerEl()}${tools()}</div>`;
+const reacts = () => `<div class="reacts">${Object.entries(t('react')).map(([k, l]) => `<button data-act="react" data-v="${k}" aria-label="${l}" title="${l}">${RFACE(k)}</button>`).join('')}</div>`;
+const dock = (html, r = true) => `<div class="dock">${html}${r ? reacts() : ''}</div>`;
+// на широком экране счёт виден всегда
+const side = () => { const m = Math.max(...view.players.map(p => p.score)); return `<aside class="paper side"><h2 class="k">${t('score')}</h2>${ranked().map(p => `<div class="r${p.on ? '' : ' off'}">${face(p.on ? (m && p.score === m ? 'wow' : 'ok') : 'off', p.color)}<span class="grow">${esc(p.name)}${p.id === view.me ? ` <i>${t('youTag')}</i>` : ''}</span><b class="disp">${p.score}</b></div>`).join('')}</aside>`; };
+// места с учётом ничьих: одинаковые очки, одинаковое место
+function ranked() { const ps = view.players.slice().sort((a, b) => b.score - a.score); return ps.map(p => ({ ...p, place: 1 + ps.filter(q => q.score > p.score).length })); }
 
 function gameView() {
-  const v = view;
-  let h = '';
-  if (isHost && hostDown) h += `<div class="banner" style="margin-bottom:12px">${t('hostLost')}</div>`;
-  if (v.lost) h += `<div class="banner" style="margin-bottom:12px">${t('lost')}</div>`;
-  switch (v.phase) {
-    case 'lobby': h += lobbyView(); break;
-    case 'writing': h += writingView(); break;
-    case 'reveal': h += revealView(); break;
-    case 'scores': h += scoresView(); break;
-    case 'mvp': h += mvpView(); break;
-    case 'final': h += finalView(); break;
-  }
-  return h;
-}
-
-function topBar(left) {
-  return `<div class="top"><div class="pill">${left}</div><div class="row" style="gap:6px;flex-wrap:nowrap">${timerEl()}<span class="pill wideonly">🚪 ${esc(view.code)}</span>${tools()}</div></div>`;
+  const v = view, warn = isHost && hostDown ? t('hostLost') : v.lost ? t('lost') : '';
+  const f = { lobby: lobbyView, writing: writingView, reveal: revealView, scores: scoresView, mvp: mvpView, final: finalView }[v.phase];
+  return (warn ? `<div class="warn" role="alert">${warn}</div>` : '') + f();
 }
 
 const linkExtra = () => (LOCAL ? '&local' : '') + (QS.get('relay') ? '&relay=' + QS.get('relay') : '');
@@ -1709,160 +1786,125 @@ function inviteLink() {
 function lobbyView() {
   const v = view, s = v.settings, host = amHost();
   if (ui.custom === null) ui.custom = s.custom;
-  const ch = (k, val, label) => `<button class="chip${String(s[k]) === String(val) ? ' on' : ''}${host ? '' : ' ro'}" data-act="set" data-k="${k}" data-v="${val}">${label}</button>`;
-  const n = v.players.filter(p => p.on).length;
-  const spicy = s.packs.includes('spicy');
-  const bank = QBANK[s.qlang];
+  const n = v.players.filter(p => p.on).length, bank = QBANK[s.qlang], minutes = x => x < 60 ? x + ' ' + t('sec') : String(x / 60).replace('.', ui.lang === 'ru' ? ',' : '.') + ' ' + t('min');
+  const ch = (k, val, label) => `<button class="${String(s[k]) === String(val) ? 'on' : ''}" aria-pressed="${String(s[k]) === String(val)}" data-act="set" data-k="${k}" data-v="${val}">${label}</button>`;
   const customN = s.custom.split('\n').filter(x => x.trim()).length;
-  const minutes = x => x < 60 ? x + ' ' + t('sec') : (x / 60) + ' ' + t('min');
-  const sum = [s.packs.map(k => bank[k].emoji + ' ' + bank[k].name).join(', ') || '…', customN ? t('customN', customN) : '', t('roundsN', s.rounds), '⏱ ' + minutes(s.writeTime), s.qlang.toUpperCase()].filter(Boolean).join(' · ');
-  return `${langSw()}
-  <div class="card stack center" style="margin-top:36px">
-    <div class="label">${t('roomCode')}</div>
-    <div class="code">${esc(v.code)}</div>
-    ${location.protocol.startsWith('http') && !DISCORD ? `<div class="row" style="justify-content:center">${navigator.share && window.matchMedia && matchMedia('(pointer: coarse)').matches ? `<button class="btn sm main" data-act="share">${t('share')}</button>` : ''}<button class="btn sm" data-act="copy">${t('invite')}</button></div>` : ''}
+  const sum = [s.packs.map(k => bank[k].name).join(', '), customN ? t('customN', customN) : '', t('roundsN', s.rounds), minutes(s.writeTime), s.qlang === ui.lang ? '' : bank === PACKS ? 'Русский' : 'English'].filter(Boolean).join(' · ');
+  const linkable = location.protocol.startsWith('http') && !DISCORD, canShare = navigator.share && window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  const inv = main => !linkable ? '' : canShare ? `<button class="btn ${main ? 'main' : 'line'}" data-act="share">${t('share')}</button>` : `<button class="btn ${main ? 'main' : 'line'}" data-act="copy">${ic('link')}${t('invite')}</button>`;
+  const alone = host && n < 2;
+  return `${langSw()}<div class="cols lob"><div class="room">
+    <p class="k">${t('roomCode')}</p>
+    <div class="code disp" aria-label="${esc(v.code)}">${[...v.code].map(c => `<b>${esc(c)}</b>`).join('')}</div>
+    ${linkable && !alone ? `<div class="invite">${inv(false)}${canShare ? `<button class="btn line sq" data-act="copy" aria-label="${t('invite')}" title="${t('invite')}">${ic('link')}</button>` : ''}</div>` : ''}
+    <h2 class="disp h3">${t('inRoom', n)}</h2>
+    <ul class="seats">${v.players.map(p => `<li class="${p.on ? '' : 'off'}">${face(p.on ? (p.id === v.hostId ? 'hm' : ['ok', 'wow', 'ha', 'sly'][hashStr(p.id) % 4]) : 'off', p.color)}<span>${esc(p.name)}</span>${p.id === v.hostId ? `<i>${t('hostTag')}</i>` : p.id === v.me ? `<i>${t('youTag')}</i>` : !p.on ? `<i>${t('left')}</i>` : ''}${host && p.id !== v.hostId ? `<button class="kick" data-act="kick" data-v="${esc(p.id)}" title="${t('kickT')}" aria-label="${esc(t('kickQ', p.name))}">${ic('x')}</button>` : ''}</li>`).join('')}${v.players.length < 3 ? Array.from({ length: 3 - v.players.length }, () => `<li class="free"><b></b><span>${t('freeSeat')}</span></li>`).join('') : ''}</ul>
   </div>
-  <div class="card stack" style="margin-top:12px">
-    <div class="label">${t('inRoom', n)}</div>
-    <div class="players">${v.players.map(p => plChip(p, (p.id === v.hostId ? ' 👑' : '') + (host && p.id !== v.hostId ? ` <button class="kick" data-act="kick" data-v="${p.id}" title="${t('kickT')}" aria-label="${esc(t('kickQ', p.name))}">✕</button>` : ''))).join('')}</div>
-  </div>
-  <div style="margin-top:12px">
-    ${host ? `<button class="btn main wide" data-act="start" ${n < 2 ? 'disabled' : ''}>${n < 2 ? t('waitMore') : t('start')}</button>${n < 3 ? `<p class="small muted center" style="margin:8px 0 0">${n < 2 ? t('minToStart') : t('best3')}</p>` : ''}`
-           : `<div class="card center muted">${t('waitHost')}</div>`}
-  </div>
-  <div class="card stack" style="margin-top:12px">
-    <div class="row" style="flex-wrap:nowrap"><div class="grow"><div class="label">${t('settings')} ${host ? '' : t('byHost')}</div><div class="small">${esc(sum)}</div></div>
-    ${host ? `<button class="btn sm" data-act="setOpen" aria-expanded="${ui.setOpen}">${ui.setOpen ? t('hide') : t('change')}</button>` : ''}</div>
+  <div class="paper opts">
+    <div class="head"><div class="grow"><h2 class="disp h4">${t('settings')}</h2><p>${esc(sum)}</p>${s.packs.includes('spicy') ? `<p class="hot">${t('spicyOn')}</p>` : ''}${host ? '' : `<p class="soft">${t('byHost')}</p>`}</div>
+    ${host ? `<button class="btn line sm" data-act="setOpen" aria-expanded="${ui.setOpen}">${ui.setOpen ? t('hide') : t('change')}</button>` : ''}</div>
     ${host && ui.setOpen ? `
-    <div><div class="small muted">${t('qlang')}</div><div class="chips" style="margin-top:6px">${ch('qlang', 'ru', 'Русский')}${ch('qlang', 'en', 'English')}</div></div>
-    <div><div class="small muted">${t('topics')}</div><div class="chips" style="margin-top:6px">
-      ${Object.keys(PACKS).map(k => `<button class="chip${k === 'spicy' ? ' spicy' : ''}${s.packs.includes(k) ? ' on' : ''}${host ? '' : ' ro'}" data-act="pack" data-v="${k}">${bank[k].emoji} ${esc(bank[k].name)}</button>`).join('')}
-    </div></div>
-    ${spicy ? `<div class="small" style="color:var(--lie);font-weight:800">${t('spicyOn')}</div>` : ''}
-    <div><div class="small muted">${t('rounds')}</div><div class="chips" style="margin-top:6px">${[2, 3, 4, 5, 6].map(x => ch('rounds', x, x)).join('')}</div></div>
-    <div><div class="small muted">${t('tellers')} ${t('tellersSub')}</div><div class="chips" style="margin-top:6px">${ch('tellers', 'auto', t('auto'))}${ch('tellers', 'all', t('all'))}${ch('tellers', '2', '2')}${ch('tellers', '3', '3')}${ch('tellers', '4', '4')}</div>
-      <div class="small muted" style="margin-top:4px">${t('tellersNote')}</div></div>
-    <div><div class="small muted">${t('writeTime')}</div><div class="chips" style="margin-top:6px">${[45, 60, 90, 120, 180].map(x => ch('writeTime', x, x < 60 ? x + ' ' + t('sec') : (x / 60) + ' ' + t('min'))).join('')}</div></div>
-    <div><div class="small muted">${t('custom')}</div><textarea id="custom" data-bind="custom" data-commit="custom" placeholder="${esc(t('customPh'))}" style="margin-top:6px;min-height:80px">${esc(ui.custom)}</textarea></div>
-    ` : ''}
-  </div>
-  <div class="note" style="margin-top:12px">${t('voiceTip')}</div>
-  <div class="card stack" style="margin-top:12px"><button class="btn wide" data-act="tutOpen">${t('howTo')}</button>${rulesHtml()}</div>`;
+    <div class="opt"><span>${t('topics')}</span><div class="seg">${Object.keys(PACKS).map(k => `<button class="${s.packs.includes(k) ? 'on' : ''}" aria-pressed="${s.packs.includes(k)}" data-act="pack" data-v="${k}">${esc(bank[k].name)}</button>`).join('')}</div></div>
+    <div class="opt"><span>${t('rounds')}</span><div class="seg">${[2, 3, 4, 5, 6].map(x => ch('rounds', x, x)).join('')}</div></div>
+    <div class="opt"><span>${t('writeTime')}</span><div class="seg">${[45, 60, 90, 120, 180].map(x => ch('writeTime', x, minutes(x))).join('')}</div></div>
+    <div class="opt"><span>${t('tellers')}</span><div class="seg">${ch('tellers', 'auto', t('auto'))}${ch('tellers', '2', '2')}${ch('tellers', '3', '3')}${ch('tellers', '4', '4')}${ch('tellers', 'all', t('all'))}</div><small>${t('tellersNote')}</small></div>
+    <div class="opt"><span>${t('qlang')}</span><div class="seg">${ch('qlang', 'ru', 'Русский')}${ch('qlang', 'en', 'English')}</div></div>
+    <div class="opt"><label for="custom">${t('custom')}</label><textarea id="custom" data-bind="custom" data-commit="custom" rows="3" placeholder="${esc(t('customPh'))}">${esc(ui.custom)}</textarea><small>${t('customNote')}</small></div>` : ''}
+    <button class="btn text" data-act="tutOpen">${t('howT')}</button>
+  </div></div>
+  ${dock(host ? (alone ? `<p>${t('minToStart')}</p>${inv(true) || `<button class="btn main" disabled>${t('waitMore')}</button>`}` : `${n < 3 ? `<p>${t('best3')}</p>` : ''}<button class="btn main" data-act="start">${t('start')}</button>`) : `<p class="wait">${t('waitHost')}</p>`, false)}`;
 }
 
 function writingView() {
-  const v = view, teller = v.tellers.includes(v.me), host = amHost();
-  let h = topBar(t('round', v.round, v.settings.rounds)) + qCard();
+  const v = view, teller = v.tellers.includes(v.me), host = amHost(), left = v.tellers.filter(x => !v.answered.includes(x));
+  const who = strip(v.tellers.map(P), p => v.answered.includes(p.id));
+  const hostRow = host ? `<div class="hostrow"><button class="btn text" data-act="reroll">${t('reroll')}</button>${v.answered.length && left.length ? `<button class="btn text" data-act="skip">${t('skip')}</button>` : ''}</div>` : '';
+  let main, d = '';
   if (teller) {
-    const truth = v.myRole === 'truth';
-    h += `<div class="role ${v.myRole}" style="margin-top:14px">
-      <div class="small muted">${t('secret')}</div>
-      <div class="big">${roleWord(v.myRole)}</div>
-      <div>${truth ? t('truthHint') : t('lieHint')}</div>
-    </div>`;
-    if (v.myAnswer && !ui.edit) {
-      h += `<div class="card" style="margin-top:14px"><div class="label">${t('sent')}</div><div style="white-space:pre-wrap">${esc(v.myAnswer)}</div><button class="btn sm" style="margin-top:10px" data-act="edit">${t('edit')}</button></div>
-      <p class="center muted">${t('waitOthers')}</p>`;
-    } else {
-      h += `<div style="margin-top:14px"><textarea id="draft" data-bind="draft" maxlength="280" placeholder="${esc(t('answerPh'))}">${esc(ui.draft)}</textarea>
-      <div class="row" style="margin-top:8px"><span class="small muted grow"><span id="cnt">${ui.draft.length}</span>/280</span><button class="btn main" data-act="send">${t('send')}</button></div></div>`;
-    }
-  } else {
-    h += `<div class="card center stack" style="margin-top:14px"><div class="disp" style="font-size:22px">${t('judge')}</div><div class="muted">${t('judgeHint')}</div></div>`;
-  }
-  h += `<div class="label" style="margin-top:16px">${t('tellersL')}</div><div class="status">${v.tellers.map(x => plChip(P(x), v.answered.includes(x) ? ' <span class="ok">✓</span>' : ' ✍️')).join('')}</div>`;
-  if (host) h += `<div class="row" style="margin-top:14px"><button class="btn sm" data-act="reroll">${t('reroll')}</button><button class="btn sm" data-act="skip">${t('skip')}</button></div>`;
-  return h;
+    const open = !v.myAnswer || ui.edit;
+    main = `${topic()}${open && !v.myAnswer && v.swaps > 0 ? `<button class="btn line sm swap" data-act="swap">${ic('swap')}${t('swap')} <small>${t('swapN', v.swaps)}</small></button>` : ''}
+    <div class="card ${v.myRole}"><span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${v.myRole === 'truth' ? t('truthHint') : t('lieHint')}</p></div>`;
+    if (open) { main += `<div class="write"><textarea id="draft" data-bind="draft" maxlength="280" rows="4" aria-label="${t('answerPh')}" placeholder="${esc(t('answerPh'))}">${esc(ui.draft)}</textarea><span class="cnt"><span id="cnt">${ui.draft.length}</span> / 280</span></div>`; d = `<button class="btn main" data-act="send">${t('send')}</button>`; }
+    else main += `<div class="bubble mine"><span class="k">${t('sent')}</span><p>${esc(v.myAnswer)}</p><button class="btn line sm" data-act="edit">${t('edit')}</button></div><p class="note">${t('waitOthers')}</p>`;
+  } else main = `${topic()}<div class="listen">${big('hm')}<h2 class="disp h3">${t('judge')}</h2><p>${t('judgeHint')}</p></div>`;
+  return topBar(t('round', v.round, v.settings.rounds)) + `<div class="play"><main>${main}${who}${hostRow}${dock(d, !d)}</main>${side()}</div>`;
 }
 
 function revealView() {
-  const v = view, a = P(v.author), mine = v.author === v.me, host = amHost();
-  let h = topBar(t('round', v.round, v.settings.rounds) + ' · ' + t('story', v.ri + 1, v.rn)) + qCard(true);
-  h += `<div style="margin-top:16px"><div class="author">${ava(a, true)}<div><div class="disp" style="font-size:20px">${esc(a.name)}</div><div class="small muted">${v.resolved ? t('told') : t('telling')}</div></div></div>
-        <div class="story">${esc(v.text)}</div></div>`;
-  const others = v.players.filter(p => p.id !== v.author && p.on);
-  if (!v.resolved) {
-    if (mine) {
-      h += `<div class="role ${v.myRole}" style="margin-top:14px"><div class="small muted">${t('yourStory')}</div><div class="big">${roleWord(v.myRole)}</div><div>${t('holdFace')}</div></div>`;
-    } else {
-      const mv = v.myVote;
-      const asks = t('asks'), ai = hashStr(v.me + v.round + ':' + v.ri) % asks.length;
-      h += `<p class="muted center" style="margin:14px 0 6px">${t('interrogate')}</p>
-        <button class="btn wide more" data-act="more" ${Date.now() < moreUntil ? 'disabled' : ''}>🍿 ${t('more')}</button>
-        <div class="asktip">${t('askTip')} <b>«${esc(asks[ai])}»</b></div>
-        <div class="vote"><button class="vbtn truth${mv && mv.g === 'truth' ? ' on' : ''}" data-act="vote" data-v="truth">${t('truthBtn')}</button><button class="vbtn lie${mv && mv.g === 'lie' ? ' on' : ''}" data-act="vote" data-v="lie">${t('lieBtn')}</button></div>`;
-    }
-    h += `<div class="label" style="margin-top:16px">${t('votes', v.voted.length, others.length)}</div><div class="status">${others.map(p => plChip(p, v.voted.includes(p.id) ? ' <span class="ok">✓</span>' : ' 🤔')).join('')}</div>`;
-    if (allVoted(v) && (mine || host)) h += `<p class="center" style="margin:12px 0 0;font-weight:800">${t('allVotedT')}</p>`;
-    else if (allVoted(v)) h += `<p class="center muted" style="margin:12px 0 0">${esc(t('waitReveal', a.name))}</p>`;
-    if (mine || host) h += `<button class="btn ${v.voted.length >= others.length ? 'main' : ''} wide" style="margin-top:14px" data-act="reveal">${t('reveal')}${v.voted.length < others.length ? t('notAll') : ''}</button>`;
-  } else if (inSuspense()) {
-    h += `<div class="center" style="margin:26px 0"><div class="drum">🥁</div><div class="disp suspense">${t('suspense')}</div></div>`;
-  } else {
-    const r = v.result, au = r[v.author];
-    h += `<div class="center" style="margin:22px 0 10px"><div class="stamp ${v.role}">${roleWord(v.role)}</div></div>`;
-    h += `<div class="card"><div class="res">${ava(a)}<div class="grow"><b>${esc(a.name)}</b> <span class="small muted">${t('fooled', au.fooled)}</span></div><div class="delta ${au.d > 0 ? 'plus' : 'zero'}">${signed(au.d)}</div></div>`;
-    for (const [vid, vt] of Object.entries(v.votes)) {
-      const p = P(vid), rr = r[vid];
-      h += `<div class="res">${ava(p)}<div class="grow">${esc(p.name)} ${roleTag(vt.g)}</div><div class="delta ${rr.d > 0 ? 'plus' : 'zero'}">${rr.ok ? '✓ ' : '✗ '}${signed(rr.d)}</div></div>`;
-    }
-    if (!Object.keys(v.votes).length) h += `<div class="muted small">${t('nobodyVoted')}</div>`;
-    h += `</div>`;
-    if (mine || host) h += `<button class="btn main wide" style="margin-top:14px" data-act="next">${v.ri + 1 < v.rn ? t('nextStory') : t('roundRes')}</button>`;
-    else h += `<p class="center muted">${esc(t('waitNext', a.name))}</p>`;
+  const v = view, a = P(v.author), mine = v.author === v.me, host = amHost(), can = mine || host;
+  const bar = topBar(t('round', v.round, v.settings.rounds) + ' <span class="more2">· ' + t('story', v.ri + 1, v.rn) + '</span>');
+  if (v.resolved && inSuspense()) return `${bar}<div class="moment">${big('look')}<p class="disp h2">${t('suspense')}</p></div>`;
+  if (v.resolved) return bar + resultView();
+  const all = allVoted(v), mv = v.myVote && v.myVote.g, others = v.players.filter(p => p.id !== v.author && p.on), nv = others.filter(p => v.voted.includes(p.id)).length;
+  const asks = t('asks'), ai = hashStr(v.me + v.round + ':' + v.ri) % asks.length;
+  let main = `${topic(true)}${v.missed && v.missed.length && !v.ri ? `<p class="note">${esc(t('missed', v.missed.join(', ')))}</p>` : ''}
+    <div class="tell"><div class="who">${face(a.on === false ? 'off' : 'ha', a.color, 'xl')}<div><b class="disp">${esc(a.name)}</b><span>${a.on === false ? t('away') : t('telling')}</span></div></div><div class="bubble"><p>${esc(v.text)}</p></div></div>`;
+  let d = '';
+  if (a.on === false && !mine) main += `<div class="warn">${esc(t('authorAway', a.name))}${host ? `<button class="btn line sm" data-act="drop">${t('dropStory')}</button>` : ''}</div>`;
+  if (mine) main += `<div class="card slim ${v.myRole}"><span class="k">${t('yourCard')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t('holdFace')}</p></div>`;
+  else {
+    main += `<div class="ask"><p><span class="k">${t('askTip')}</span> ${esc(asks[ai])}</p><button class="btn line" data-act="more" ${Date.now() < moreUntil ? 'disabled' : ''}>${t('more')}</button></div>`;
+    d = `<p class="q1">${mv ? t('voteChange') : t('voteT')}</p><div class="vote${mv ? ' done' : ''}">${['truth', 'lie'].map(g => `<button class="vbtn ${g}${mv === g ? ' on' : ''}" aria-pressed="${mv === g}" data-act="vote" data-v="${g}">${mv === g ? ic('check') : ''}${t(g + 'Btn')}</button>`).join('')}</div>`;
   }
-  return h;
+  main += `<h3 class="k">${t('votes', nv, others.length)}</h3>${strip(others, p => v.voted.includes(p.id))}`;
+  if (all && !can) main += `<p class="note">${esc(t('waitReveal', a.name))}</p>`;
+  if (can && all) d = `<p class="q1">${t('allVotedT')}</p><button class="btn main" data-act="reveal">${t('reveal')}</button>` + d.replace(/<p class="q1">.*?<\/p>/, '');
+  else if (can) { const b = `<button class="btn ${mine ? 'line' : 'text'}" data-act="reveal">${t('revealEarly')}</button>`; if (mine) d = b; else main += `<div class="hostrow">${b}</div>`; }
+  return `${bar}<div class="play"><main>${main}${dock(d)}</main>${side()}</div>`;
+}
+
+// ответ: весь экран заливает цвет карты, глаза показывают, что произошло
+function resultView() {
+  const v = view, a = P(v.author), mine = v.author === v.me, host = amHost(), truth = v.role === 'truth', r = v.result, au = r[v.author], my = v.votes[v.me];
+  const votes = Object.entries(v.votes).filter(([id]) => v.players.some(p => p.id === id));
+  const say = mine ? (votes.length ? (au.fooled ? t(truth ? 'auFooledTruth' : 'auFooledLie', au.fooled) : t(truth ? 'auNoneTruth' : 'auNoneLie')) : t('nobodyVoted'))
+    : !my ? t('meNoVote') : r[v.me].ok ? t('meRight') : t(truth ? 'meFooledTruth' : 'meFooledLie');
+  const pts = mine ? au.d : my ? r[v.me].d : 0;
+  const grp = (ok, title) => { const l = votes.filter(([id]) => !!r[id].ok === ok); return `<div class="grp"><span class="k">${title}</span>${l.length ? `<ul class="strip">${l.map(([id]) => `<li>${face(ok ? 'sly' : 'oh', P(id).color)}<span>${esc(P(id).name)}</span></li>`).join('')}</ul>` : `<p>${t('nobody')}</p>`}</div>`; };
+  return `<div class="flood"></div><div class="moment res">${big(truth ? 'oh' : 'sly')}<h1 class="disp word">${t(truth ? 'bigTruth' : 'bigLie')}</h1>
+    <p class="say1">${say}${pts ? ` <b class="disp">+${pts}</b>` : ''}</p>
+    <div class="paper after"><div class="who">${face(truth ? 'ok' : 'sly', a.color)}<div><b class="disp">${esc(a.name)}</b><span>${au.fooled ? t('fooled', au.d) : ''}</span></div></div><p class="quote">${esc(v.text)}</p>
+    ${votes.length ? `<div class="grps">${grp(true, t('rightT'))}${grp(false, t('wrongT'))}</div>` : `<p>${t('nobodyVoted')}</p>`}</div></div>
+    ${dock(mine || host ? `<button class="btn main" data-act="next">${v.ri + 1 < v.rn ? t('nextStory') : t('roundRes')}</button>` : `<p>${esc(t('waitNext', a.name))}</p>`)}`;
 }
 
 function board(showDelta) {
-  const ps = view.players.slice().sort((a, b) => b.score - a.score);
-  return `<div class="card board">${ps.map((p, i) => `<div class="res"><div class="rank">${i + 1}</div>${ava(p)}<div class="grow"><b>${esc(p.name)}</b>${p.on ? '' : ` <span class="small muted">${t('left')}</span>`}</div>${showDelta && p.delta ? `<span class="small ${p.delta > 0 ? 'plus' : 'minus'}">${signed(p.delta)}</span>` : ''}<div class="score">${p.score}</div></div>`).join('')}</div>`;
+  const ps = ranked(), top = Math.max(1, ps[0].score);
+  return `<ol class="board">${ps.map(p => `<li class="${p.on ? '' : 'off'}${p.id === view.me ? ' me' : ''}"><span class="pos disp">${p.place}</span>${face(p.on ? (p.place === 1 ? 'wow' : p.delta > 0 ? 'ok' : 'hm') : 'off', p.color)}<div class="line"><span class="nm">${esc(p.name)}${p.on ? '' : ` <i>${t('left')}</i>`}</span><span class="track"><i style="width:${Math.max(3, Math.round(p.score / top * 100))}%;background:${p.color}"></i></span></div>${showDelta ? `<span class="delta">${p.delta ? '+' + p.delta : ''}</span>` : ''}<b class="disp pts">${p.score}</b></li>`).join('')}</ol>`;
 }
 
 function scoresView() {
-  return topBar(t('roundDone', view.round, view.settings.rounds)) +
-    `<h2 style="margin:6px 0 12px">${t('score')}</h2>` + board(true) +
-    (amHost() ? `<button class="btn main wide" style="margin-top:14px" data-act="nextRound">${t('nextRound', view.round + 1)}</button>` : `<p class="center muted">${t('waitRound')}</p>`);
+  const v = view, last = v.round + 1 === v.settings.rounds;
+  return topBar(t('scoreAfter', v.round, v.settings.rounds)) + `<div class="narrow"><h1 class="disp h1">${t('score')}</h1>${board(true)}</div>` +
+    dock((last ? `<p>${t('lastRound')}</p>` : '') + (amHost() ? `<button class="btn main" data-act="nextRound">${t('nextRound', v.round + 1)}</button>` : `<p>${t('waitRound')}</p>`));
 }
 
 function mvpView() {
-  const v = view, others = v.players.filter(p => p.on);
-  return topBar(t('final')) + `<h2 style="margin:6px 0 4px">${t('mvpT')}</h2><p class="muted" style="margin:0 0 12px">${t('mvpH')}</p>` +
-    v.stories.map((s, i) => {
-      const mine = s.a === v.me;
-      return `<div class="card mvp${v.myMvp === i ? ' on' : ''}${mine ? ' mine' : ''}" ${mine ? '' : `data-act="mvp" data-v="${i}"`} style="margin-bottom:10px">
-        <div class="row" style="margin-bottom:6px">${ava(s)}<b class="grow">${esc(s.name)}</b>${roleTag(s.role)}</div>
-        <div class="small muted">${esc(s.q)}</div><div style="margin-top:4px;white-space:pre-wrap">${esc(s.text)}</div></div>`;
-    }).join('') +
-    `<div class="label" style="margin-top:12px">${t('voted', v.mvpVoted.length, others.length)}</div>` +
-    (amHost() ? `<button class="btn main wide" style="margin-top:10px" data-act="finish">${t('finish')}</button>` : '');
+  const v = view, others = v.players.filter(p => p.on), got = others.filter(p => v.mvpVoted.includes(p.id)).length, any = v.stories.some(s => s.a !== v.me);
+  return topBar(t('final')) + `<div class="wide"><h1 class="disp h1">${t('mvpT')}</h1><p class="lead">${any ? t('mvpH') : t('mvpNoOther')}</p>
+    <div class="stories">${v.stories.map((s, i) => { const mine = s.a === v.me, on = v.myMvp === i;
+      return `<button class="st${on ? ' on' : ''}" ${mine ? 'disabled' : `data-act="mvp" data-v="${i}"`} aria-pressed="${on}"><span class="who">${face(on ? 'wow' : 'ok', s.color)}<b>${esc(s.name)}</b>${roleTag(s.role)}</span><span class="k">${esc(s.q)}</span><span class="tx">${esc(s.text)}</span></button>`; }).join('')}</div></div>` +
+    dock(`<p>${t('voted', got, others.length)}${v.myMvp !== null ? '. ' + t('mvpWait') : ''}</p>${amHost() ? `<button class="btn ${got >= others.length || v.myMvp !== null || !any ? 'main' : 'line'}" data-act="finish">${t('finish')}</button>` : ''}`);
 }
 
+function winners() { const ps = ranked(); return ps.filter(p => p.place === 1); }
 function finalView() {
-  const v = view, ps = v.players.slice().sort((a, b) => b.score - a.score), w = ps[0];
-  const st = v.final && v.final.best !== null ? v.stories[v.final.best] : null;
-  const ws = ps.filter(p => p.score === w.score), tie = ws.length > 1 && ws.length < ps.length;
-  return `<div class="langsw">${tools()}</div><div class="crown" style="margin-top:20px">🏆</div>
-    <h1 class="center" style="font-size:30px">${esc((tie ? ws : [w]).map(p => p.name).join(' + '))}</h1>
-    <p class="center muted" style="margin-top:4px">${tie ? t('winSubs', w.score) : t('winSub', w.score)}</p>
-    ${st ? `<div class="card" style="margin:16px 0;border-color:var(--amber)"><div class="label">${t('mvpWin', v.final.votes)}</div>
-      <div class="row" style="margin:6px 0">${ava(st)}<b class="grow">${esc(st.name)}</b>${roleTag(st.role)}</div>
-      <div style="white-space:pre-wrap">${esc(st.text)}</div></div>` : ''}
-    ${v.final && v.final.awards && v.final.awards.length ? `<div class="label" style="margin-top:16px">${t('awardsT')}</div>
-      <div class="awards">${v.final.awards.map(a => { const [em, name, desc] = t('aw')[a.k]; return `<div class="award"><div class="em">${em}</div><div class="small" style="font-weight:800">${esc(name)}</div><div class="row" style="justify-content:center;gap:6px;margin:6px 0 2px">${ava(a)}<b>${esc(a.name)}</b></div><div class="small muted">${esc(desc(a.n))}</div></div>`; }).join('')}</div>` : ''}
-    <div class="label" style="margin-top:16px">${t('score')}</div>
-    ${board(false)}
-    <button class="btn wide" style="margin-top:14px" data-act="results">${t('results')}</button>
-    ${amHost() ? `<button class="btn main wide" style="margin-top:14px" data-act="lobby">${t('again')}</button>` : `<p class="center muted">${t('hostRestart')}</p>`}`;
+  const v = view, ws = winners(), all = ws.length === v.players.length && ws.length > 1, tie = ws.length > 1, f = v.final;
+  const best = f ? [].concat(f.best ?? []).map(i => v.stories[i]).filter(Boolean) : [];
+  return topBar(t('final')) + `<div class="wide fin"><div class="champ"><div class="heads n${Math.min(4, ws.length)}">${ws.slice(0, 4).map(p => face('wow', p.color)).join('')}</div>
+    <p class="disp h3">${all ? t('tieAll') : tie ? t('tieT') : t('winner')}</p><h1 class="disp h1">${all ? '' : esc(ws.map(p => p.name).join(', '))}</h1><p class="lead">${tie ? t('winSubs', ws[0].score) : t('winSub', ws[0].score)}</p></div>
+    ${best.length ? `<section><h2 class="disp h3">${t('mvpWin')}</h2><p class="lead">${t('votesN', f.votes)}</p><div class="stories">${best.map(s => `<div class="st on"><span class="who">${face('wow', s.color)}<b>${esc(s.name)}</b>${roleTag(s.role)}</span><span class="k">${esc(s.q)}</span><span class="tx">${esc(s.text)}</span></div>`).join('')}</div></section>` : ''}
+    ${f && f.awards && f.awards.length ? `<section><h2 class="disp h3">${t('awardsT')}</h2><div class="awards">${f.awards.map(a => { const [name, desc] = t('aw')[a.k]; return `<div class="aw">${face({ detector: 'hm', bluffer: 'sly', honest: 'oh', gullible: 'wow' }[a.k], a.color, 'xl')}<div><b>${esc(name)}</b><span>${esc(a.name)}</span><small>${esc(desc(a.n))}</small></div></div>`; }).join('')}</div></section>` : ''}
+    <section><h2 class="disp h3">${t('score')}</h2>${board(false)}</section></div>` +
+    dock(`<div class="two">${amHost() ? `<button class="btn main" data-act="lobby">${t('again')}</button>` : ''}<button class="btn ${amHost() ? 'line' : 'main'}" data-act="results">${t('results')}</button></div>${amHost() ? '' : `<p>${t('hostRestart')}</p>`}`);
 }
-
 let autoSent = 0;
 function tick() {
   for (const el of document.querySelectorAll('.timer')) {
     const ms = +el.dataset.dl - (Date.now() + clockOffset);
     const s = Math.max(0, Math.ceil(ms / 1000));
     el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    el.classList.toggle('low', s <= 10);
+    el.parentNode.classList.toggle('low', s <= 10);
     // время выходит, а история не отправлена — отправляем как есть, чтобы не пропала
     if (ms < 900 && view && view.phase === 'writing' && view.tellers.includes(view.me) && (!view.myAnswer || ui.edit) && ui.draft.trim() && autoSent !== view.round) { autoSent = view.round; ui.edit = false; act({ t: 'answer', text: ui.draft.trim() }); toast(t('autoSent')); return; }
     if (s <= 5 && s > 0 && s !== lastTickS && view && view.phase === 'writing' && view.tellers.includes(view.me) && !view.myAnswer) { lastTickS = s; snd.play('tick'); }
@@ -1877,7 +1919,7 @@ const handlers = {
   restore() { if (!needName()) return; try { const R = savedRoom().S; me.id = R.hostId; ssSet('bs_id', me.id); hostCreate(R); } catch (e) { toast(t('failed')); } },
   retry() { const f = failInfo; if (f) f.again(); },
   home() {
-    try { sessionStorage.removeItem('bs_joined'); } catch (e) {}
+    try { sessionStorage.removeItem(AS + 'bs_joined'); } catch (e) {}
     leaveNet(); S = null; isHost = false; screen = 'home'; view = null; ui.invited = false; ui.code = '';
     if (!DISCORD && !LOCAL) history.replaceState(null, '', location.pathname + (QS.get('relay') ? '?relay=' + QS.get('relay') : ''));
     render();
@@ -1894,14 +1936,17 @@ const handlers = {
   leave() { ask(isHost ? t('leaveHostQ') : t('leaveQ'), () => handlers.home(), t('leave')); },
   ownRoom() { ui.invited = false; ui.code = ''; if (!DISCORD) history.replaceState(null, '', location.pathname); if (!lsGet('bs_tut')) ui.tut = 0; render(); },
   more() { if (Date.now() < moreUntil) return; moreUntil = Date.now() + 6000; act({ t: 'more' }); render(); setTimeout(render, 6050); },
+  dark(v) { lsSet('bs_dark', v ? '1' : '0'); render(); drawPanel(); },
+  swap() { ui.draft = $('#draft')?.value || ui.draft; act({ t: 'swap' }); },
+  drop() { act({ t: 'drop' }); },
   setOpen() { ui.setOpen = !ui.setOpen; render(); },
   share() { navigator.share({ title: t('title'), text: t('shareText'), url: inviteLink() }).catch(() => {}); },
   results() {
-    const ps = view.players.slice().sort((a, b) => b.score - a.score);
-    const aw = (view.final && view.final.awards || []).map(a => { const [em, name] = t('aw')[a.k]; return em + ' ' + name + ': ' + a.name; });
-    const txt = [t('title') + ' — ' + t('resultsT'), ...ps.map((p, i) => (['🥇', '🥈', '🥉'][i] || i + 1 + '.') + ' ' + p.name + ' — ' + p.score), ...(aw.length ? ['', ...aw] : []), '', (RELAY && !LOCAL ? RELAY.page : location.origin + location.pathname)].join('\n');
+    const aw = (view.final && view.final.awards || []).map(a => t('aw')[a.k][0] + ': ' + a.name);
+    const txt = [t('title') + ' — ' + t('resultsT'), ...ranked().map(p => (['🥇', '🥈', '🥉'][p.place - 1] || p.place + '.') + ' ' + p.name + ' — ' + p.score), ...(aw.length ? ['', ...aw] : []), '', (RELAY && !LOCAL ? RELAY.page : location.origin + location.pathname)].join('\n');
     navigator.clipboard?.writeText(txt).then(() => toast(t('resultsOk')), () => toast(t('failed')));
   },
+
   set(v, b) { act({ t: 'settings', s: { [b.dataset.k]: v } }); },
   pack(v) {
     const p = view.settings.packs.slice(), i = p.indexOf(v);
@@ -1923,7 +1968,6 @@ const handlers = {
   lobby() { act({ t: 'lobby' }); },
   kick(v) { ask(t('kickQ', P(v).name), () => act({ t: 'kick', id: v }), t('kickT')); },
   react(v) { if (Date.now() - lastReact < 250) return; lastReact = Date.now(); act({ t: 'react', e: v }); },
-  tutNext() { ui.tut++; if (ui.tut >= t('tut').length) { ui.tut = -1; lsSet('bs_tut', '1'); } render(); },
   tutSkip() { ui.tut = -1; lsSet('bs_tut', '1'); render(); },
   tutOpen() { ui.panel = null; drawPanel(); ui.tut = 0; render(); },
 };
@@ -1935,11 +1979,11 @@ document.addEventListener('click', e => {
   e.preventDefault();
   const a = b.dataset.act;
   snd.prime();
-  if (a === 'vote') snd.play(b.dataset.v === 'truth' ? 'voteTruth' : 'voteLie'); else if (!['react', 'snd', 'send', 'stay', 'more'].includes(a)) snd.play('click');
+  if (a === 'vote') snd.play(b.dataset.v === 'truth' ? 'voteTruth' : 'voteLie'); else if (!['react', 'snd', 'send', 'stay', 'more', 'poke'].includes(a)) snd.play('click');
   handlers[a]?.(b.dataset.v, b);
 });
 document.addEventListener('input', e => {
-  if (e.target.id === 'vol') { const v = +e.target.value; snd.set(v, v > 0); const i = $('#panel .ic'); if (i) i.textContent = sndIcon(); return; }
+  if (e.target.id === 'vol') { const v = +e.target.value; snd.set(v, v > 0); const i = $('#panel .ic'); if (i) i.innerHTML = sndIcon(); return; }
   const k = e.target.dataset.bind; if (!k) return;
   ui[k] = k === 'code' ? normCode(e.target.value) : e.target.value;
   if (k === 'code' && e.target.value !== ui.code) e.target.value = ui.code;
@@ -1950,7 +1994,7 @@ document.addEventListener('change', e => {
   if (e.target.dataset.commit === 'custom') act({ t: 'settings', s: { custom: ui.custom } }); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && ui.panel) return handlers.closePanel();
-  if (e.key !== 'Enter' || e.shiftKey) return;
+  if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
   if (e.target.id === 'name' || e.target.id === 'code') { e.preventDefault(); (e.target.id === 'code' || ui.code.length === 4) ? handlers.join() : handlers.create(); }
   else if (e.target.id === 'draft') { e.preventDefault(); handlers.send(); }
 });
