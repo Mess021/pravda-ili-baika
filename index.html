@@ -114,7 +114,9 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:16px 8px;margin-top:16px}
 .seats li{position:relative;display:grid;justify-items:center;gap:4px;text-align:center;font-weight:700;font-size:15px;line-height:1.2;align-content:start}
 .seats .face,.free b{width:68px;height:68px}.seats i,.nm i,.side i{font-style:normal;font-weight:600;color:var(--soft);font-size:14px}
-.free b{border-radius:50%;border:3px dashed var(--soft);opacity:.7}.free span{color:var(--soft);font-weight:600;font-size:14px}
+.free b{border-radius:50%;border:3px dashed var(--soft);display:grid;place-items:center;font-size:30px;font-weight:600;line-height:1;color:var(--soft)}.free span{color:var(--soft);font-weight:600;font-size:14px}.free button{display:grid;justify-items:center;gap:4px;width:100%;line-height:1.2}.free button:hover b{border-style:solid}.more{margin-top:4px}
+/* телефон: комната, настройки, кнопка внизу. Настройки раскрыты: кнопка не висит поверх них */
+.lob{grid-template-rows:auto auto 1fr}.left{display:contents}.left .dock{order:3;align-self:end}.lob .opts{order:2}.lob.open .dock{position:static}
 .off .face{opacity:.55}
 .kick{position:absolute;top:-10px;left:50%;margin-left:16px;width:44px;height:44px;display:grid;place-items:center}.kick .i{width:26px;height:26px;padding:5px;border-radius:50%;background:var(--btn);color:var(--btnfg);stroke-width:3.5}
 .opts{display:grid;gap:16px;align-self:start}.head{display:flex;gap:12px;align-items:flex-start}.head .btn{flex:none}.head p{color:var(--soft);font-size:15px;margin-top:4px}.head .hot{color:var(--lie);font-weight:800}.night .head .hot{color:#ff8a9b}
@@ -214,7 +216,8 @@ section .stories{margin-top:14px}
 @media(min-width:700px){.how{grid-template-columns:1fr 1fr;gap:20px 28px}.sheet .how{grid-template-columns:1fr}.stories{grid-template-columns:1fr 1fr}.bubble p{font-size:22px}.paper{padding:26px}.after{padding:22px 26px}}
 @media(min-width:1000px){
   #app{padding-inline:32px}
-  .cols{grid-template-columns:1.150fr 1fr;gap:64px;align-items:center;align-content:center;padding:10px 0 30px}.lob{align-items:start;align-content:start;padding-top:24px}
+  .cols{grid-template-columns:1.150fr 1fr;gap:64px;align-items:center;align-content:center;padding:10px 0 30px}.lob{align-items:start;align-content:start;padding-top:24px;grid-template-rows:none}
+  .left{display:grid;gap:8px;position:sticky;top:16px}.left .dock,.lob.open .dock{position:sticky;margin:0;max-width:520px}
   .hero{padding:0}.big{width:min(100%,430px)}.mid .big{width:330px}.logo{font-size:clamp(58px,6.6vw,84px)}.pitch{font-size:19px}.sub{font-size:28px}
   .rules{border-top:2.5px solid var(--hair);padding-top:28px}.rules .how{grid-template-columns:repeat(4,1fr);gap:24px}.rules .how li{align-items:flex-start}
   .play{grid-template-columns:minmax(0,1fr) 290px;gap:48px;align-items:start}.play main{max-width:none;min-height:calc(100dvh - 64px)}
@@ -591,7 +594,7 @@ const T = {
     netFailT: 'Не получилось подключиться', netFailHost: 'Сервер игры не отвечает. Проверь интернет и попробуй ещё раз.', netFailJoin: c => `До комнаты ${c} не достучаться: мешает сеть, а не код. Что обычно помогает:`, netTips: ['другая сеть: Wi‑Fi вместо мобильного интернета или наоборот', 'если включён VPN, переподключи его или выбери другую страну', 'попроси ведущего проверить, что его вкладка с игрой открыта'], retry: 'Попробовать ещё раз', toHome: 'На главную',
     hostLost: 'Связь с сервером пропала, подключаемся снова. Не закрывай вкладку.', lost: 'Связь с ведущим пропала, подключаемся снова…', otherTab: 'Комната открыта в другой вкладке, играй там', roomFull: 'В комнате нет мест', noHost: 'Нет связи с ведущим', kicked: 'Тебя убрали из комнаты', failed: 'Не вышло',
     roomCode: 'Код комнаты', invite: 'Скопировать ссылку', share: 'Позвать друзей', shareText: 'Заходи играть в «Да Ладно?!»', copied: 'Ссылка скопирована, отправь её друзьям',
-    inRoom: n => `${n} ${pluralRu(n, 'игрок', 'игрока', 'игроков')} в комнате`, freeSeat: 'место для друга', hostTag: 'ведущий', youTag: 'ты', kickQ: n => `Убрать ${n} из комнаты?`, kickT: 'Убрать',
+    inRoom: n => `${n} ${pluralRu(n, 'игрок', 'игрока', 'игроков')} в комнате`, freeSeat: 'позвать ещё', seatsNote: 'Можно втроём, вчетвером или больше', hostTag: 'ведущий', youTag: 'ты', kickQ: n => `Убрать ${n} из комнаты?`, kickT: 'Убрать',
     start: 'Начать игру', waitMore: 'Ждём друзей', minToStart: 'Отправь друзьям ссылку. Нужен хотя бы ещё один игрок.', best3: 'Можно начинать, но втроём и больше веселее.', waitHost: 'Ведущий скоро начнёт',
     settings: 'Настройки игры', byHost: 'Выбирает ведущий', topics: 'Темы', qlang: 'Язык тем', rounds: 'Раунды', roundsN: n => `${n} ${pluralRu(n, 'раунд', 'раунда', 'раундов')}`,
     tellers: 'Рассказчиков за раунд', auto: 'Авто', all: 'Все', tellersNote: 'Авто: до 4 игроков рассказывают все, в компании побольше трое или четверо. Остальные слушают и голосуют.',
@@ -667,7 +670,7 @@ const T = {
     netFailT: 'Could not connect', netFailHost: 'The game server is not responding. Check your internet and try again.', netFailJoin: c => `Could not reach room ${c}. The network is in the way, not the code. What usually helps:`, netTips: ['another network: Wi‑Fi instead of mobile data, or the other way round', 'if you use a VPN, reconnect it or pick another country', 'ask the host to check that their game tab is open'], retry: 'Try again', toHome: 'Home',
     hostLost: 'Lost the server, reconnecting. Keep this tab open.', lost: 'Lost the host, reconnecting…', otherTab: 'This room is open in another tab, play there', roomFull: 'The room is full', noHost: 'No connection to the host', kicked: 'You were removed from the room', failed: 'That did not work',
     roomCode: 'Room code', invite: 'Copy the link', share: 'Invite friends', shareText: 'Come play O RLY?!', copied: 'Link copied, send it to your friends',
-    inRoom: n => `${n} player${n === 1 ? '' : 's'} in the room`, freeSeat: 'seat for a friend', hostTag: 'host', youTag: 'you', kickQ: n => `Remove ${n} from the room?`, kickT: 'Remove',
+    inRoom: n => `${n} player${n === 1 ? '' : 's'} in the room`, freeSeat: 'invite more', seatsNote: 'Three, four or more can play', hostTag: 'host', youTag: 'you', kickQ: n => `Remove ${n} from the room?`, kickT: 'Remove',
     start: 'Start the game', waitMore: 'Waiting for friends', minToStart: 'Send the link to your friends. You need at least one more player.', best3: 'You can start, but it is more fun with 3 or more.', waitHost: 'The host will start soon',
     settings: 'Game settings', byHost: 'Chosen by the host', topics: 'Topics', qlang: 'Topic language', rounds: 'Rounds', roundsN: n => `${n} round${n === 1 ? '' : 's'}`,
     tellers: 'Storytellers per round', auto: 'Auto', all: 'All', tellersNote: 'Auto: with up to 4 players everyone tells a story, in bigger groups three or four do. The rest listen and vote.',
@@ -1946,13 +1949,15 @@ function lobbyView() {
   const linkable = location.protocol.startsWith('http') && !DISCORD, canShare = navigator.share && window.matchMedia && matchMedia('(pointer: coarse)').matches;
   const inv = main => !linkable ? '' : canShare ? `<button class="btn ${main ? 'main' : 'line'}" data-act="share">${t('share')}</button>` : `<button class="btn ${main ? 'main' : 'line'}" data-act="copy">${ic('link')}${t('invite')}</button>`;
   const alone = host && n < 2;
-  return `${langSw()}<div class="cols lob"><div class="room">
+  return `${langSw()}<div class="cols lob${ui.setOpen && host ? ' open' : ''}"><div class="left"><div class="room">
     <p class="k">${t('roomCode')}</p>
     <div class="code disp" aria-label="${esc(v.code)}">${[...v.code].map(c => `<b>${esc(c)}</b>`).join('')}</div>
     ${linkable && !alone ? `<div class="invite">${inv(false)}${canShare ? `<button class="btn line sq" data-act="copy" aria-label="${t('invite')}" title="${t('invite')}">${ic('link')}</button>` : ''}</div>` : ''}
     <h2 class="disp h3">${t('inRoom', n)}</h2>
-    <ul class="seats">${v.players.map(p => `<li class="${p.on ? '' : 'off'}">${face(p.on ? (p.id === v.hostId ? 'hm' : ['ok', 'wow', 'ha', 'sly'][hashStr(p.id) % 4]) : 'off', p.color)}<span>${esc(p.name)}</span>${p.id === v.hostId ? `<i>${t('hostTag')}</i>` : p.id === v.me ? `<i>${t('youTag')}</i>` : !p.on ? `<i>${t('left')}</i>` : ''}${host && p.id !== v.hostId ? `<button class="kick" data-act="kick" data-v="${esc(p.id)}" title="${t('kickT')}" aria-label="${esc(t('kickQ', p.name))}">${ic('x')}</button>` : ''}</li>`).join('')}${v.players.length < 3 ? Array.from({ length: 3 - v.players.length }, () => `<li class="free"><b></b><span>${t('freeSeat')}</span></li>`).join('') : ''}</ul>
+    <p class="k more">${t('seatsNote')}</p>
+    <ul class="seats">${v.players.map(p => `<li class="${p.on ? '' : 'off'}">${face(p.on ? (p.id === v.hostId ? 'hm' : ['ok', 'wow', 'ha', 'sly'][hashStr(p.id) % 4]) : 'off', p.color)}<span>${esc(p.name)}</span>${p.id === v.hostId ? `<i>${t('hostTag')}</i>` : p.id === v.me ? `<i>${t('youTag')}</i>` : !p.on ? `<i>${t('left')}</i>` : ''}${host && p.id !== v.hostId ? `<button class="kick" data-act="kick" data-v="${esc(p.id)}" title="${t('kickT')}" aria-label="${esc(t('kickQ', p.name))}">${ic('x')}</button>` : ''}</li>`).join('')}${v.players.length < 24 ? `<li class="free">${linkable ? `<button data-act="${canShare ? 'share' : 'copy'}"><b>+</b><span>${t('freeSeat')}</span></button>` : `<b>+</b><span>${t('freeSeat')}</span>`}</li>` : ''}</ul>
   </div>
+  ${dock(host ? (alone ? `<p>${t('minToStart')}</p>${inv(true) || `<button class="btn main" disabled>${t('waitMore')}</button>`}` : `${n < 3 ? `<p>${t('best3')}</p>` : ''}<button class="btn main" data-act="start">${t('start')}</button>`) : `<p class="wait">${t('waitHost')}</p>`, false)}</div>
   <div class="paper opts">
     <div class="head"><div class="grow"><h2 class="disp h4">${t('settings')}</h2><p>${esc(sum)}</p>${s.packs.includes('spicy') ? `<p class="hot">${t('spicyOn')}</p>` : ''}${host ? '' : `<p class="soft">${t('byHost')}</p>`}</div>
     ${host ? `<button class="btn line sm" data-act="setOpen" aria-expanded="${ui.setOpen}">${ui.setOpen ? t('hide') : t('change')}</button>` : ''}</div>
@@ -1964,8 +1969,7 @@ function lobbyView() {
     <div class="opt"><span>${t('qlang')}</span><div class="seg">${ch('qlang', 'ru', 'Русский')}${ch('qlang', 'en', 'English')}</div></div>
     <div class="opt"><label for="custom">${t('custom')}</label><textarea id="custom" data-bind="custom" data-commit="custom" rows="3" placeholder="${esc(t('customPh'))}">${esc(ui.custom)}</textarea><small>${t('customNote')}</small></div>` : ''}
     <button class="btn text" data-act="tutOpen">${t('howT')}</button>
-  </div></div>
-  ${dock(host ? (alone ? `<p>${t('minToStart')}</p>${inv(true) || `<button class="btn main" disabled>${t('waitMore')}</button>`}` : `${n < 3 ? `<p>${t('best3')}</p>` : ''}<button class="btn main" data-act="start">${t('start')}</button>`) : `<p class="wait">${t('waitHost')}</p>`, false)}`;
+  </div></div>`;
 }
 
 // поле истории с кнопкой микрофона: одно и то же в раунде и на экране пробы
