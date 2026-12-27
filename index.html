@@ -172,6 +172,11 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .bubble.long p{font-size:17px!important}
 .rec{display:grid;gap:14px;justify-items:center;text-align:center}.rec .big{width:220px;--lid:#f2b200;--brow:var(--pfg)}.rec .t{font-size:28px;font-variant-numeric:tabular-nums}
 .meter{width:100%;height:16px;border-radius:8px;background:var(--well);overflow:hidden}.meter i{display:block;height:100%;width:0;border-radius:8px;background:var(--lie);transition:width .08s linear}
+.mics{display:grid;gap:6px}.mics label{font-size:14px;font-weight:700;color:var(--psoft)}
+.mics select{width:100%;min-height:48px;padding:0 40px 0 14px;border:0;border-radius:13px;font:inherit;font-weight:700;color:var(--pfg);text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background:var(--well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/12px}
+.heard{min-height:22px;font-weight:700;font-size:15px;margin-top:-8px}.heard[data-s=dead]{color:var(--lie)}.recbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.recbar b{font-size:22px;font-variant-numeric:tabular-nums}
+.said{min-height:112px;max-height:30vh;overflow:auto;background:var(--well);border-radius:16px;padding:14px;font-size:18px;font-weight:600;line-height:1.4}.said.empty{color:var(--psoft)}
+.sheet .tip a{color:inherit;font:inherit;font-weight:700;text-decoration:underline;padding:4px 0;min-height:0}.left2:empty{display:none}
 .left2{color:var(--psoft);font-weight:600}.sheet .err{font-weight:600}
 /* счёт и финал */
 .narrow{width:100%;max-width:680px;margin:0 auto;padding-top:8px}.wide{width:100%;padding-top:8px;display:grid;gap:18px;align-content:start}
@@ -592,9 +597,11 @@ const T = {
     sent: 'История отправлена', edit: 'Исправить', waitOthers: 'Пока остальные пишут, продумай детали. Тебя будут расспрашивать.',
     tryT: 'Проба голосового ввода', tryP: 'Расскажи короткую историю на тему ниже. Её никто не увидит.', tryGo: 'На главную',
     micB: 'Наговорить', micMore: 'Наговорить ещё', micT: 'Выключи микрофон в звонке', micW: 'Иначе друзья услышат историю раньше времени. Сама игра выключить его не может.', micKey: k => `В Discord открой окно и нажми ${k}. В другой программе нажми значок микрофона.`, micTap: 'В Discord и любой другой программе нажми значок микрофона.',
-    micGo: 'Выключил, записать', micSrv: 'Речь распознаёт сервер игры на Cloudflare. Запись не сохраняется.', micLoc: 'Речь распознаёт твой браузер. Он может отправлять звук своему разработчику, например Google или Apple.',
-    micRec: 'Говори, я записываю', micLeft: s => `осталось ${s} с`, micStop: 'Готово', micWait: 'Превращаем в текст…', micBack: 'Проверь текст и включи микрофон в звонке обратно', micBack2: 'Микрофон в звонке уже включён?', micAsk: 'Разреши доступ к микрофону в окне браузера', micErr: 'Не получилось',
-    micE: { deny: 'Браузер не пускает к микрофону. Разреши доступ в настройках сайта (значок слева от адреса) и попробуй ещё раз.', none: 'Микрофон не нашёлся или его заняла другая программа.', quiet: 'Ничего не слышно. Возможно, выключен сам микрофон, а не звонок.', empty: 'Не удалось разобрать слова. Попробуй ещё раз, поближе к микрофону.', limit: 'На сегодня бесплатное распознавание закончилось. Историю можно напечатать.', net: 'Сервер не ответил. Попробуй ещё раз или напечатай.' }, micAgain: 'Ещё раз', micType: 'Напечатаю', micCut: 'Получилось длинно, конец не поместился',
+    micOn: 'Включить микрофон в игре', micGo: 'Выключил, записать', micSrv: 'Речь распознаёт сервер игры на Cloudflare. Запись не сохраняется.',
+    micSel: 'Микрофон для игры', micNo: 'Микрофон', micN: { say: 'Скажи что-нибудь, полоска должна двигаться', ok: 'Слышу тебя', dead: 'Не слышу тебя. Выбери другой микрофон в списке', still: 'Тихо. Говори, я слушаю' }, micSay: 'Слова появятся здесь через несколько секунд',
+    micHelp: 'Не помогло? Нажми значок слева от адреса сайта: там доступ к микрофону.', micHelpG: 'Справка Google о микрофоне в Chrome', micLoc: 'Речь распознаёт твой браузер. Он может отправлять звук своему разработчику, например Google или Apple.',
+    micRec: 'Говори, записываю', micLeft: s => `осталось ${s} с`, micStop: 'Готово', micWait: 'Превращаем в текст…', micBack: 'Проверь текст и включи микрофон в звонке обратно', micBack2: 'Микрофон в звонке уже включён?', micAsk: 'Разреши доступ к микрофону в окне браузера', micErr: 'Не получилось',
+    micE: { deny: 'Браузер не пускает к микрофону. Разреши доступ и попробуй ещё раз.', none: 'Микрофон не нашёлся или его заняла другая программа.', quiet: 'Ничего не слышно. Нажми «Ещё раз» и выбери другой микрофон.', empty: 'Не удалось разобрать слова. Попробуй ещё раз, поближе к микрофону.', limit: 'На сегодня бесплатное распознавание закончилось. Историю можно напечатать.', off: 'Распознавание сейчас не работает. Историю можно напечатать.', net: 'Сервер не ответил. Попробуй ещё раз или напечатай.' }, micAgain: 'Ещё раз', micType: 'Напечатаю', micCut: 'Получилось длинно, конец не поместился',
     judge: 'В этом раунде ты слушаешь', judgeHint: 'Рассказчики пишут истории. А с тобой такое было? Обсудите вслух.',
     writing: 'пишет', ready: 'готово', away: 'не в сети', reroll: 'Сменить тему всем', skip: 'Не ждать остальных', hostChangedQ: 'Ведущий сменил тему', nobodyWrote: 'Никто не успел написать, раунд прошёл без историй', missed: n => `Не успели написать: ${n}`,
     telling: 'рассказывает', askTip: 'Спроси:', more: 'И что было дальше?',
@@ -660,9 +667,11 @@ const T = {
     sent: 'Story sent', edit: 'Edit', waitOthers: 'While the others write, think through the details. They will question you.',
     tryT: 'Voice input test', tryP: 'Tell a short story on the topic below. Nobody else will see it.', tryGo: 'Home',
     micB: 'Say it instead', micMore: 'Say more', micT: 'Mute yourself on the call', micW: 'Otherwise your friends will hear the story too early. The game cannot mute the call for you.', micKey: k => `In Discord, open its window and press ${k}. In any other app, click the microphone icon.`, micTap: 'In Discord or any other app, tap the microphone icon.',
-    micGo: 'I am muted, record', micSrv: 'The game server on Cloudflare turns speech into text. The recording is not stored.', micLoc: 'Your browser turns speech into text. It may send the audio to its maker, such as Google or Apple.',
+    micOn: 'Turn on the microphone here', micGo: 'I am muted, record', micSrv: 'The game server on Cloudflare turns speech into text. The recording is not stored.',
+    micSel: 'Microphone for the game', micNo: 'Microphone', micN: { say: 'Say something, the bar should move', ok: 'I can hear you', dead: 'I cannot hear you. Pick another microphone from the list', still: 'It is quiet. Go on, I am listening' }, micSay: 'Your words will appear here in a few seconds',
+    micHelp: 'Still nothing? Click the icon to the left of the site address: microphone access is there.', micHelpG: 'Google help on the microphone in Chrome', micLoc: 'Your browser turns speech into text. It may send the audio to its maker, such as Google or Apple.',
     micRec: 'Speak, I am recording', micLeft: s => `${s} s left`, micStop: 'Done', micWait: 'Turning it into text…', micBack: 'Check the text and unmute yourself on the call', micBack2: 'Are you unmuted on the call?', micAsk: 'Allow the microphone in the browser window', micErr: 'That did not work',
-    micE: { deny: 'The browser is blocking the microphone. Allow it in the site settings (the icon next to the address) and try again.', none: 'No microphone was found, or another app is using it.', quiet: 'There is no sound. The microphone itself may be off, not just the call.', empty: 'Could not make out any words. Try again, closer to the microphone.', limit: 'The free speech recognition is used up for today. You can type the story.', net: 'The server did not answer. Try again or type it.' }, micAgain: 'Try again', micType: 'I will type', micCut: 'That was long, the end did not fit',
+    micE: { deny: 'The browser is blocking the microphone. Allow it and try again.', none: 'No microphone was found, or another app is using it.', quiet: 'There is no sound. Try again and pick another microphone.', empty: 'Could not make out any words. Try again, closer to the microphone.', limit: 'The free speech recognition is used up for today. You can type the story.', off: 'Speech recognition is not working right now. You can type the story.', net: 'The server did not answer. Try again or type it.' }, micAgain: 'Try again', micType: 'I will type', micCut: 'That was long, the end did not fit',
     judge: 'You are listening this round', judgeHint: 'The storytellers are writing. Has this ever happened to you? Talk about it.',
     writing: 'writing', ready: 'ready', away: 'offline', reroll: 'New topic for everyone', skip: 'Stop waiting', hostChangedQ: 'The host changed the topic', nobodyWrote: 'Nobody finished in time, so this round had no stories', missed: n => `Did not finish in time: ${n}`,
     telling: 'is telling a story', askTip: 'Ask:', more: 'And then what?!',
@@ -1948,7 +1957,7 @@ setInterval(tick, 250);
    или кончился бесплатный лимит, распознавание самого браузера. */
 const STORY = 500;                       // сколько знаков в истории
 const Mic = {
-  MAX: 40, on: false, step: '', err: '', srv: false, dry: 0, waitKey: null,
+  MAX: 40, on: false, step: '', err: '', srv: false, dry: 0, bad: 0, waitKey: null,
   open: QS.has('voice') || lsGet('bs_voice') === '1', // пока пробуем: видно только по ссылке с ?voice
   SR: window.SpeechRecognition || window.webkitSpeechRecognition,
   mode() {
@@ -1959,38 +1968,104 @@ const Mic = {
   lang() { return view && view.settings && view.settings.qlang || ui.lang; }, // говорят на языке комнаты, даже если кнопки у игрока на другом
   able() { return this.open && !!this.mode(); },
   hold(on) { if (this.on === on) return; this.on = on; snd.hush = on; dispatchEvent(new CustomEvent('orly-mic', { detail: { on } })); },
-  go(step, err = '') { this.step = step; this.err = err; ui.panel = 'mic'; drawPanel(); },
+  go(step, err = '') { this.step = step; this.err = err; ui.panel = 'mic'; drawPanel(); this.paint(); },
+  list() {
+    const run = this.run; if (!run || !run.stream) return '';
+    const l = (run.devs || []).map((d, i) => `<option value="${esc(d.deviceId)}"${d.deviceId === run.dev ? ' selected' : ''}>${esc(d.label || t('micNo') + ' ' + (i + 1))}</option>`).join('');
+    return `<div class="mics"><label for="micsel">${t('micSel')}</label><select id="micsel">${l || `<option>${t('micNo')} 1</option>`}</select></div><div class="meter"><i id="micv"></i></div><p class="heard" id="micn" aria-live="polite"></p>`;
+  },
+  // пути в меню браузеров меняются, поэтому говорим только о том, что стоит на месте, а подробности всегда свежие у самого Google
+  help() {
+    const ua = navigator.userAgent, own = /Chrome\//.test(ua) && !/Edg|OPR|YaBrowser/.test(ua);
+    return `<p class="tip">${t('micHelp')}${own ? ` <a href="https://support.google.com/chrome/answer/2693767?hl=${ui.lang}" target="_blank" rel="noopener">${t('micHelpG')}</a>` : ''}</p>`;
+  },
   html() {
-    const s = this.step, box = x => `<div class="ov"><div class="sheet" role="dialog" aria-modal="true">${x}</div></div>`;
+    const s = this.step, srv = this.mode() === 'server', box = x => `<div class="ov"><div class="sheet" role="dialog" aria-modal="true">${x}</div></div>`;
     const no = `<button class="btn line" data-act="micNo">${t('cancel')}</button>`;
-    if (s === 'warn') {
+    if (s === 'warn' || s === 'tune') {
       const desk = !(window.matchMedia && matchMedia('(pointer: coarse)').matches), mac = /Mac/.test(navigator.platform || '');
-      return box(`<h2 class="disp h3">${t('micT')}</h2><p>${t('micW')}</p><p><b>${desk ? t('micKey', mac ? '⌘ + Shift + M' : 'Ctrl + Shift + M') : t('micTap')}</b></p><button class="btn main" data-act="micGo">${ic('mic')}${t('micGo')}</button>${no}<p class="tip">${t(this.mode() === 'server' ? 'micSrv' : 'micLoc')}</p>`);
+      return box(`<h2 class="disp h3">${t('micT')}</h2><p>${t('micW')} <b>${desk ? t('micKey', mac ? '⌘ + Shift + M' : 'Ctrl + Shift + M') : t('micTap')}</b></p>${this.list()}<div id="mich" hidden>${this.help()}</div><button class="btn main" data-act="${s === 'tune' || !srv ? 'micGo' : 'micOn'}">${ic('mic')}${t(s === 'tune' || !srv ? 'micGo' : 'micOn')}</button>${no}<p class="tip">${t(srv ? 'micSrv' : 'micLoc')}</p>`);
     }
     if (s === 'ask') return box(`<div class="rec">${big('look')}<h2 class="disp h3">${t('micAsk')}</h2></div>${no}`);
-    if (s === 'rec') return box(`<div class="rec">${big('wow')}<h2 class="disp h3">${t('micRec')}</h2><b class="disp t" id="mict">0:00</b><div class="meter"><i id="micv"></i></div><span class="left2" id="micl"></span></div><button class="btn main" data-act="micStop">${t('micStop')}</button>${no}`);
+    if (s === 'rec') return box(`<div class="recbar"><h2 class="disp h3">${t('micRec')}</h2><b class="disp" id="mict">0:00</b></div><div class="said" id="mics" aria-live="off"></div>${this.list() || '<div class="meter"><i id="micv"></i></div>'}<div id="mich" hidden>${this.help()}</div><span class="left2" id="micl"></span><button class="btn main" data-act="micStop">${t('micStop')}</button>${no}`);
     if (s === 'wait') return box(`<div class="rec">${big('look')}<h2 class="disp h3">${t('micWait')}</h2></div>${no}`);
-    return box(`<h2 class="disp h3">${t('micErr')}</h2><p class="err">${t('micE')[this.err] || t('micE').net}</p>${this.err === 'limit' && !this.mode() ? '' : `<button class="btn main" data-act="micGo">${t('micAgain')}</button>`}<button class="btn line" data-act="micNo">${t('micType')}</button>`);
+    return box(`<h2 class="disp h3">${t('micErr')}</h2><p class="err">${t('micE')[this.err] || t('micE').net}</p>${/deny|none|quiet/.test(this.err) ? this.help() : ''}${!this.mode() ? '' : `<button class="btn main" data-act="mic">${t('micAgain')}</button>`}<button class="btn line" data-act="micNo">${t('micType')}</button>`);
+  },
+  // что меняется каждую секунду, рисуем в готовую панель, чтобы не сбивать список микрофонов
+  paint() {
+    const run = this.run; if (!run) return;
+    const n = $('#micn'), w = $('#mics'), h = $('#mich');
+    if (w) { const x = run.words || ''; if (w.textContent !== x || !x) { w.textContent = x || t('micSay'); w.classList.toggle('empty', !x); w.scrollTop = w.scrollHeight; } }
+    if (!n) return;
+    const from = this.step === 'rec' ? Math.max(run.t0, run.at) : run.at, quiet = Date.now() - from > 3000 && !(run.loud > from);
+    const s = quiet ? (this.step === 'rec' && run.ok ? 'still' : 'dead') : run.loud > from ? 'ok' : this.step === 'rec' ? '' : 'say';
+    if (n.dataset.s !== s) { n.dataset.s = s; n.textContent = s ? t('micN')[s] : ''; if (h) h.hidden = s !== 'dead'; }
+  },
+  // нажали «Наговорить»: сначала предупреждение, а если доступ уже есть, то сразу список микрофонов и полоска
+  async begin() {
+    this.cancel(); this.go('warn');
+    if (this.mode() !== 'server') return;
+    let st = ''; try { st = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (e) {}
+    if (st === 'granted' && this.step === 'warn' && !this.run) this.tune();
+  },
+  grab(id) { return navigator.mediaDevices.getUserMedia({ audio: { ...(id ? { deviceId: { exact: id } } : {}), echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); },
+  async devs(run) {
+    try { run.devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId !== 'communications'); } catch (e) { run.devs = []; }
+    const tr = run.stream.getAudioTracks()[0], id = tr && tr.getSettings && tr.getSettings().deviceId;
+    run.dev = run.devs.some(d => d.deviceId === run.want) ? run.want : id || '';
   },
   // разрешение просим только здесь, после нажатия
-  async start() {
-    const run = this.run = {}, mode = this.mode(), live = () => this.run === run;
-    if (!mode) return this.go('err', 'net');
-    this.hold(true); this.go('ask');
-    if (mode === 'browser') return this.listen(run, live);
-    try { run.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
-    catch (e) { if (live()) this.fail(/NotAllowed|Security/.test(e.name) ? 'deny' : 'none'); return; }
-    if (!live()) return this.free(run);
-    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x));
-    const parts = [];
+  async tune() {
+    if (this.step !== 'warn') return;
+    const run = this.run = { words: '' }, live = () => this.run === run;
+    const tm = setTimeout(() => { if (live()) this.go('ask'); }, 350);
+    try { run.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    run.want = lsGet('bs_mic') || '';
     try {
-      run.rec = new MediaRecorder(run.stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 48000 });
+      try { run.stream = await this.grab(run.want); }
+      catch (e) { if (!run.want || /NotAllowed|Security/.test(e.name)) throw e; run.want = ''; run.stream = await this.grab(''); } // запомненный микрофон отключили
+    } catch (e) { clearTimeout(tm); if (live()) this.fail(/NotAllowed|Security/.test(e.name) ? 'deny' : 'none'); else this.free(run); return; }
+    clearTimeout(tm);
+    await this.devs(run);
+    if (!live()) return this.free(run);
+    this.wire(run); this.level(run); this.go('tune');
+    try { run.plug = async () => { if (live()) { await this.devs(run); if (live() && $('#micsel') && this.step !== 'wait') this.go(this.step); } }; navigator.mediaDevices.addEventListener('devicechange', run.plug); } catch (e) {}
+  },
+  // все микрофоны идут через один узел, поэтому сменить микрофон можно прямо во время записи
+  wire(run) {
+    run.at = Date.now(); run.loud = 0; run.ok = false;
+    try {
+      const c = run.ctx; if (c.state === 'suspended') c.resume();
+      if (!run.dst) { run.dst = c.createMediaStreamDestination(); run.an = c.createAnalyser(); run.an.fftSize = 1024; run.an.connect(run.dst); }
+      if (run.src) run.src.disconnect();
+      run.src = c.createMediaStreamSource(run.stream); run.src.connect(run.an);
+    } catch (e) { run.dst = null; }
+  },
+  async pick(id) {
+    const run = this.run; if (!run || !run.stream) return;
+    let s; try { s = await this.grab(id); } catch (e) { if (this.run === run) { toast(t('micE').none); this.go(this.step); } return; }
+    if (this.run !== run) return s.getTracks().forEach(x => x.stop());
+    run.stream.getTracks().forEach(x => x.stop()); run.stream = s; run.want = run.dev = id; lsSet('bs_mic', id);
+    this.wire(run); this.paint();
+  },
+  async start() {
+    const mode = this.mode(); if (!mode) return this.go('err', 'net');
+    if (mode === 'browser') { this.free(this.run); const run = this.run = {}; this.hold(true); this.go('ask'); return this.listen(run, () => this.run === run); }
+    const run = this.run, live = () => this.run === run; if (!run || !run.stream || run.rec) return;
+    this.hold(true);
+    if (run.ctx && run.ctx.state !== 'running') { try { await Promise.race([run.ctx.resume(), new Promise(r => setTimeout(r, 400))]); } catch (e) {} if (!live()) return; }
+    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x)), parts = [];
+    const from = run.dst && run.ctx.state === 'running' ? run.dst.stream : run.stream;
+    try {
+      run.rec = new MediaRecorder(from, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 64000 });
       run.rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
-      run.rec.onstop = () => { this.free(run); if (live() && run.send) this.send(new Blob(parts, { type: run.rec.mimeType }), live); };
+      run.rec.onstop = () => { this.free(run); if (live() && run.send) this.send(new Blob(parts, { type: run.rec.mimeType }), run, live); };
       run.rec.start(500);
-    } catch (e) { this.free(run); return this.fail('none'); }
-    this.level(run);
+    } catch (e) { return this.fail('none'); }
+    run.ok = run.loud > 0;
     this.clock(run, live);
+    this.pieces(run, live);
+    this.paint();
   },
   clock(run, live) {
     run.t0 = Date.now(); this.go('rec');
@@ -1999,32 +2074,60 @@ const Mic = {
       const s = (Date.now() - run.t0) / 1000, a = $('#mict'), b = $('#micl'), left = Math.max(0, Math.ceil(this.MAX - s));
       if (a) a.textContent = '0:' + String(Math.floor(s)).padStart(2, '0');
       if (b) b.textContent = left <= 15 ? t('micLeft', left) : '';
+      this.paint();
       // конец записи или до конца раунда остались секунды: успеваем превратить сказанное в текст
       if (s >= this.MAX || (view && view.deadline && view.deadline - (Date.now() + clockOffset) < 7000)) this.stop();
     };
     run.timer = setInterval(tick, 200); tick();
   },
-  // полоска громкости: видно, что микрофон слышит
+  // полоска громкости: видно, что микрофон слышит, ещё до рассказа
   level(run) {
-    try {
-      const c = run.ctx = new (window.AudioContext || window.webkitAudioContext)(), an = c.createAnalyser(), d = new Uint8Array(an.fftSize = 512);
-      c.createMediaStreamSource(run.stream).connect(an);
-      run.lev = setInterval(() => { an.getByteTimeDomainData(d); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x - 128)); const el = $('#micv'); if (el) el.style.width = Math.min(100, Math.round(Math.sqrt(m / 128) * 115)) + '%'; }, 90);
-    } catch (e) {}
+    const d = new Uint8Array(1024);
+    run.lev = setInterval(() => {
+      if (!run.dst) return;
+      run.an.getByteTimeDomainData(d); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x - 128)); m /= 128;
+      if (m > .035) run.loud = Date.now();
+      const el = $('#micv'); if (el) el.style.width = (m < .012 ? 0 : Math.min(100, Math.round(Math.sqrt(m) * 115))) + '%';
+      if (this.step === 'tune') this.paint();
+    }, 90);
+  },
+  // слова на лету: пока человек говорит, режем рассказ на паузах и отправляем кусками. Звук берём с того же микрофона, что выбран в игре
+  // (распознавание самого Chrome так не умеет: оно слушает только микрофон из настроек браузера). В конце всё заменит чистовой текст
+  pieces(run, live) {
+    if (!run.dst || run.node) return;
+    let buf = [], n = 0, hush = 0, any = false, stop = false; const c = run.ctx, rate = c.sampleRate;
+    try { run.node = c.createScriptProcessor(4096, 1, 1); } catch (e) { return; }
+    run.node.onaudioprocess = e => {
+      if (stop || !live() || this.step !== 'rec') return;
+      const x = new Float32Array(e.inputBuffer.getChannelData(0)); let m = 0; for (const v of x) m = Math.max(m, Math.abs(v));
+      if (m > .035) { hush = 0; any = true; } else hush += x.length;
+      if (!any && n > rate) { n -= buf.shift().length; } // тишину в начале куска не копим
+      buf.push(x); n += x.length;
+      if (!any || n < rate * 2.2 || (hush < rate * .25 && n < rate * 5.5)) return;
+      const all = new Float32Array(n); let o = 0; for (const q of buf) { all.set(q, o); o += q.length; } buf = []; n = 0; any = false;
+      this.ask(this.pack([all], rate), run, true).then(r => { if (!live()) return; if (r.error) stop = r.error !== 'busy'; else if (r.text) { run.words = (run.words + ' ' + this.clean(r.text)).trim(); this.paint(); } }).catch(() => { stop = true; });
+    };
+    run.an.connect(run.node); run.node.connect(c.destination); // на выход идёт тишина, без него узел не работает
   },
   stop() {
     const run = this.run; if (!run || this.step !== 'rec') return;
     if (Date.now() - run.t0 < 700) return;
     clearInterval(run.timer); this.go('wait');
-    if (run.sr) { run.done = true; try { run.sr.stop(); } catch (e) {} setTimeout(() => run.end && run.end(), 1500); return; }
+    if (run.end) { run.done = true; try { run.sr.stop(); } catch (e) {} setTimeout(() => run.end && run.end(), 1500); return; }
     run.send = true; try { run.rec.stop(); } catch (e) { this.fail('net'); }
   },
-  free(run) { if (!run) return; clearInterval(run.timer); clearInterval(run.lev); try { run.stream && run.stream.getTracks().forEach(x => x.stop()); } catch (e) {} try { run.ctx && run.ctx.close(); } catch (e) {} },
+  free(run) {
+    if (!run) return; clearInterval(run.timer); clearInterval(run.lev);
+    if (run.plug) try { navigator.mediaDevices.removeEventListener('devicechange', run.plug); } catch (e) {}
+    try { run.node && (run.node.onaudioprocess = null, run.node.disconnect()); } catch (e) {}
+    try { run.stream && run.stream.getTracks().forEach(x => x.stop()); } catch (e) {} run.stream = null;
+    try { run.ctx && run.ctx.state !== 'closed' && run.ctx.close().catch(() => {}); } catch (e) {}
+  },
   cancel() {
     const run = this.run; this.run = null; this.step = '';
     if (run) { run.send = false; try { run.rec && run.rec.state !== 'inactive' && run.rec.stop(); } catch (e) {} try { run.sr && run.sr.abort(); } catch (e) {} this.free(run); }
     this.hold(false);
-    if (ui.panel === 'mic') { ui.panel = null; drawPanel(); }
+    if (ui.panel === 'mic') { ui.panel = null; drawPanel(); if (!this.mode()) render(); }
   },
   fail(err) { const run = this.run; this.free(run); this.run = null; this.hold(false); this.go('err', err); },
   // запись любого формата -> 16 кГц моно, такой звук понимает сервер
@@ -2049,19 +2152,39 @@ const Mic = {
     return new Promise(res => { const tm = setTimeout(() => this.gotKey(null), 5000); this.waitKey = k => { clearTimeout(tm); this.waitKey = null; res(k); }; try { relayWs.send('{"op":"mic"}'); } catch (e) { this.gotKey(undefined); } });
   },
   gotKey(k) { if (this.waitKey) this.waitKey(k); },
-  async send(blob, live) {
+  // подсказка для распознавания: тема и имена игроков (частые города добавит сервер). Так модель правильнее пишет имена и места
+  hint() {
+    const ru = this.lang() === 'ru', q = ui.tryVoice ? QBANK[ui.lang].fun.list[13] : view.q && view.q.text || '';
+    const names = view.players.map(p => p.name).filter(x => x && x.length < 24).slice(0, 14);
+    return encodeURIComponent(((names.length ? (ru ? 'Имена: ' : 'Names: ') + names.join(', ') + '. ' : '') + (ru ? 'Тема: ' : 'Topic: ') + q).slice(0, 250));
+  },
+  // запросы идут по одному: у каждого свой разовый ключ
+  ask(w, run, part) {
+    const job = async () => {
+      if (part && (this.run !== run || this.step !== 'rec')) return { text: '' };
+      const key = await this.key(); if (!key) return { error: 'net' };
+      const ab = window.AbortController ? new AbortController() : null, tm = setTimeout(() => ab && ab.abort(), part ? 12000 : 30000);
+      try {
+        const r = await fetch(RELAY.ws.replace(/^ws/, 'http').replace(/\/ws$/, '/stt') + '?room=' + view.code + '&key=' + key + '&lang=' + this.lang() + (part ? '&part=1' : ''), { method: 'POST', body: w.data, headers: { 'content-type': 'application/octet-stream', 'x-hint': this.hint() }, signal: ab ? ab.signal : undefined });
+        return await r.json();
+      } catch (e) { return { error: 'net' }; } finally { clearTimeout(tm); }
+    };
+    return this.line = (this.line || Promise.resolve()).then(job, job);
+  },
+  async send(blob, run, live) {
+    // раунд вот-вот кончится, а сервер думает: берём слова, которые уже показали
+    const left = view.deadline ? view.deadline - (Date.now() + clockOffset) - 1800 : 0, tm = left > 0 && setTimeout(() => { if (live() && run.words) this.put(run.words); }, left);
+    const lost = err => { if (run.words) this.put(run.words); else this.fail(err); };
     try {
       const w = await this.wav(blob); if (!live()) return;
       if (w.quiet || w.sec < .5) return this.fail('quiet');
-      const key = await this.key(); if (!live()) return;
-      if (!key) return this.fail('net');
-      const ab = window.AbortController ? new AbortController() : null, tm = setTimeout(() => ab && ab.abort(), 30000);
-      const r = await fetch(RELAY.ws.replace(/^ws/, 'http').replace(/\/ws$/, '/stt') + '?room=' + view.code + '&key=' + key + '&lang=' + this.lang(), { method: 'POST', body: w.data, headers: { 'content-type': 'application/octet-stream' }, signal: ab ? ab.signal : undefined });
-      const o = await r.json(); clearTimeout(tm); if (!live()) return;
-      if (o.error === 'limit' || o.error === 'off') { this.dry = Date.now() + 30 * 60000; return this.fail(this.mode() ? 'net' : 'limit'); }
-      if (o.error) return this.fail('net');
-      this.put(o.text);
-    } catch (e) { if (live()) this.fail('net'); }
+      let o = await this.ask(w, run); if (!live()) return;
+      if (o.error === 'busy') { await new Promise(r => setTimeout(r, 1500)); o = await this.ask(w, run); if (!live()) return; }
+      if (o.error === 'limit' || o.error === 'off' || (o.error === 'fail' && ++this.bad > 1)) { this.bad = 0; this.dry = Date.now() + 30 * 60000; return lost(this.mode() ? 'net' : o.error === 'limit' ? 'limit' : 'off'); } // сервер больше не распознаёт: дальше браузер или клавиатура
+      if (o.error) return lost('net');
+      this.bad = 0;
+      this.put(this.clean(o.text) || run.words);
+    } catch (e) { if (live()) lost('net'); } finally { clearTimeout(tm); }
   },
   // запасной путь: распознавание браузера, текст приходит сразу
   listen(run, live) {
@@ -2070,17 +2193,20 @@ const Mic = {
     sr.lang = this.lang() === 'ru' ? 'ru-RU' : 'en-US'; sr.continuous = true; sr.interimResults = true;
     run.end = () => { run.end = null; if (!live()) return; const x = (fin + ' ' + part).trim(); x ? this.put(x) : this.fail('empty'); };
     sr.onstart = () => { if (live() && this.step === 'ask') this.clock(run, live); };
-    sr.onresult = e => { fin = ''; part = ''; for (const r of e.results) r.isFinal ? fin += r[0].transcript + ' ' : part += r[0].transcript; const m = $('#micv'); if (m) m.style.width = 40 + (fin + part).length % 45 + '%'; };
+    sr.onresult = e => { fin = ''; part = ''; for (const r of e.results) r.isFinal ? fin += r[0].transcript + ' ' : part += r[0].transcript; run.words = (fin + part).trim(); this.paint(); const m = $('#micv'); if (m) m.style.width = 40 + (fin + part).length % 45 + '%'; };
     sr.onerror = e => { if (!live()) return; if (/not-allowed/.test(e.error)) this.fail('deny'); else if (/audio-capture/.test(e.error)) this.fail('none'); else if (/network|service/.test(e.error)) this.fail('net'); };
     sr.onend = () => { if (live() && this.run === run) { if (this.step === 'rec') { clearInterval(run.timer); this.go('wait'); } run.end && run.end(); } };
     try { sr.start(); } catch (e) { this.fail('none'); }
   },
   // на тишине и шуме модель иногда выдумывает титры из роликов
+  clean(text) {
+    const x = String(text || '').replace(/\s+/g, ' ').trim();
+    return /^(субтитры|редактор субтитров|продолжение следует|спасибо за просмотр|подписывайтесь|thanks for watching|thank you for watching|subtitles by)/i.test(x) && x.length < 80 ? '' : x;
+  },
   put(text) {
-    let x = String(text || '').replace(/\s+/g, ' ').trim();
-    if (/^(субтитры|редактор субтитров|продолжение следует|спасибо за просмотр|подписывайтесь|thanks for watching|thank you for watching|subtitles by)/i.test(x) && x.length < 80) x = '';
+    const x = this.clean(text);
     if (!/[\p{L}\d]/u.test(x)) return this.fail('empty');
-    this.run = null; this.step = ''; this.hold(false); ui.panel = null; drawPanel();
+    this.free(this.run); this.run = null; this.step = ''; this.hold(false); ui.panel = null; drawPanel();
     let all = (ui.draft.trim() ? ui.draft.trim() + ' ' : '') + x;
     if (all.length > STORY) { all = all.slice(0, STORY).replace(/\s+\S*$/, ''); toast(t('micCut')); }
     ui.draft = all; ui.unmute = true; render();
@@ -2101,7 +2227,8 @@ const handlers = {
     if (!DISCORD && !LOCAL) history.replaceState(null, '', location.pathname + (QS.get('relay') ? '?relay=' + QS.get('relay') : ''));
     render();
   },
-  mic() { ui.draft = $('#draft')?.value || ui.draft; Mic.go('warn'); },
+  mic() { ui.draft = $('#draft')?.value || ui.draft; Mic.begin(); },
+  micOn() { Mic.tune(); },
   micGo() { Mic.start(); },
   micStop() { Mic.stop(); },
   micNo() { Mic.cancel(); },
@@ -2171,6 +2298,7 @@ document.addEventListener('input', e => {
   if (k === 'draft') { const c = $('#cnt'); if (c) c.textContent = ui.draft.length; }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'micsel') return Mic.pick(e.target.value);
   if (e.target.id === 'vol') { snd.prime(); snd.play('voteTruth'); return render(); }
   if (e.target.dataset.commit === 'custom') act({ t: 'settings', s: { custom: ui.custom } }); });
 document.addEventListener('keydown', e => {
