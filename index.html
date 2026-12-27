@@ -125,13 +125,14 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .side{display:none}
 .topic{display:grid;gap:8px;background:var(--btn);color:var(--btnfg);border-radius:var(--r);padding:18px 20px 20px}.topic .k{color:inherit;opacity:.78}.topic p{font-size:clamp(25px,6.6vw,38px);text-wrap:balance}.topic.s{padding:14px 18px 16px;gap:4px}.topic.s p{font-size:clamp(20px,5.4vw,27px);line-height:1.18}
 /* время: крупные цифры и убывающая полоса, всегда у верхнего края */
-.time{position:sticky;top:var(--vt,0px);z-index:5;margin:0 -6px;padding:6px;background:var(--field);display:grid;gap:6px}
+.time{position:sticky;top:0;z-index:5;margin:0 -6px;padding:6px;background:var(--field);display:grid;gap:6px}
 .trow{display:flex;align-items:center;gap:12px;background:var(--paper);color:var(--pfg);--soft:var(--psoft);--fg:var(--pfg);border-radius:18px;padding:6px 8px 6px 16px;min-height:58px}
 .trow .timer{white-space:nowrap;font-size:32px;line-height:1;font-weight:400;font-variant-numeric:tabular-nums;min-width:2.35em}.trow .btn{flex:none}
 .tline{flex:1;height:14px;border-radius:7px;background:var(--well);overflow:hidden}.tline i{display:block;height:100%;border-radius:7px;background:var(--pfg);transform-origin:0 50%;transform:scaleX(var(--left,1));transition:transform .25s linear}
 .time.low .trow{background:var(--lie);color:#fff;--fg:#fff}.time.low .timer{animation:beat 1s infinite}.time.low .tline{background:#ffffff40}.time.low .tline i{background:#fff}.time.low .btn{border-color:#fff;color:#fff}
-.tq{display:none;font-weight:800;font-size:16px;line-height:1.25;padding:0 10px 2px;overflow:hidden;max-height:2.5em}.kb .tq{display:block}
-.swap{align-self:flex-start}
+.time.half:not(.low) .trow{box-shadow:inset 0 0 0 4px var(--lie)}.time.mark .trow{animation:mark .45s 3 ease-in-out}
+@keyframes mark{50%{background:var(--btn);color:var(--btnfg);transform:scale(1.02)}}
+.flip{align-self:stretch;white-space:normal;min-height:58px}.flip small{display:block;font-weight:600;font-size:13px;opacity:.8}.flip.sure{background:var(--lie);border-color:var(--lie);color:#fff}
 .card{border-radius:var(--r);padding:18px 20px;color:#fff;--soft:#ffffffe0;display:grid;gap:4px}
 .card.truth,.vbtn.truth{background:var(--truth)}.card.lie,.vbtn.lie{background:var(--lie)}
 .card b{font-size:34px}.card.slim b{font-size:21px}.card p{font-size:16px}
@@ -161,7 +162,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 /* ответ */
 .moment{flex:1;display:grid;gap:14px;align-content:center;justify-items:center;text-align:center;position:relative;z-index:1;padding:6px 0 18px}
 .res{align-content:start;padding-top:20px}
-.word{font-size:clamp(52px,17.5vw,150px);line-height:.95;letter-spacing:-.03em;margin-top:6px}
+.word{font-size:clamp(38px,11.9vw,118px);line-height:1;letter-spacing:-.03em;margin-top:6px}
 .say1{font-size:21px;font-weight:700}.say1 .disp{font-size:28px;margin-left:6px}
 .after{width:100%;max-width:680px;text-align:left;display:grid;gap:14px;margin-top:8px}.quote{white-space:pre-wrap;color:var(--soft)}
 .grps{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:2px solid var(--hair);padding-top:14px}.grp{display:grid;gap:10px;align-content:start}
@@ -213,7 +214,26 @@ section .stories{margin-top:14px}
 .say small{display:block;font-size:14px;font-weight:700;opacity:.8}.say b{font-size:19px}
 @keyframes say{0%{opacity:0;transform:translate(-50%,24px) scale(.7)}8%{opacity:1;transform:translate(-50%,0) scale(1.06)}14%{transform:translate(-50%,0) scale(1)}86%{opacity:1}100%{opacity:0}}
 .cf{position:absolute;top:-20px;width:11px;height:17px;border-radius:3px;animation:cf 3s linear backwards}@keyframes cf{from{transform:translate(0,-30px)}to{transform:translate(var(--x),108vh) rotate(var(--r))}}
-#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-20px);background:#17120b;color:#fff;padding:13px 20px;border-radius:16px;font-weight:700;z-index:60;opacity:0;transition:.2s;pointer-events:none;width:max-content;max-width:92vw;text-align:center}
+/* клавиатура телефона открыта: раскладываем экран по видимой части (см. phone.js) */
+.kbo #app{padding-bottom:var(--kb,0px)}.kbo .ov{top:var(--vt);bottom:auto;height:var(--vh);padding:8px;place-items:start center}
+.kbo .sheet{padding:14px 16px;gap:10px;border-radius:20px}.kbo .sheet h2{font-size:20px}.kbo .fbt~.btn.line,.kbo .fbt~.tip{display:none}.kbo .sheet .fbt{height:calc(var(--vh) - 212px);min-height:60px;resize:none;padding:10px 12px}
+.kbs .sheet h2{display:none}.kbs .sheet .fbt{height:calc(var(--vh) - 168px)}.kbm .sheet .fbt{height:calc(var(--vh) - 160px)}.kbx .form{padding:8px;gap:6px}.kbx .form .fld{gap:0}.kbx .form .fld>span,.kbx .form .fld>label{display:none}.kbx .form .fld input,.kbx .form .btn.main{min-height:42px;height:42px;padding-block:4px}.kbx .sheet{max-width:none;padding:8px;gap:8px;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}.kbx .sheet .seg{display:none}.kbx .sheet .fbt{height:calc(var(--vh) - 34px)}.kbx .sheet .err{grid-column:1/-1}
+.kb .play main{position:fixed;z-index:20;top:var(--vt);left:0;right:0;height:var(--vh);max-width:none;min-height:0;margin:0;overflow:hidden;background:var(--field);display:grid;gap:6px;padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));grid-template:"t t" auto "q q" auto "w w" minmax(0,1fr) "c s" auto/minmax(0,auto) minmax(0,1fr)}
+.kb .play main>*{display:none;animation:none!important}
+.kb .play .time{display:grid;grid-area:t;position:static;margin:0;padding:0}.kb .trow{min-height:46px;padding:3px 5px 3px 14px;border-radius:14px}.kb .trow .timer{font-size:27px}.kb .trow .btn{min-height:40px;padding-block:4px}
+.kb .play .topic{display:block;grid-area:q;padding:8px 14px 9px;border-radius:14px}.kb .topic .k{display:none}.kb .play .topic p{font:800 17px/1.25 Manrope,sans-serif;letter-spacing:0;max-height:5em;overflow:auto;scrollbar-width:none;text-wrap:pretty}
+.kb .play .card{display:flex;grid-area:c;align-items:center;gap:7px;padding:0 13px;border-radius:14px}.kb .card p,.kb .card .k{display:none}.kb .card b{font-size:17px;white-space:nowrap}
+.kb .play .write{display:flex;grid-area:w;min-height:0}.kb .write textarea{height:100%;min-height:0;resize:none;padding:10px 14px 24px;border-radius:14px;font-size:17px;line-height:1.35}.kb .cnt{right:12px;bottom:6px;font-size:12px}
+.kb .play .dock{display:block;grid-area:s;position:static;margin:0;padding:0;background:none;max-width:none}.kb .dock .btn{min-height:46px;padding-block:6px;font-size:17px}
+.kb .play.solo main{grid-template:"q" auto "w" minmax(0,1fr)/minmax(0,1fr)}
+.kb .warn{position:fixed;z-index:21;top:calc(var(--vt) + 6px);left:10px;right:10px;max-height:54px;overflow:hidden;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.35}.kb .warn .btn{display:none}.kb .warn~.play main{padding-top:66px}
+.kbs .play main{gap:5px;padding-top:5px;padding-bottom:5px}.kbs .trow{min-height:38px}.kbs .trow .timer{font-size:23px}.kbs .trow .btn{min-height:34px}.kbs .play .topic{padding:6px 12px}.kbs .play .topic p{font-size:15px;line-height:1.2;max-height:3.6em}.kbs .dock .btn{min-height:40px}.kbs .write textarea{padding:7px 12px 7px;font-size:16px}.kbs .cnt{display:none}.kbs .warn{max-height:36px}.kbs .warn~.play main{padding-top:46px}
+.kbm .play main{gap:5px 6px;grid-template:"t c b" auto "q q q" auto "w w s" minmax(0,1fr)/auto minmax(0,1fr) auto}.kbm .play .card{justify-content:center;border-radius:10px;min-height:34px}
+.kbx .play main{gap:4px 6px;grid-template:"t q q b" auto "c w w s" minmax(0,1fr)/auto minmax(0,1fr) auto auto}.kbm .play .time,.kbm .trow,.kbx .play .time,.kbx .trow{display:contents}.kbm .tline,.kbx .tline{display:none}:is(.kbm,.kbx) .trow .timer{grid-area:t;align-self:center;justify-self:center;min-width:0;padding:3px 8px;border-radius:9px;font-size:20px;background:var(--paper);color:var(--pfg)}:is(.kbm,.kbx) .time.half .timer{background:var(--lie);color:#fff}:is(.kbm,.kbx) .time.mark .timer{animation:mark .45s 3 ease-in-out}
+:is(.kbm,.kbx) .trow .btn{grid-area:b;min-height:34px;font-size:14px;padding:2px 10px;color:var(--fg);border-color:currentColor}:is(.kbm,.kbx) .card b{font-size:15px}:is(.kbm,.kbx) .write textarea{padding:5px 10px;line-height:1.25}:is(.kbm,.kbx) .play .dock{display:grid}:is(.kbm,.kbx) .dock .btn{height:100%;min-height:34px;font-size:15px;padding:4px 12px}
+.kbx .play .topic{padding:4px 10px;border-radius:10px;align-self:center}.kbx .play .topic p{font-size:14px;line-height:1.15;max-height:2.35em}.kbx .play .card{padding:0 10px}
+.kbm .play.solo main,.kbx .play.solo main{grid-template:"q" auto "w" minmax(0,1fr)/minmax(0,1fr)}
+#toast{position:fixed;left:50%;top:calc(14px + var(--vt,0px));transform:translate(-50%,-20px);background:#17120b;color:#fff;padding:13px 20px;border-radius:16px;font-weight:700;z-index:60;opacity:0;transition:.2s;pointer-events:none;width:max-content;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .night #toast,.night .say,[data-tone=dark] .say,[data-tone=dark] #toast{background:#fff;color:#17120b}
 .calm *,.calm *::before{animation:none!important;transition:none!important}.calm .fly{display:none}
@@ -700,8 +720,9 @@ const T = {
     custom: 'Свои темы, каждая с новой строки', customPh: 'Самый странный момент нашей прошлой встречи', customN: n => `${n} ${pluralRu(n, 'своя тема', 'своих темы', 'своих тем')}`, customNote: 'Свои темы выпадают чаще остальных.',
     confirm18: 'Включить острые темы 18+?\n\nТам свидания, бывшие и неловкие ситуации. Включай, только если все в комнате взрослые и не против.', spicyOn: 'Включены темы 18+',
     round: (r, n) => `Раунд ${r} из ${n}`, story: (i, n) => `История ${i} из ${n}`,
-    topicL: 'Тема', customTag: 'Своя тема', swap: 'Другая тема', swapN: n => `ещё ${n}`,
-    secret: 'Твоя тайная карта', TRUTH: 'Правда', LIE: 'Враньё', bigTruth: 'Правда!', bigLie: 'Враньё!',
+    topicL: 'Тема', customTag: 'Своя тема',
+    secret: 'Твоя тайная карта', TRUTH: 'Правда', LIE: 'Враньё', bigTruth: 'Это правда!', bigLie: 'Это ложь!',
+    flipB: 'Нечего рассказать? Сделай враньём', flipN: 'Раз за игру, другие не узнают', flipSure: 'Точно? Назад в правду не вернуть', flipOk: 'Теперь у тебя враньё, придумывай',
     timeB: 'Ещё 30 с', timeAsk: 'Попросить ещё 30 секунд для всех', timeMine: 'Добавили всем 30 секунд', timeOf: n => `${n} просит время: всем ещё 30 секунд`,
     truthEasy: 'Ответь честно и добавь деталь, в которую трудно поверить.', lieEasy: 'Придумай ответ, в который поверят. Продумай детали: будут вопросы.',
     truthHint: 'Вспомни случай из своей жизни. Чем невероятнее, тем лучше.', lieHint: 'Придумай случай, в который поверят. Продумай детали: будут вопросы.',
@@ -715,7 +736,7 @@ const T = {
     micRec: 'Говори, записываю', micLeft: s => `осталось ${s} с`, micStop: 'Готово', micWait: 'Превращаем в текст…', micBack: 'Проверь текст и включи микрофон в звонке обратно', micBack2: 'Микрофон в звонке уже включён?', micAsk: 'Разреши доступ к микрофону в окне браузера', micErr: 'Не получилось',
     micE: { deny: 'Браузер не пускает к микрофону. Разреши доступ и попробуй ещё раз.', none: 'Микрофон не нашёлся или его заняла другая программа.', quiet: 'Ничего не слышно. Нажми «Ещё раз» и выбери другой микрофон.', empty: 'Не удалось разобрать слова. Попробуй ещё раз, поближе к микрофону.', limit: 'На сегодня бесплатное распознавание закончилось. Историю можно напечатать.', off: 'Распознавание сейчас не работает. Историю можно напечатать.', net: 'Сервер не ответил. Попробуй ещё раз или напечатай.' }, micAgain: 'Ещё раз', micType: 'Напечатаю', micCut: 'Получилось длинно, конец не поместился',
     judge: 'В этом раунде ты слушаешь', judgeHint: 'Рассказчики пишут истории. А с тобой такое было? Обсудите вслух.',
-    writing: 'пишет', ready: 'готово', away: 'не в сети', reroll: 'Сменить тему всем', skip: 'Не ждать остальных', hostChangedQ: 'Ведущий сменил тему', nobodyWrote: 'Никто не успел написать, раунд прошёл без историй', missed: n => `Не успели написать: ${n}`,
+    writing: 'пишет', ready: 'готово', away: 'не в сети', skip: 'Не ждать остальных', nobodyWrote: 'Никто не успел написать, раунд прошёл без историй', missed: n => `Не успели написать: ${n}`,
     telling: 'рассказывает', askTip: 'Спроси:', more: 'И что было дальше?',
     voteEasy: 'Это правда?', moreEasy: 'Расскажи подробнее!',
     asksEasy: ['Почему именно это?', 'И давно у тебя так?', 'Кто может это подтвердить?', 'Когда это было в последний раз?', 'А если подробнее?', 'Как к этому относятся близкие?', 'С чего это началось?', 'Что ты ответишь, если мы сейчас проверим?', 'Кому ещё ты об этом говоришь?', 'А что на втором месте?', 'Можешь привести пример?', 'Есть фото?'],
@@ -725,7 +746,7 @@ const T = {
     reveal: 'Вскрыть карту', revealEarly: 'Вскрыть, не дожидаясь всех', allVotedT: 'Все проголосовали, вскрывай!', waitReveal: n => `Все проголосовали. Ждём, пока ${n} вскроет карту.`,
     authorAway: n => `${n} не в сети. Можно подождать или пропустить историю.`, dropStory: 'Пропустить историю',
     suspense: 'Итак, это…', rightT: 'Угадали', wrongT: 'Ошиблись', nobody: 'Никто', nobodyVoted: 'Никто не проголосовал',
-    meRight: 'Тебя не проведёшь', meFooledLie: 'Тебя провели', meFooledTruth: 'А ведь это было на самом деле', meNoVote: 'В этот раз без твоего голоса',
+    meRight: 'Верно, не проведёшь', meFooledLie: 'Мимо, тебя провели', meFooledTruth: 'Мимо, это не выдумка', meNoVote: 'В этот раз без твоего голоса',
     auFooledLie: n => `Поверили ${n} ${pluralRu(n, 'человек', 'человека', 'человек')}`, auFooledTruth: n => `Не поверили ${n} ${pluralRu(n, 'человек', 'человека', 'человек')}`, auNoneLie: 'Тебя раскусили все', auNoneTruth: 'Тебе поверили все',
     fooled: n => `автору +${n}`, tTruth: 'правда', tLie: 'враньё',
     nextStory: 'Следующая история', roundRes: 'Итоги раунда', waitNext: n => `Дальше переключит ${n} или ведущий`,
@@ -780,8 +801,9 @@ const T = {
     custom: 'Your own topics, one per line', customPh: 'The weirdest moment of our last hangout', customN: n => `${n} topic${n === 1 ? '' : 's'} of your own`, customNote: 'Your own topics come up more often than the rest.',
     confirm18: 'Turn on spicy 18+ topics?\n\nDates, exes and awkward situations. Only turn them on if everyone in the room is an adult and okay with it.', spicyOn: '18+ topics are on',
     round: (r, n) => `Round ${r} of ${n}`, story: (i, n) => `Story ${i} of ${n}`,
-    topicL: 'Topic', customTag: 'Your own topic', swap: 'Another topic', swapN: n => `${n} left`,
-    secret: 'Your secret card', TRUTH: 'Truth', LIE: 'Lie', bigTruth: 'True!', bigLie: 'A lie!',
+    topicL: 'Topic', customTag: 'Your own topic',
+    secret: 'Your secret card', TRUTH: 'Truth', LIE: 'Lie', bigTruth: 'It’s true!', bigLie: 'It’s a lie!',
+    flipB: 'No story? Turn it into a lie', flipN: 'Once a game, nobody will know', flipSure: 'Sure? There is no way back', flipOk: 'It is a lie now, make something up',
     timeB: '30 s more', timeAsk: 'Ask for 30 more seconds for everyone', timeMine: 'Everyone gets 30 more seconds', timeOf: n => `${n} asked for time: 30 more seconds for everyone`,
     truthEasy: 'Answer honestly and add a detail that is hard to believe.', lieEasy: 'Make up an answer people will believe. Think of details: they will ask.',
     truthHint: 'Remember something that really happened to you. The wilder, the better.', lieHint: 'Make up something people will believe. Think of details: they will ask.',
@@ -795,7 +817,7 @@ const T = {
     micRec: 'Speak, I am recording', micLeft: s => `${s} s left`, micStop: 'Done', micWait: 'Turning it into text…', micBack: 'Check the text and unmute yourself on the call', micBack2: 'Are you unmuted on the call?', micAsk: 'Allow the microphone in the browser window', micErr: 'That did not work',
     micE: { deny: 'The browser is blocking the microphone. Allow it and try again.', none: 'No microphone was found, or another app is using it.', quiet: 'There is no sound. Try again and pick another microphone.', empty: 'Could not make out any words. Try again, closer to the microphone.', limit: 'The free speech recognition is used up for today. You can type the story.', off: 'Speech recognition is not working right now. You can type the story.', net: 'The server did not answer. Try again or type it.' }, micAgain: 'Try again', micType: 'I will type', micCut: 'That was long, the end did not fit',
     judge: 'You are listening this round', judgeHint: 'The storytellers are writing. Has this ever happened to you? Talk about it.',
-    writing: 'writing', ready: 'ready', away: 'offline', reroll: 'New topic for everyone', skip: 'Stop waiting', hostChangedQ: 'The host changed the topic', nobodyWrote: 'Nobody finished in time, so this round had no stories', missed: n => `Did not finish in time: ${n}`,
+    writing: 'writing', ready: 'ready', away: 'offline', skip: 'Stop waiting', nobodyWrote: 'Nobody finished in time, so this round had no stories', missed: n => `Did not finish in time: ${n}`,
     telling: 'is telling a story', askTip: 'Ask:', more: 'And then what?!',
     voteEasy: 'Is it true?', moreEasy: 'Tell us more!',
     asksEasy: ['Why this one?', 'How long has it been like that?', 'Who can confirm this?', 'When was the last time?', 'Can you be more specific?', 'What do the people close to you think of it?', 'How did it start?', 'What if we checked right now?', 'Who else have you told?', 'What comes second?', 'Can you give an example?', 'Got any photos?'],
@@ -805,7 +827,7 @@ const T = {
     reveal: 'Reveal the card', revealEarly: 'Reveal without waiting', allVotedT: 'Everyone has voted. Reveal it!', waitReveal: n => `Everyone has voted. Waiting for ${n} to reveal the card.`,
     authorAway: n => `${n} is offline. You can wait or skip this story.`, dropStory: 'Skip this story',
     suspense: 'And it is…', rightT: 'Got it right', wrongT: 'Got it wrong', nobody: 'Nobody', nobodyVoted: 'Nobody voted',
-    meRight: 'Nobody fools you', meFooledLie: 'You got played', meFooledTruth: 'It really did happen', meNoVote: 'You did not vote this time',
+    meRight: 'Correct, no fooling you', meFooledLie: 'Wrong, you got played', meFooledTruth: 'Wrong, it did happen', meNoVote: 'You did not vote this time',
     auFooledLie: n => `${n} ${n === 1 ? 'person' : 'people'} believed you`, auFooledTruth: n => `${n} ${n === 1 ? 'person' : 'people'} did not believe you`, auNoneLie: 'Everyone saw through you', auNoneTruth: 'Everyone believed you',
     fooled: n => `+${n} for the author`, tTruth: 'truth', tLie: 'lie',
     nextStory: 'Next story', roundRes: 'Round results', waitNext: n => `${n} or the host will continue`,
@@ -928,7 +950,7 @@ function newState(code) {
     code, token: rid(32), // token — ключ ведущего от комнаты, игрокам не отправляется
     hostId: me.id, phase: 'lobby', players: {}, order: [],
     settings: { rounds: 3, packs: ['fun', 'easy', 'deep'], qlang: ui.lang, tellers: 'all', writeTime: 90, custom: '' },
-    round: 0, q: null, qs: {}, swaps: {}, tellers: [], roles: {}, lastRoles: {}, answers: {}, missed: [], told: {}, used: loadUsed(),
+    round: 0, q: null, qs: {}, flips: {}, tellers: [], roles: {}, lastRoles: {}, answers: {}, missed: [], told: {}, used: loadUsed(),
     revealOrder: [], ri: 0, votes: {}, resolved: false, lastResult: null,
     stories: [], mvp: {}, final: null, deadline: 0,
   };
@@ -1000,7 +1022,7 @@ function viewFor(id) {
     v.total = S.settings.writeTime * 1000 + EXTRA * extraN(S); v.canTime = S.tellers.includes(id) && !S.answers[id] && !(S.extra || {})[id];
     v.myRole = S.roles[id] || null;
     v.myAnswer = S.answers[id] || '';
-    if (S.tellers.includes(id)) { v.q = topicOf(id); v.swaps = SWAPS - (S.swaps[id] || 0); }
+    if (S.tellers.includes(id)) { v.q = topicOf(id); v.canFlip = canFlip(id); } // видит только сам рассказчик
   }
   if (S.phase === 'reveal') {
     const a = S.revealOrder[S.ri];
@@ -1043,7 +1065,9 @@ function pickQ() {
 // карта случайная, но третий раз подряд одна и та же выпадает редко
 function dealRole(id) {
   const h = S.lastRoles[id] || '', same = /tt$/.test(h) ? 'lie' : /ll$/.test(h) ? 'truth' : null;
-  const r = same && Math.random() < .6 ? same : Math.random() < .5 ? 'truth' : 'lie';
+  // правду можно раз за игру превратить во враньё: чтобы вранья не стало заметно больше, правда выпадает чуть чаще
+  const f = (S.flips || {})[id], p = !f ? .6 : f === 1 ? .75 : .5; if (f === 1) S.flips[id] = 2;
+  const r = same && Math.random() < .6 ? same : Math.random() < p ? 'truth' : 'lie';
   S.lastRoles[id] = (h + r[0]).slice(-2);
   return r;
 }
@@ -1064,7 +1088,7 @@ function startRound() {
   for (const x of S.tellers) S.told[x] = (S.told[x] || 0) + 1;
   S.roles = {};
   for (const x of S.tellers) S.roles[x] = dealRole(x);
-  S.answers = {}; S.qs = {}; S.swaps = {}; S.extra = {}; S.missed = [];
+  S.answers = {}; S.qs = {}; S.extra = {}; S.missed = [];
   for (const id of S.order) S.players[id].delta = 0;
   S.phase = 'writing';
   S.deadline = Date.now() + S.settings.writeTime * 1000;
@@ -1084,6 +1108,7 @@ function startReveal() {
 }
 
 const EXTRA = 30000, extraN = s => Object.keys(s.extra || {}).length; // просьба о времени: +30 секунд всем, раз за раунд с человека
+const canFlip = id => S.phase === 'writing' && S.tellers.includes(id) && S.roles[id] === 'truth' && !S.answers[id] && !(S.flips || {})[id];
 const topicOf = id => S.qs[id] || S.q; // у рассказчика может быть своя тема, если он сменил общую
 function beginStory() { S.votes = {}; S.resolved = false; S.lastResult = null; S.deadline = 0; }
 
@@ -1145,7 +1170,6 @@ function computeAwards() {
   return out;
 }
 
-const SWAPS = 2;
 const asked = {}; // кто и когда просил «что было дальше»
 function onMsg(from, m) {
   const host = from === S.hostId;
@@ -1167,7 +1191,7 @@ function onMsg(from, m) {
     case 'start':
       if (host && S.phase === 'lobby' && online().length >= 2) {
         for (const id of S.order) { S.players[id].score = 0; S.players[id].delta = 0; }
-        S.round = 0; S.stories = []; S.told = {}; S.lastRoles = {}; S.mvp = {}; S.final = null;
+        S.round = 0; S.stories = []; S.told = {}; S.lastRoles = {}; S.flips = {}; S.mvp = {}; S.final = null;
         startRound();
       }
       break;
@@ -1177,13 +1201,12 @@ function onMsg(from, m) {
         if (x) { S.answers[from] = x; checkWritingDone(); }
       }
       break;
-    case 'reroll':
-      if (host && S.phase === 'writing') { S.q = pickQ(); S.answers = {}; S.qs = {}; S.swaps = {}; S.extra = {}; S.deadline = Date.now() + S.settings.writeTime * 1000; sendAll({ t: 'toastk', k: 'hostChangedQ' }); }
-      break;
-    case 'swap': // «со мной такого не было»: рассказчик меняет тему себе, до двух раз за раунд
-      if (S.phase !== 'writing' || !S.tellers.includes(from) || S.answers[from] || (S.swaps[from] || 0) >= SWAPS) return;
-      S.swaps[from] = (S.swaps[from] || 0) + 1; S.qs[from] = pickQ();
-      break;
+    case 'flip': // правды на эту тему нет: раз за игру карта становится враньём. Знает только сам игрок, остальным ничего не уходит
+      if (!canFlip(from)) return;
+      S.roles[from] = 'lie'; S.flips = { ...S.flips, [from]: 1 }; S.lastRoles[from] = (S.lastRoles[from] || '').slice(0, -1) + 'l';
+      S.now = Date.now(); saveRoom();
+      if (from === me.id) { view = viewFor(from); render(); } else sendTo(from, { t: 'state', s: viewFor(from) });
+      return;
     case 'time': // пишущий просит ещё времени
       if (S.phase !== 'writing' || !S.deadline || Date.now() > S.deadline || !S.tellers.includes(from) || S.answers[from] || (S.extra || {})[from]) return;
       S.extra = { ...S.extra, [from]: 1 }; S.deadline += EXTRA; sendAll({ t: 'time', name: S.players[from].name, id: from });
@@ -1698,7 +1721,7 @@ const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="non
 
 const amHost = () => view && view.hostId === view.me;
 // время раунда: полоса прилипает к верху, на телефоне с открытой клавиатурой в ней видна и тема
-const timeBar = () => view.deadline ? `<div class="time"><div class="trow"><b class="timer disp" data-dl="${view.deadline}" role="timer">…</b><span class="tline"><i></i></span>${view.canTime ? `<button class="btn line sm" data-act="moreTime" aria-label="${t('timeAsk')}">${t('timeB')}</button>` : ''}</div><p class="tq">${esc(view.q.text)}</p></div>` : '';
+const timeBar = () => view.deadline ? `<div class="time"><div class="trow"><b class="timer disp" data-dl="${view.deadline}" role="timer">…</b><span class="tline"><i></i></span>${view.canTime ? `<button class="btn line sm" data-act="moreTime" aria-label="${t('timeAsk')}">${t('timeB')}</button>` : ''}</div></div>` : '';
 const roleWord = r => r === 'truth' ? t('TRUTH') : t('LIE');
 const roleTag = r => `<span class="tag ${r}">${r === 'truth' ? t('tTruth') : t('tLie')}</span>`;
 const langSw = () => `<div class="bar"><div class="lang" role="group" aria-label="${t('langL')}">${['ru', 'en'].map(l => `<button class="${ui.lang === l ? 'on' : ''}" aria-pressed="${ui.lang === l}" data-act="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}</div><span class="grow"></span>${tools()}</div>`;
@@ -1788,6 +1811,9 @@ const SFX = (() => {
     join: () => { const b = mk(.8); key(b, N.G4, 0, .7, { pan: -.2 }); key(b, N.C5, .11, 1, { pan: .2, len: 1.2 }); return room(b, .2); },
     turn: () => { const b = mk(1.1); motif(b, 0, 1, .13); bell(b, N.C6, .4, .35); return room(b, .2); },
     ready: () => { const b = mk(.9); key(b, N.G5, 0, .8, { len: .5 }); key(b, N.G5, .12, .9, { len: .5 }); key(b, N.C6, .27, 1, { len: 1.2 }); return room(b); },
+    // осталось 30 секунд: один мягкий колокольчик; осталось 15: два быстрых и повыше
+    left30: () => { const b = mk(1); bell(b, N.C5, 0, 1); key(b, N.C5, 0, .4, { len: .8, hard: .4 }); return room(b, .2); },
+    left15: () => { const b = mk(1); [[N.G5, 0], [N.C6, .16]].forEach(([f, at]) => { bell(b, f, at, .8, 0, .7); key(b, f, at, .5, { len: .6, hard: .6 }); }); return room(b, .2); },
     tick: () => { const b = mk(.16); key(b, N.G5, 0, 1, { len: .22, hard: 1.6 }); return b; },
     pop: () => { const b = mk(.13); bubble(b, 620, 1500, 0, .09, 1); return b; },
     round: () => { const b = mk(1.7); brush(b, 0, .12, .5); motif(b, .04, 1, .17); brush(b, .38, .12, .4); key(b, N.C4, .72, .7, { len: 1.4 }); key(b, N.E5, .72, .7, { pan: -.25 }); key(b, N.G5, .72, .9, { pan: .25, len: 1.3 }); brush(b, .72, .2, .5); return room(b, .2); },
@@ -1812,7 +1838,7 @@ const SFX = (() => {
     },
   };
   // выравнивание: насколько громко звучит каждый на слух при 100% (подобрано измерением)
-  const trim = {click0: 0.037, click1: 0.037, click2: 0.037, voteTruth: 0.07, voteLie: 0.062, send: 0.061, join: 0.069, turn: 0.086, ready: 0.08, tick: 0.059, pop: 0.039, round: 0.064, story: 0.07, drum: 0.112, truth: 0.106, lie: 0.122, more: 0.071, scores: 0.074, fanfare: 0.076};
+  const trim = {click0: 0.037, click1: 0.037, click2: 0.037, voteTruth: 0.07, voteLie: 0.062, send: 0.061, join: 0.069, turn: 0.086, ready: 0.08, tick: 0.059, left30: 0.06, left15: 0.061, pop: 0.039, round: 0.064, story: 0.07, drum: 0.112, truth: 0.106, lie: 0.122, more: 0.071, scores: 0.074, fanfare: 0.076};
   return { SR, make, trim };
 })();
 
@@ -1862,6 +1888,7 @@ const voters = v => v.players.filter(q => q.on && q.id !== v.author);
 const allVoted = v => v.phase === 'reveal' && !v.resolved && v.voted.length > 0 && voters(v).every(q => v.voted.includes(q.id));
 function soundsFor(p, v) {
   if (!v || p === v) return;
+  if (p && p.phase === 'writing' && v.phase === 'writing' && p.round === v.round && p.myRole === 'truth' && v.myRole === 'lie') toast(t('flipOk'));
   if (!p) { if (v.phase === 'lobby') snd.play('join'); return; }
   if (v.phase === 'lobby' && p.phase === 'lobby' && inGame(v) > inGame(p)) snd.play('join', { rate: Math.pow(2, PENTA[Math.min(7, Math.max(0, inGame(v) - 2))] / 12) });
   if (v.phase === 'writing' && (p.phase !== 'writing' || p.round !== v.round)) snd.play('round');
@@ -2110,12 +2137,12 @@ function tryView() {
 function writingView() {
   const v = view, teller = v.tellers.includes(v.me), host = amHost(), left = v.tellers.filter(x => !v.answered.includes(x));
   const who = strip(v.tellers.map(P), p => v.answered.includes(p.id));
-  const hostRow = host ? `<div class="hostrow"><button class="btn text" data-act="reroll">${t('reroll')}</button>${v.answered.length && left.length ? `<button class="btn text" data-act="skip">${t('skip')}</button>` : ''}</div>` : '';
+  const hostRow = host && v.answered.length && left.length ? `<div class="hostrow"><button class="btn text" data-act="skip">${t('skip')}</button></div>` : '';
   let main, d = '';
   if (teller) {
     const open = !v.myAnswer || ui.edit;
-    main = `${topic()}${open && !v.myAnswer && v.swaps > 0 ? `<button class="btn line sm swap" data-act="swap">${ic('swap')}${t('swap')} <small>${t('swapN', v.swaps)}</small></button>` : ''}
-    <div class="card ${v.myRole}"><span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t((v.myRole === 'truth' ? 'truth' : 'lie') + (v.q.pack === 'easy' ? 'Easy' : 'Hint'))}</p></div>`;
+    main = `${topic()}
+    <div class="card ${v.myRole}"><span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t((v.myRole === 'truth' ? 'truth' : 'lie') + (v.q.pack === 'easy' ? 'Easy' : 'Hint'))}</p></div>${v.canFlip ? `<button class="btn line sm flip${ui.flip === v.round ? ' sure' : ''}" data-act="flip">${ui.flip === v.round ? t('flipSure') : `<span>${t('flipB')}<small>${t('flipN')}</small></span>`}</button>` : ''}`;
     if (open) { main += storyBox(); d = `<button class="btn main" data-act="send">${t('send')}</button>`; }
     else main += `<div class="bubble mine"><span class="k">${t('sent')}</span><p>${esc(v.myAnswer)}</p><button class="btn line sm" data-act="edit">${t('edit')}</button></div><p class="note">${t('waitOthers')}</p>${ui.unmute ? `<p class="note hint">${t('micBack2')}</p>` : ''}`;
   } else main = `${topic()}<div class="listen">${big('hm')}<h2 class="disp h3">${t('judge')}</h2><p>${t('judgeHint')}</p></div>`;
@@ -2190,25 +2217,55 @@ function finalView() {
     <section><h2 class="disp h3">${t('score')}</h2>${board(false)}</section></div>` +
     dock(`<div class="two">${amHost() ? `<button class="btn main" data-act="lobby">${t('again')}</button>` : ''}<button class="btn ${amHost() ? 'line' : 'main'}" data-act="results">${t('results')}</button></div>${amHost() ? '' : `<p>${t('hostRestart')}</p>`}`);
 }
-const VV = window.visualViewport;
-const typing = () => { const a = document.activeElement; return !!a && a.id === 'draft' && !!window.matchMedia && matchMedia('(pointer: coarse)').matches; };
-function vvTop() { document.documentElement.style.setProperty('--vt', Math.max(0, Math.round(VV ? VV.offsetTop : 0)) + 'px'); }
-function fitDraft() {
-  vvTop(); const on = typing(); document.documentElement.classList.toggle('kb', on); if (!on) return;
-  const f = $('#draft').parentNode.getBoundingClientRect(), bar = $('.time'), top = (VV ? VV.offsetTop : 0) + (bar ? bar.offsetHeight : 0) + 10, end = VV ? VV.offsetTop + VV.height : innerHeight;
-  if (f.top < top || f.bottom > end - 6) window.scrollBy(0, f.top - top);
+/* ---- клавиатура телефона ----
+   На iPhone и в новом Chrome на Android клавиатура ложится поверх страницы: сжимается только видимая часть (visualViewport),
+   а на iPhone она ещё и сдвигается. Другие браузеры сжимают саму страницу. Поэтому меряем видимую часть и раскладываем экран по ней.
+   kbo: клавиатура открыта; kb: пишем историю, на экране только нужное; kbs: места мало; kbm: совсем мало; kbx: то же боком. */
+const VV = window.visualViewport, root = document.documentElement;
+const coarse = () => !!window.matchMedia && matchMedia('(pointer: coarse)').matches;
+const field = () => { const a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT' && !['range', 'checkbox'].includes(a.type)) ? a : null; };
+const screen_ = window.screen || { width: 0, height: 0 }, tall = {}; let kbAt = 0, kbWas = '', pageY = 0;
+function kbFit(reveal) {
+  const f = field(), H = Math.round(VV ? VV.height * (VV.scale || 1) : innerHeight), W = innerWidth, sw = Math.min(screen_.width, screen_.height), sh = Math.max(screen_.width, screen_.height);
+  tall[W] = Math.max(tall[W] || 0, H);
+  const base = Math.max(tall[W], .75 * (Math.abs(W - sw) < Math.abs(W - sh) ? sh : sw) || 0), up = H < .8 * base;
+  const open = !!f && coarse() && (up || Date.now() - kbAt < 900), now = open ? (f.id === 'draft' ? 'kb' : 'kbo') : '';
+  const vh = open && !up ? Math.round(base * .5) : H; // клавиатура ещё выезжает: раскладываем примерно, без рывка
+  if (now === 'kb' && kbWas !== 'kb') pageY = scrollY;
+  const c = root.classList; c.toggle('kbo', open); c.toggle('kb', now === 'kb'); c.toggle('kbs', open && vh < 300); c.toggle('kbm', open && vh < 250 && W < 500); c.toggle('kbx', open && vh < 250 && W >= 500);
+  const top = open && VV ? Math.max(0, Math.round(VV.offsetTop)) : 0;
+  root.style.setProperty('--vt', top + 'px'); root.style.setProperty('--vh', vh + 'px'); root.style.setProperty('--kb', (open ? Math.max(0, innerHeight - top - vh) : 0) + 'px');
+  if (kbWas === 'kb' && now !== 'kb') scrollTo(0, pageY);
+  kbWas = now;
+  if (reveal && now === 'kbo' && up) { // поле и его кнопка должны быть видны вместе
+    const box = f.closest('.sheet'), b = f.id === 'code' ? f.parentNode.querySelector('.btn') : f.id === 'custom' ? null : (box || f.closest('.form') || document).querySelector('.btn.main');
+    const lab = (f.closest('.fld') || f.closest('.opt') || f).getBoundingClientRect(), r = f.getBoundingClientRect(), q = b && b.getBoundingClientRect(), a = top + 8, z = top + vh - 8;
+    let hi = Math.min(lab.top, r.top), lo = Math.max(r.bottom, q ? q.bottom : 0); if (lo - hi > z - a) lo = r.bottom; if (lo - hi > z - a) hi = r.top;
+    const d = lo > z ? Math.min(lo - z, hi - a) : hi < a ? hi - a : 0;
+    if (d) (box ? box.parentNode : window).scrollBy(0, d);
+  }
 }
-if (VV) { VV.addEventListener('scroll', vvTop); VV.addEventListener('resize', fitDraft); }
-document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('[data-act=moreTime]') && typing()) e.preventDefault(); }); // кнопка времени не прячет клавиатуру
-document.addEventListener('focusin', () => { fitDraft(); if (typing()) setTimeout(fitDraft, 350); });
-document.addEventListener('focusout', () => setTimeout(fitDraft, 60));
-let autoSent = 0;
+if (VV) { VV.addEventListener('scroll', () => kbFit()); VV.addEventListener('resize', () => kbFit(true)); }
+addEventListener('resize', () => kbFit(true));
+document.addEventListener('focusin', () => { if (!field()) return; kbAt = Date.now(); kbFit(true); setTimeout(() => kbFit(true), 400); setTimeout(() => kbFit(true), 950); });
+document.addEventListener('focusout', () => setTimeout(kbFit, 60));
+// кнопки рядом с полем нажимаются, не пряча клавиатуру раньше времени
+for (const ev of ['pointerdown', 'mousedown']) document.addEventListener(ev, e => { const b = e.target.closest && e.target.closest('button'); if (b && kbWas === 'kb') { if (ev === 'mousedown') e.preventDefault(); } });
+let autoSent = 0, flipT = 0;
+const marks = { dl: 0, ms: 0, done: {} }; // отметки «30 секунд» и «15 секунд»
 function tick() {
   for (const el of document.querySelectorAll('.timer')) {
     const ms = +el.dataset.dl - (Date.now() + clockOffset);
     const s = Math.max(0, Math.ceil(ms / 1000));
     el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     const box = el.closest('.time'); if (box) { box.classList.toggle('low', s <= 15); box.style.setProperty('--left', Math.max(0, Math.min(1, ms / (view?.total || (view?.settings.writeTime || 90) * 1000))).toFixed(3)); }
+    if (box) { box.classList.toggle('half', s <= 30); box.classList.toggle('mark', (s <= 30 && ms > 28200) || (s <= 15 && ms > 13200)); }
+    if (view && view.phase === 'writing' && view.deadline) {
+      if (marks.dl !== view.deadline) { marks.dl = view.deadline; marks.ms = 0; marks.done = {}; }
+      const mine = view.tellers.includes(view.me) && (!view.myAnswer || ui.edit);
+      for (const k of [30, 15]) if (marks.ms > k * 1000 && ms <= k * 1000 && !marks.done[k]) { marks.done[k] = 1; if (mine && ms > k * 1000 - 3000) snd.play('left' + k); }
+      marks.ms = ms;
+    }
     // время выходит, а история не отправлена — отправляем как есть, чтобы не пропала
     if (ms < 900 && view && view.phase === 'writing' && view.tellers.includes(view.me) && (!view.myAnswer || ui.edit) && ui.draft.trim() && !(Mic.step === 'wait' && ms > 500) && autoSent !== view.deadline) { autoSent = view.deadline; ui.edit = false; act({ t: 'answer', text: ui.draft.trim() }); toast(t('autoSent')); return; }
     if (s <= 5 && s > 0 && s !== lastTickS && view && view.phase === 'writing' && view.tellers.includes(view.me) && !view.myAnswer) { lastTickS = s; snd.play('tick'); }
@@ -2546,7 +2603,11 @@ const handlers = {
   more() { if (Date.now() < moreUntil) return; moreUntil = Date.now() + 6000; act({ t: 'more' }); render(); setTimeout(render, 6050); },
   dark(v) { lsSet('bs_dark', v ? '1' : '0'); render(); drawPanel(); },
   moreTime() { ui.draft = $('#draft')?.value ?? ui.draft; act({ t: 'time' }); },
-  swap() { ui.draft = $('#draft')?.value || ui.draft; act({ t: 'swap' }); },
+  flip() { // первое нажатие спрашивает, второе меняет
+    ui.draft = $('#draft')?.value ?? ui.draft; clearTimeout(flipT);
+    if (ui.flip === view.round) { ui.flip = 0; act({ t: 'flip' }); } else { ui.flip = view.round; flipT = setTimeout(() => { ui.flip = 0; render(); }, 6000); }
+    render();
+  },
   drop() { act({ t: 'drop' }); },
   setOpen() { ui.setOpen = !ui.setOpen; render(); },
   share() { navigator.share({ title: t('title'), text: t('shareText'), url: inviteLink() }).catch(() => {}); },
@@ -2566,7 +2627,6 @@ const handlers = {
   start() { act({ t: 'settings', s: { custom: ui.custom || '' } }); act({ t: 'start' }); },
   send() { const x = ui.draft.trim(); if (!x) return toast(t('writeSomething')); ui.edit = false; snd.play('send'); act({ t: 'answer', text: x }); render(); },
   edit() { ui.draft = view.myAnswer; ui.edit = true; render(); $('#draft')?.focus(); },
-  reroll() { act({ t: 'reroll' }); },
   skip() { act({ t: 'skip' }); },
   vote(v) { act({ t: 'vote', g: v }); },
   reveal() { act({ t: 'reveal' }); },
