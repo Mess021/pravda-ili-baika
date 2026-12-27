@@ -14,6 +14,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 /* шрифты лежат рядом с игрой: сторонние сайты для загрузки не нужны */
 @font-face{font-family:"Russo One";font-display:swap;src:url(russo-cyrillic.woff2) format("woff2");unicode-range:U+401-40C,U+40E-44F,U+451-45C,U+45E-45F,U+490-491,U+2116}
@@ -30,7 +32,7 @@ html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Manrope
 body{background:
   radial-gradient(900px 500px at 50% -10%,#3a2316 0%,transparent 70%),
   radial-gradient(600px 400px at 100% 100%,#2a1020 0%,transparent 70%),var(--bg);background-attachment:fixed}
-#app{max-width:720px;margin:0 auto;padding:16px 16px 110px}
+#app{max-width:720px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 110px}
 h1,h2,h3,.disp{font-family:"Russo One",Manrope,sans-serif;font-weight:400;margin:0}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 input,textarea{font:inherit;color:var(--text);background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;outline:none}
@@ -58,7 +60,7 @@ textarea{resize:vertical;min-height:110px}
 .chip.on{background:var(--amber);color:#2a1606;border-color:var(--amber)}
 .chip.ro{pointer-events:none}
 .chip.spicy.on{background:var(--lie);border-color:var(--lie);color:#fff}
-.langsw{position:absolute;top:14px;right:16px;display:flex;gap:4px}
+.langsw{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;display:flex;gap:6px;align-items:center;z-index:2}
 .langsw button{padding:5px 10px;border-radius:8px;font-weight:800;font-size:13px;color:var(--muted);border:1px solid transparent}
 .langsw button.on{color:var(--text);border-color:var(--line);background:var(--card)}
 .players{display:flex;flex-wrap:wrap;gap:8px}
@@ -126,9 +128,23 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .award{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;animation:pop .4s ease-out backwards}
 .award:nth-child(2){animation-delay:.15s}.award:nth-child(3){animation-delay:.3s}.award:nth-child(4){animation-delay:.45s}
 .award .em{font-size:34px}
-.sndbtn{position:fixed;top:12px;left:12px;z-index:6;width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:17px}
+.ic{width:36px;height:36px;flex:none;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:16px;line-height:1;display:grid;place-items:center;padding:0}
+.langsw .ic{width:36px;height:36px;padding:0;border:1px solid var(--line);font-size:16px}
+.kick{color:var(--muted);padding:4px 6px;margin:-4px -4px -4px 0}
+.panel{text-align:left}.panel h2{margin:0 0 6px}.panel .btn{margin-top:10px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;flex-wrap:wrap;border-bottom:1px solid var(--line);font-weight:600}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--amber);height:36px;min-width:0}
+:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+.calm *,.calm *::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.calm .fly{display:none}
+.more{border-color:#ffb54788;color:var(--amber);margin:0 0 10px}
+.say{position:absolute;left:50%;transform:translateX(-50%);background:var(--amber);color:#2a1606;border-radius:18px 18px 18px 4px;padding:10px 18px 12px;font:20px/1.2 "Russo One",Manrope,sans-serif;box-shadow:0 10px 30px #000a;width:max-content;max-width:90vw;animation:say 3.2s ease-out forwards}
+.say b{display:table;font:800 12px/1.2 Manrope,sans-serif;background:#2a1606;padding:3px 8px;border-radius:8px;margin-bottom:5px}
+@keyframes say{0%{opacity:0;transform:translate(-50%,20px) scale(.8)}8%{opacity:1;transform:translate(-50%,0) scale(1.06)}14%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0}}
+@media(max-width:480px){.logo{padding-top:44px}.logo h1{font-size:46px}.wideonly{display:none}.pill{font-size:13px;padding:6px 10px}.q .txt{font-size:23px}}
+@media(min-width:1100px) and (min-height:760px){#app{max-width:820px}.story{font-size:25px}.q .txt{font-size:30px}}
 /* обучение */
-.ov{position:fixed;inset:0;background:#0b0806e8;z-index:50;display:grid;place-items:center;padding:16px;backdrop-filter:blur(4px)}
+.ov{position:fixed;inset:0;overflow:auto;background:#0b0806e8;z-index:50;display:grid;place-items:center;padding:16px;backdrop-filter:blur(4px)}
 .slide{max-width:420px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 22px 20px;text-align:center;animation:pop .25s ease-out}
 @keyframes pop{from{transform:scale(.94);opacity:0}}
 .slide .em{font-size:64px;line-height:1}
@@ -142,7 +158,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <body>
 <div id="app"></div>
 <div id="fx"></div>
-<div id="toast"></div>
+<div id="panel"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 /* =====================================================================
    ВОПРОСЫ — редактируй свободно. Каждая строка в кавычках = один вопрос.
@@ -531,7 +548,7 @@ const T = {
   ru: {
     title: 'Да Ладно?!', logo: 'Да Ладно?!', tagline: 'ПРАВДА ИЛИ ВРАНЬЁ?',
     suspense: 'Итак, это…', askTip: '💬 Спроси:', awardsT: 'Награды вечера', mute: 'Звук',
-    asks: ['Когда это было?', 'Кто ещё там был?', 'А что ты сказал(а) в тот момент?', 'Чем всё закончилось?', 'Где именно это случилось?', 'Сколько тебе было лет?', 'А что было дальше?', 'Кто может это подтвердить?', 'Что ты почувствовал(а)?', 'Кому ты рассказывал(а) это раньше?', 'Почему ты вообще там оказался(ась)?', 'Что бы ты сделал(а) иначе?', 'Есть фото или пруфы?', 'Как на это отреагировали остальные?', 'Во что ты был(а) одет(а)?'],
+    asks: ['Когда это было?', 'Кто ещё там был?', 'А что ты сказал(а) в тот момент?', 'Чем всё закончилось?', 'Где именно это случилось?', 'Сколько тебе было лет?', 'А почему именно так?', 'Кто может это подтвердить?', 'Что ты почувствовал(а)?', 'Кому ты рассказывал(а) это раньше?', 'Почему ты вообще там оказался(ась)?', 'Что бы ты сделал(а) иначе?', 'Есть фото или пруфы?', 'Как на это отреагировали остальные?', 'Во что ты был(а) одет(а)?'],
     aw: {
       detector: ['🕵️', 'Детектор лжи', n => `угадал(а) ${n} ${pluralRu(n, 'раз', 'раза', 'раз')}`],
       bluffer: ['🎭', 'Мастер блефа', n => `обвёл(а) враньём ${n} ${pluralRu(n, 'человека', 'человек', 'человек')}`],
@@ -542,7 +559,9 @@ const T = {
     restore: c => `↩️ Вернуть свою комнату ${c}`, howTo: '📜 Как играть', localMode: 'Локальный режим (вкладки одного браузера)',
     connecting: 'Подключаемся…', connectingSub: 'Ставим чайник ☕', reaching: 'Ищем путь до сервера…', direct: 'Пробуем соединиться напрямую…', hostAway: 'Ведущий сейчас без связи, ждём его…',
     needName: 'Сначала имя', codeLen: 'Код — 4 буквы', roomNotFound: c => `Комната ${c} не найдена`, net: e => 'Проблема с сетью: ' + e,
-    netFailT: 'Не получилось подключиться', netFailHost: 'Сервер игры не отвечает. Проверь интернет и попробуй ещё раз.', netFailJoin: c => `До комнаты ${c} не достучаться: мешает сеть, а не код. Что обычно помогает:`, netTips: ['попробуй другую сеть: Wi‑Fi вместо мобильного интернета или наоборот', 'если пользуешься VPN, переподключи его или выбери другую страну', 'попроси ведущего проверить, что его вкладка с игрой открыта'], retry: '🔄 Попробовать ещё раз', toHome: 'На главную', hostLost: 'Связь с сервером пропала, переподключаемся. Не закрывай вкладку…', otherTab: 'Комната открыта в другой вкладке, играй там', roomFull: 'В комнате нет мест', cantRoom: 'Не получилось создать комнату', noHost: 'Нет связи с ведущим…', kicked: 'Тебя убрали из комнаты', copied: 'Ссылка скопирована — кидай друзьям',
+    more: 'И что было дальше?', setT: 'Настройки', langL: 'Язык', volL: 'Громкость', fullL: 'На весь экран', calmL: 'Меньше анимации', onL: 'Вкл', offL: 'Выкл', close: 'Готово', leave: '🚪 Выйти из комнаты', leaveQ: 'Выйти из комнаты?', leaveHostQ: 'Партия держится на твоей вкладке. Если выйти, остальные останутся ждать. Вернуться в комнату можно с главного экрана.',
+    yes: 'Да', cancel: 'Отмена', invitedTo: c => `Тебя зовут в комнату ${c}`, joinRoom: '☕ Войти', ownRoom: 'Создать свою комнату', share: '📤 Пригласить', shareText: 'Заходи играть в «Да Ладно?!»', change: 'Изменить', hide: 'Свернуть', edit: '✏️ Исправить', yourTurn: 'Твоя очередь', results: '📋 Скопировать итоги', resultsOk: 'Итоги скопированы', resultsT: 'итоги вечера', winSubs: n => `ничья, у победителей по ${n} ${pluralRu(n, 'очку', 'очка', 'очков')}`,
+    autoSent: 'Время вышло, отправили то, что ты успел написать', allVotedT: 'Все проголосовали, можно вскрывать!', waitReveal: n => `Ждём, пока ${n} вскроет карту`, roundsN: n => `${n} ${pluralRu(n, 'раунд', 'раунда', 'раундов')}`, minToStart: 'Нужен хотя бы ещё один игрок. Отправь друзьям ссылку.', netFailT: 'Не получилось подключиться', netFailHost: 'Сервер игры не отвечает. Проверь интернет и попробуй ещё раз.', netFailJoin: c => `До комнаты ${c} не достучаться: мешает сеть, а не код. Что обычно помогает:`, netTips: ['попробуй другую сеть: Wi‑Fi вместо мобильного интернета или наоборот', 'если пользуешься VPN, переподключи его или выбери другую страну', 'попроси ведущего проверить, что его вкладка с игрой открыта'], retry: '🔄 Попробовать ещё раз', toHome: 'На главную', hostLost: 'Связь с сервером пропала, переподключаемся. Не закрывай вкладку…', otherTab: 'Комната открыта в другой вкладке, играй там', roomFull: 'В комнате нет мест', cantRoom: 'Не получилось создать комнату', noHost: 'Нет связи с ведущим…', kicked: 'Тебя убрали из комнаты', copied: 'Ссылка скопирована — кидай друзьям',
     writeSomething: 'Напиши хоть что-нибудь 🙂', hostChangedQ: 'Ведущий сменил вопрос', nobodyWrote: 'Никто не успел написать — новый вопрос!',
     lost: 'Связь с ведущим потеряна, переподключаемся…', failed: 'Не вышло',
     roomCode: 'Код комнаты', invite: '📋 Скопировать ссылку-приглашение', inRoom: n => `В комнате (${n})`, kickQ: n => `Убрать ${n}?`, kickT: 'Убрать',
@@ -590,7 +609,7 @@ const T = {
   en: {
     title: 'O RLY?!', logo: 'O RLY?!', tagline: 'TRUE STORY OR BLUFF?',
     suspense: 'And it is…', askTip: '💬 Ask:', awardsT: 'Awards of the night', mute: 'Sound',
-    asks: ['When did this happen?', 'Who else was there?', 'What did you say right then?', 'How did it end?', 'Where exactly was it?', 'How old were you?', 'What happened next?', 'Who can confirm this?', 'How did you feel?', 'Who have you told this before?', 'Why were you even there?', 'What would you do differently?', 'Any photos or proof?', 'How did everyone else react?', 'What were you wearing?'],
+    asks: ['When did this happen?', 'Who else was there?', 'What did you say right then?', 'How did it end?', 'Where exactly was it?', 'How old were you?', 'Why did it go that way?', 'Who can confirm this?', 'How did you feel?', 'Who have you told this before?', 'Why were you even there?', 'What would you do differently?', 'Any photos or proof?', 'How did everyone else react?', 'What were you wearing?'],
     aw: {
       detector: ['🕵️', 'Lie Detector', n => `guessed right ${n} time${n === 1 ? '' : 's'}`],
       bluffer: ['🎭', 'Master Bluffer', n => `fooled ${n} ${n === 1 ? 'person' : 'people'} with lies`],
@@ -601,7 +620,9 @@ const T = {
     restore: c => `↩️ Rejoin my room ${c}`, howTo: '📜 How to play', localMode: 'Local mode (tabs of one browser)',
     connecting: 'Connecting…', connectingSub: 'Putting the kettle on ☕', reaching: 'Finding a way to the server…', direct: 'Trying a direct connection…', hostAway: 'The host is offline right now, waiting…',
     needName: 'Enter your name first', codeLen: 'The code is 4 letters', roomNotFound: c => `Room ${c} not found`, net: e => 'Network problem: ' + e,
-    netFailT: 'Could not connect', netFailHost: 'The game server is not responding. Check your internet and try again.', netFailJoin: c => `Could not reach room ${c}: the network is in the way, not the code. What usually helps:`, netTips: ['try another network: Wi‑Fi instead of mobile data, or the other way round', 'if you use a VPN, reconnect it or pick another country', 'ask the host to check that their game tab is open'], retry: '🔄 Try again', toHome: 'Home', hostLost: 'Lost connection to the server, reconnecting. Keep this tab open…', otherTab: 'This room is open in another tab, play there', roomFull: 'The room is full', cantRoom: 'Could not create a room', noHost: 'No connection to the host…', kicked: 'You were removed from the room', copied: 'Link copied — send it to your friends',
+    more: 'And then what?!', setT: 'Settings', langL: 'Language', volL: 'Volume', fullL: 'Full screen', calmL: 'Less animation', onL: 'On', offL: 'Off', close: 'Done', leave: '🚪 Leave the room', leaveQ: 'Leave the room?', leaveHostQ: 'The game runs in your tab. If you leave, everyone else will be waiting. You can come back from the home screen.',
+    yes: 'Yes', cancel: 'Cancel', invitedTo: c => `You are invited to room ${c}`, joinRoom: '☕ Join', ownRoom: 'Create my own room', share: '📤 Invite', shareText: 'Come play O RLY?!', change: 'Change', hide: 'Hide', edit: '✏️ Edit', yourTurn: 'Your turn', results: '📋 Copy results', resultsOk: 'Results copied', resultsT: 'results', winSubs: n => `a tie, ${n} point${n === 1 ? '' : 's'} each`,
+    autoSent: 'Time is up, we sent what you had written', allVotedT: 'Everyone has voted, time to reveal!', waitReveal: n => `Waiting for ${n} to reveal the card`, roundsN: n => `${n} round${n === 1 ? '' : 's'}`, minToStart: 'You need at least one more player. Send the link to your friends.', netFailT: 'Could not connect', netFailHost: 'The game server is not responding. Check your internet and try again.', netFailJoin: c => `Could not reach room ${c}: the network is in the way, not the code. What usually helps:`, netTips: ['try another network: Wi‑Fi instead of mobile data, or the other way round', 'if you use a VPN, reconnect it or pick another country', 'ask the host to check that their game tab is open'], retry: '🔄 Try again', toHome: 'Home', hostLost: 'Lost connection to the server, reconnecting. Keep this tab open…', otherTab: 'This room is open in another tab, play there', roomFull: 'The room is full', cantRoom: 'Could not create a room', noHost: 'No connection to the host…', kicked: 'You were removed from the room', copied: 'Link copied — send it to your friends',
     writeSomething: 'Write at least something 🙂', hostChangedQ: 'The host changed the question', nobodyWrote: 'Nobody wrote anything — new question!',
     lost: 'Lost connection to the host, reconnecting…', failed: 'Failed',
     roomCode: 'Room code', invite: '📋 Copy invite link', inRoom: n => `In the room (${n})`, kickQ: n => `Remove ${n}?`, kickT: 'Remove',
@@ -676,6 +697,7 @@ const RELAY = (() => {
   const host = QS.get('relay') || own || RELAY_HOST;
   if (!host) return null;
   const secure = host === location.host ? location.protocol === 'https:' : !/^(localhost|127\.0\.0\.1)(:|$)/.test(host);
+  if (/\.discordsays\.com$/.test(host)) return { host, ws: 'wss://' + host + '/.proxy/ws', page: 'https://' + host + '/' };
   return { host, ws: (secure ? 'wss://' : 'ws://') + host + '/ws', page: (secure ? 'https://' : 'http://') + host + '/' };
 })();
 
@@ -683,8 +705,13 @@ const ui = {
   lang: lsGet('bs_lang') || ((navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en'),
   name: lsGet('bs_name') || '',
   code: normCode(QS.get('room') || ''),
-  draft: '', custom: null, tut: lsGet('bs_tut') ? -1 : 0,
+  draft: '', custom: null, edit: false, setOpen: false,
+  invited: QS.has('room') && normCode(QS.get('room')).length === 4,
+  tut: lsGet('bs_tut') || QS.has('room') ? -1 : 0, // кого позвали по ссылке, сначала входит, а правила видит уже в комнате
+  panel: null, // null | 'settings' | { text, yes, run }
 };
+const calm = () => lsGet('bs_calm') === '1' || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const DISCORD = /\.discordsays\.com$/.test(location.hostname); // на будущее: активность Discord ходит через его прокси, прямой связи там нет
 const t = (k, ...a) => { const v = T[ui.lang][k] ?? T.ru[k]; return typeof v === 'function' ? v(...a) : v; };
 
 let toastT;
@@ -697,6 +724,17 @@ function showFx(e, name) {
   el.innerHTML = esc(e) + (name ? `<small>${esc(name)}</small>` : '');
   $('#fx').appendChild(el);
   setTimeout(() => el.remove(), 2500);
+}
+
+// реплика слушателя поверх истории: видно всем, кто спросил
+let moreUntil = 0, moreRow = 0;
+function showMore(m) {
+  const el = document.createElement('div');
+  el.className = 'say';
+  el.style.top = 12 + (moreRow++ % 3) * 11 + 'vh';
+  el.innerHTML = `<b style="color:${/^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#ffb547'}">${esc(m.name)}</b><span>${t('more')}</span>`;
+  $('#fx').appendChild(el);
+  setTimeout(() => el.remove(), 3200);
 }
 
 /* ============================== кто я ============================== */
@@ -778,7 +816,8 @@ function pub() {
   S.now = Date.now();
   for (const id of S.order) if (id !== me.id && conns[id]) try { conns[id]({ t: 'state', s: viewFor(id) }); } catch (e) {}
   view = viewFor(me.id); clockOffset = 0;
-  ssSet('bs_host', JSON.stringify({ S, at: Date.now() }));
+  const save = JSON.stringify({ S, at: Date.now() });
+  ssSet('bs_host', save); lsSet('bs_host', S.phase === 'final' || LOCAL ? '' : save); // второе — если вкладку случайно закрыли
   render();
 }
 
@@ -921,6 +960,7 @@ function computeAwards() {
   return out;
 }
 
+const asked = {}; // кто и когда просил «что было дальше»
 function onMsg(from, m) {
   const host = from === S.hostId;
   const author = S.phase === 'reveal' ? S.revealOrder[S.ri] : null;
@@ -928,6 +968,13 @@ function onMsg(from, m) {
     case 'react':
       if (typeof m.e === 'string' && m.e.length <= 4) sendAll({ t: 'fx', e: m.e, name: S.players[from]?.name });
       return;
+    case 'more': { // слушатель просит продолжения: не чаще раза в 6 секунд от одного и раза в секунду от всех
+      const now = Date.now(), a = asked;
+      if (S.phase !== 'reveal' || S.resolved || from === author || !S.players[from] || now - (a[from] || 0) < 5500 || now - (a.all || 0) < 900) return;
+      a[from] = a.all = now;
+      sendAll({ t: 'more', name: S.players[from].name, color: S.players[from].color });
+      return;
+    }
     case 'settings':
       if (host && S.phase === 'lobby') Object.assign(S.settings, cleanSettings(m.s || {}));
       break;
@@ -1109,7 +1156,7 @@ function hostCreate(restore) {
     connectingSub = t('reaching'); render();
     hostRelay(alive, goLive, () => live);
     // запасной путь: сразу после сервера или если сервер долго молчит
-    (async () => { for (let i = 0; i < 12 && !live && alive(); i++) await nap(500); if (alive()) hostP2P(alive, goLive, () => live, restore, () => {}); })();
+    (async () => { for (let i = 0; i < 12 && !live && alive(); i++) await nap(500); if (alive() && !DISCORD) hostP2P(alive, goLive, () => live, restore, () => {}); })();
     setTimeout(giveUp, 30000);
   } else hostP2P(alive, goLive, () => live, restore, giveUp);
 }
@@ -1204,7 +1251,7 @@ function clientJoin(code) {
   }
 
   (async () => {
-    const routes = RELAY ? ['relay', 'p2p'] : ['p2p'];
+    const routes = DISCORD ? ['relay'] : RELAY ? ['relay', 'p2p'] : ['p2p'];
     let i = 0, joined = false, noRoom = false, misses = 0, downAt = 0;
     const t0 = Date.now();
     while (alive()) {
@@ -1290,12 +1337,14 @@ function handleFromHost(m) {
     view = m.s; clockOffset = m.s.now - Date.now();
     if (screen !== 'game') {
       screen = 'game';
-      history.replaceState(null, '', '?room=' + view.code + linkExtra());
+      if (!DISCORD) history.replaceState(null, '', '?room=' + view.code + linkExtra());
+      if (view.phase === 'lobby' && !lsGet('bs_tut')) ui.tut = 0;
       ssSet('bs_joined', view.code);
     }
     render();
   } else if (m.t === 'you') { me.id = m.id; ssSet('bs_id', me.id); }
   else if (m.t === 'fx') { showFx(m.e, m.name); snd.play('pop'); }
+  else if (m.t === 'more') { showMore(m); snd.play('more'); }
   else if (m.t === 'toastk') toast(t(m.k));
   else if (m.t === 'kicked') { try { sessionStorage.removeItem('bs_joined'); } catch (e) {} toast(t('kicked')); leaveNet(); screen = 'home'; view = null; render(); }
 }
@@ -1319,84 +1368,193 @@ const qCard = small => {
 };
 const roleWord = r => r === 'truth' ? t('TRUTH') : t('LIE');
 const roleTag = r => `<span class="tag ${r}">${r === 'truth' ? t('tTruth') : t('tLie')}</span>`;
-const langSw = () => `<div class="langsw"><button data-act="snd" title="${t('mute')}">${snd.on ? '🔊' : '🔇'}</button>${['ru', 'en'].map(l => `<button class="${ui.lang === l ? 'on' : ''}" data-act="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}</div>`;
+const langSw = () => `<div class="langsw">${['ru', 'en'].map(l => `<button class="${ui.lang === l ? 'on' : ''}" data-act="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}${tools()}</div>`;
 
 /* ============================ звук ============================ */
-// всё синтезируется на лету — никаких файлов
+/* ---- звуки ----
+   Одна семья: деревянные клавиши (маримба) в до мажоре и мотив из трёх нот «Да-ЛАД-но?!» (соль, до, фа-диез).
+   Мотив задаёт вопрос и повисает. Правда разрешает его вверх, враньё сползает вниз.
+   Всё считается прямо здесь, готовых записей нет. */
+const SFX = (() => {
+  const SR = 44100, N = { G3: 196, C4: 261.63, E4: 329.63, G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.26, F5: 698.46, Fs5: 739.99, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.5, G6: 1568, C7: 2093 };
+  const TAU = Math.PI * 2;
+  const mk = d => { const n = Math.ceil(d * SR); return { L: new Float32Array(n), R: new Float32Array(n), n, seed: 7 }; };
+  const rnd = b => { b.seed = (b.seed * 16807) % 2147483647; return b.seed / 1073741823.5 - 1; };
+  // клавиша: основной тон, обертон бруска и короткий стук палочки; bend — подъём высоты в полутонах
+  function key(b, f, at, v = 1, o = {}) {
+    const { pan = 0, len = 1, bend = 0, bt = .12, hard = 1 } = o;
+    const t60 = len * .5 * Math.pow(523 / f, .45), i0 = Math.floor(at * SR), n = Math.min(b.n - i0, Math.floor(t60 * 2.6 * SR));
+    const gl = v * Math.SQRT1_2 * Math.sqrt(1 - pan), gr = v * Math.SQRT1_2 * Math.sqrt(1 + pan);
+    let p1 = 0, p2 = 0, p3 = 0, lp = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / SR, k = bend ? Math.pow(2, bend / 12 * Math.min(1, t / bt)) : 1, w = TAU * f * k / SR;
+      p1 += w; p2 += w * 3.98; p3 += w * 9.1;
+      const a = Math.min(1, t / .0015) * Math.min(1, (n - i) / 400);
+      lp += (rnd(b) - lp) * .35;
+      const s = a * (Math.sin(p1) * Math.exp(-t / (t60 * .42)) + .18 * Math.sin(p1 * 2) * Math.exp(-t / (t60 * .2))
+        + (f * 4 < 9000 ? .34 * hard * Math.sin(p2) * Math.exp(-t / (t60 * .09)) : 0) + (f * 9 < 12000 ? .1 * hard * Math.sin(p3) * Math.exp(-t / .012) : 0) + .28 * hard * lp * Math.exp(-t / .004));
+      b.L[i0 + i] += s * gl; b.R[i0 + i] += s * gr;
+    }
+  }
+  // колокольчик для победных моментов
+  function bell(b, f, at, v = 1, pan = 0, len = 1) {
+    const i0 = Math.floor(at * SR), n = Math.min(b.n - i0, Math.floor(1.6 * len * SR));
+    for (let i = 0; i < n; i++) {
+      const t = i / SR, e = Math.min(1, t / .002) * Math.exp(-t / (.32 * len)) * Math.min(1, (n - i) / 800);
+      const s = v * .6 * e * Math.sin(TAU * f * t + 1.1 * Math.exp(-t / .12) * Math.sin(TAU * f * 3.5 * t));
+      b.L[i0 + i] += s * (1 - pan) * .7; b.R[i0 + i] += s * (1 + pan) * .7;
+    }
+  }
+  // шейкер и щётка: шум с окраской
+  function brush(b, at, d, v = 1, hz = 5200, swell = false, pan = 0) {
+    const i0 = Math.floor(at * SR), n = Math.min(b.n - i0, Math.floor(d * SR)), g = Math.min(.95, TAU * hz / SR);
+    let l = 0, h = 0;
+    for (let i = 0; i < n; i++) {
+      const x = i / n, e = swell ? x * x * Math.min(1, (1 - x) * 14) : Math.min(1, x * 30) * Math.pow(1 - x, 2.2);
+      l += (rnd(b) - l) * g; h += (l - h) * g * .45;
+      const s = (l - h) * e * v; b.L[i0 + i] += s * (1 - pan); b.R[i0 + i] += s * (1 + pan);
+    }
+  }
+  // «уа-а»: сурдина, которая сползает вниз — голос вранья
+  function wah(b, f0, f1, at, d, v = 1) {
+    const i0 = Math.floor(at * SR), n = Math.min(b.n - i0, Math.floor(d * SR)); let p = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / SR, x = i / n, f = f0 * Math.pow(f1 / f0, x * x * (3 - 2 * x)) * (1 + .012 * Math.sin(TAU * 6 * t) * Math.min(1, t * 6));
+      p += TAU * f / SR;
+      const open = 700 + 1500 * Math.sin(Math.PI * Math.min(1, x * 1.15)), e = Math.min(1, t / .02) * Math.min(1, (1 - x) * 5);
+      let s = 0; for (let k = 1; k < 12 && k * f < 7000; k++) { const r = k * f / open; s += Math.sin(p * k) / k / (1 + r * r * r); }
+      s *= e * v * .75; b.L[i0 + i] += s; b.R[i0 + i] += s;
+    }
+  }
+  function bubble(b, f0, f1, at, d, v) { const i0 = Math.floor(at * SR), n = Math.min(b.n - i0, Math.floor(d * SR)); let p = 0; for (let i = 0; i < n; i++) { const x = i / n; p += TAU * f0 * Math.pow(f1 / f0, x) / SR; const s = Math.sin(p) * Math.sin(Math.PI * Math.min(1, x * 1.02)) * Math.pow(1 - x, .7) * v; b.L[i0 + i] += s; b.R[i0 + i] += s; } }
+  // общая комната: короткое эхо, одинаковое для всех звуков
+  function room(b, wet = .16) {
+    const comb = [[1187, 1277, 1423, 1557], [1213, 1301, 1447, 1583]], out = [b.L, b.R];
+    out.forEach((x, c) => {
+      const w = new Float32Array(b.n);
+      for (const d of comb[c]) { const y = new Float32Array(b.n); let lp = 0; for (let i = d; i < b.n; i++) { lp += (y[i - d] - lp) * .55; y[i] = x[i - d] + lp * .74; w[i] += y[i] * .25; } }
+      for (const d of [225, 556]) { const y = new Float32Array(b.n); for (let i = 0; i < b.n; i++) { const xd = i >= d ? w[i - d] : 0, yd = i >= d ? y[i - d] : 0; y[i] = -.5 * w[i] + xd + .5 * yd; } w.set(y); }
+      const fade = Math.min(b.n, 2200);
+      for (let i = 0; i < b.n; i++) x[i] = (x[i] + w[i] * wet) * Math.min(1, (b.n - i) / fade);
+    });
+    return b;
+  }
+  // мотив «Да-ЛАД-но?!»: последняя нота подтягивается вверх и не разрешается
+  function motif(b, at, v = 1, sp = .15, oct = 1) { key(b, N.G4 * oct, at, .62 * v, { pan: -.2 }); key(b, N.C5 * oct, at + sp, v, { pan: 0, len: 1.1 }); key(b, N.F5 * oct, at + sp * 2, .9 * v, { pan: .2, bend: 1, len: 1.5, bt: .09 }); }
+  const make = {
+    click0: () => { const b = mk(.22); key(b, N.C6, 0, 1, { len: .5 }); return room(b, .08); },
+    click1: () => { const b = mk(.22); key(b, N.D6, 0, 1, { len: .5 }); return room(b, .08); },
+    click2: () => { const b = mk(.22); key(b, N.G5, 0, 1, { len: .5 }); return room(b, .08); },
+    voteTruth: () => { const b = mk(.6); key(b, N.C5, 0, .8, { len: .8 }); key(b, N.G5, .085, 1); return room(b); },
+    voteLie: () => { const b = mk(.6); key(b, N.C5, 0, .8, { len: .8 }); key(b, N.Fs5 / 2, .085, 1.1, { bend: -1 }); return room(b); },
+    send: () => { const b = mk(.8); brush(b, 0, .2, .35, 6000, true); [N.G4, N.C5, N.E5, N.G5].forEach((f, i) => key(b, f, .04 + i * .05, .6 + i * .13, { pan: -.3 + i * .2, len: .8 })); return room(b); },
+    join: () => { const b = mk(.8); key(b, N.G4, 0, .7, { pan: -.2 }); key(b, N.C5, .11, 1, { pan: .2, len: 1.2 }); return room(b, .2); },
+    turn: () => { const b = mk(1.1); motif(b, 0, 1, .13); bell(b, N.C6, .4, .35); return room(b, .2); },
+    ready: () => { const b = mk(.9); key(b, N.G5, 0, .8, { len: .5 }); key(b, N.G5, .12, .9, { len: .5 }); key(b, N.C6, .27, 1, { len: 1.2 }); return room(b); },
+    tick: () => { const b = mk(.16); key(b, N.G5, 0, 1, { len: .22, hard: 1.6 }); return b; },
+    pop: () => { const b = mk(.13); bubble(b, 620, 1500, 0, .09, 1); return b; },
+    round: () => { const b = mk(1.7); brush(b, 0, .12, .5); motif(b, .04, 1, .17); brush(b, .38, .12, .4); key(b, N.C4, .72, .7, { len: 1.4 }); key(b, N.E5, .72, .7, { pan: -.25 }); key(b, N.G5, .72, .9, { pan: .25, len: 1.3 }); brush(b, .72, .2, .5); return room(b, .2); },
+    story: () => { const b = mk(1); key(b, N.C5, 0, .75, { len: 1.1 }); key(b, N.F5, .14, .95, { bend: 1, len: 1.5, bt: .09 }); return room(b, .22); },
+    // вопрос повисает, потом разгоняющаяся дробь на фа-диезе; ровно 2,8 с
+    drum: () => {
+      const b = mk(2.8); motif(b, 0, 1, .19);
+      let at = .8, iv = .2, i = 0;
+      while (at < 2.62) { const x = (at - .8) / 1.82; key(b, i % 2 ? N.Fs5 : N.C5, at, .28 + .5 * x, { len: .35, pan: i % 2 ? .3 : -.3 }); at += iv; iv = Math.max(.052, iv * .9); i++; }
+      brush(b, 1.1, 1.6, .55, 4200, true); return room(b, .16);
+    },
+    truth: () => { const b = mk(2); [[N.G5, 0, .8], [N.C6, .1, 1]].forEach(([f, t, v]) => key(b, f, t, v, { len: 1.6 })); [N.C4, N.G4, N.E5].forEach((f, i) => key(b, f, .1 + i * .012, .6, { pan: -.4 + i * .4, len: 1.6 })); [N.E6, N.G6, N.C7].forEach((f, i) => bell(b, f, .22 + i * .08, .3, -.4 + i * .4)); brush(b, .1, .3, .4); return room(b, .22); },
+    lie: () => { const b = mk(1.9); key(b, N.Fs5, 0, .7, { len: .7 }); key(b, N.F5, .12, .7, { len: .7 }); wah(b, N.E5, N.E5 * .94, .25, .22, .8); wah(b, 622.25, 233, .5, .85, 1); key(b, N.C4, 1.32, .9, { len: 1 }); brush(b, 1.32, .16, .5, 3000); return room(b, .18); },
+    // «и что было дальше?»: две любопытные ноты, вторая вопросительно тянется вверх
+    more: () => { const b = mk(.8); key(b, N.C5, 0, .6, { len: .5, pan: -.2 }); key(b, N.C5, .09, .7, { len: .5, pan: -.2 }); key(b, N.E5, .2, 1, { bend: 3, bt: .16, len: 1.1, pan: .2 }); return room(b, .2); },
+    scores: () => { const b = mk(1.5); [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6].forEach((f, i) => key(b, f, i * .07, .55 + i * .08, { pan: -.5 + i * .2, len: 1 })); key(b, N.C4, .42, .6, { len: 1.4 }); return room(b, .2); },
+    fanfare: () => {
+      const b = mk(4.2); brush(b, 0, .12, .5); motif(b, 0, 1, .16); brush(b, .5, .12, .4); motif(b, .62, 1, .16);
+      const T = 1.24; [N.G4, N.C5, N.E5, N.G5].forEach((f, i) => key(b, f, T + i * .1, .9, { pan: -.4 + i * .26 }));
+      [N.C4, N.G4, N.C5, N.E5, N.G5, N.C6].forEach((f, i) => key(b, f, T + .5 + i * .014, .62, { pan: -.5 + i * .2, len: 2.2 }));
+      [N.C6, N.E6, N.G6, N.C7, N.G6, N.C7].forEach((f, i) => bell(b, f, T + .55 + i * .12, .34, i % 2 ? .5 : -.5, 1.2)); brush(b, T + .5, .5, .5); return room(b, .26);
+    },
+  };
+  // выравнивание: насколько громко звучит каждый на слух при 100% (подобрано измерением)
+  const trim = {click0: 0.037, click1: 0.037, click2: 0.037, voteTruth: 0.07, voteLie: 0.062, send: 0.061, join: 0.069, turn: 0.086, ready: 0.08, tick: 0.059, pop: 0.039, round: 0.064, story: 0.07, drum: 0.112, truth: 0.106, lie: 0.122, more: 0.071, scores: 0.074, fanfare: 0.076};
+  return { SR, make, trim };
+})();
+
+// громкость: ползунок 0..100 хранится на устройстве; 32 — обычная громкость, в 10 раз тише прежней, 100 — как было раньше
 const snd = {
-  on: lsGet('bs_snd') !== '0', ctx: null,
+  on: lsGet('bs_snd') !== '0', vol: Math.max(0, Math.min(100, +(lsGet('bs_vol') ?? 32) || 0)), ctx: null, out: null, buf: {}, step: 0,
+  gain() { return this.on ? Math.pow(this.vol / 100, 2) : 0; },
   ac() {
-    if (!this.on) return null;
-    if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (!this.ctx) {
+      try {
+        const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)(), lim = c.createDynamicsCompressor();
+        this.out = c.createGain(); this.out.gain.value = this.gain();
+        lim.threshold.value = -8; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .12;
+        this.out.connect(lim).connect(c.destination);
+      } catch (e) { this.ctx = null; return null; }
+    }
+    if (this.ctx.state !== 'running') this.ctx.resume();
     return this.ctx;
   },
-  tone(f, d = .12, type = 'sine', vol = .15, at = 0, slide = 0) {
-    const c = this.ac(); if (!c) return;
-    const t0 = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t0);
-    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + d);
-    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
-    o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + d + .05);
+  get(k) {
+    if (!this.buf[k]) { const r = SFX.make[k](), b = this.ctx.createBuffer(2, r.n, SFX.SR); b.getChannelData(0).set(r.L); b.getChannelData(1).set(r.R); this.buf[k] = b; }
+    return this.buf[k];
   },
-  noise(d = .08, vol = .2, at = 0, hp = 800) {
-    const c = this.ac(); if (!c) return;
-    const t0 = c.currentTime + at, len = Math.floor(c.sampleRate * d), b = c.createBuffer(1, len, c.sampleRate), ch = b.getChannelData(0);
-    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = b; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = vol;
-    s.connect(f).connect(g).connect(c.destination); s.start(t0);
+  // после первого нажатия считаем все звуки заранее, по одному, чтобы ничего не подвисало
+  prime() { if (this.primed || !this.ac()) return; this.primed = true; const q = Object.keys(SFX.make); const f = () => { const k = q.shift(); if (k) { this.get(k); setTimeout(f, 30); } }; setTimeout(f, 200); },
+  play(k, o = {}) {
+    if (!this.on || !this.vol || !this.ac()) return;
+    if (k === 'click') k = 'click' + (this.step++ % 3);
+    const c = this.ctx, src = c.createBufferSource(), g = c.createGain();
+    src.buffer = this.get(k); src.playbackRate.value = o.rate || 1; g.gain.value = SFX.trim[k] * (o.v || 1);
+    src.connect(g).connect(this.out); src.start(0, o.from || 0);
   },
-  play(k) {
-    if (!this.on) return;
-    switch (k) {
-      case 'click': this.tone(660, .06, 'triangle', .07); break;
-      case 'vote': this.tone(520, .08, 'triangle', .12); this.tone(780, .1, 'triangle', .1, .05); break;
-      case 'join': this.tone(523, .12, 'sine', .12); this.tone(784, .18, 'sine', .12, .1); break;
-      case 'round': [523, 659, 784].forEach((f, i) => this.tone(f, .2, 'triangle', .12, i * .09)); break;
-      case 'story': this.tone(392, .15, 'sine', .1); this.tone(587, .2, 'sine', .1, .08); break;
-      case 'drum': { let at = 0, iv = .16, i = 0; while (at < 2.6) { this.noise(.06, .1 + i * .008, at, 1200); at += iv; iv = Math.max(.045, iv * .92); i++; } break; }
-      case 'truth': this.noise(.18, .4, 0, 150); [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .28, 'triangle', .13, .05 + i * .07)); break;
-      case 'lie': this.noise(.18, .4, 0, 150); this.tone(311, .35, 'sawtooth', .09, .05, 155); this.tone(233, .5, 'sawtooth', .08, .25, 110); break;
-      case 'tick': this.tone(1200, .03, 'square', .04); break;
-      case 'fanfare': [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, i === 5 ? .6 : .25, 'triangle', .13, i * .13)); break;
-      case 'pop': this.tone(900, .05, 'sine', .05, 0, 1400); break;
-    }
+  set(vol, on) {
+    this.vol = vol; this.on = on; lsSet('bs_vol', String(vol)); lsSet('bs_snd', on ? '1' : '0');
+    if (this.out) this.out.gain.setTargetAtTime(this.gain(), this.ctx.currentTime, .02);
   },
 };
-const sndBtn = () => `<button class="pill" data-act="snd" title="${t('mute')}" style="padding:6px 10px">${snd.on ? '🔊' : '🔇'}</button>`;
+const sndIcon = () => !snd.on || !snd.vol ? '🔇' : snd.vol < 50 ? '🔉' : '🔊';
+const tools = () => `<button class="ic" data-act="snd" aria-label="${t('mute')}" title="${t('mute')}">${sndIcon()}</button><button class="ic" data-act="panel" aria-label="${t('setT')}" title="${t('setT')}">⚙️</button>`;
 const hashStr = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 const inSuspense = () => !!(view && view.phase === 'reveal' && view.resolved && view.revealAt && Date.now() + clockOffset < view.revealAt);
 
 let prevView = null, suspenseT = null, lastTickS = -1;
+const PENTA = [0, 2, 4, 7, 9, 12, 14, 16]; // каждый новый игрок в комнате — на ступень выше
+const inGame = v => v.players.filter(q => q.on).length;
+const allVoted = v => v.phase === 'reveal' && !v.resolved && v.voted.length > 0 && v.voted.length >= v.players.filter(q => q.on && q.id !== v.author).length;
 function soundsFor(p, v) {
-  if (!p || !v || p === v) return;
-  const on = x => x.players.filter(q => q.on).length;
-  if (v.phase === 'lobby' && p.phase === 'lobby' && on(v) > on(p)) snd.play('join');
+  if (!v || p === v) return;
+  if (!p) { if (v.phase === 'lobby') snd.play('join'); return; }
+  if (v.phase === 'lobby' && p.phase === 'lobby' && inGame(v) > inGame(p)) snd.play('join', { rate: Math.pow(2, PENTA[Math.min(7, Math.max(0, inGame(v) - 2))] / 12) });
   if (v.phase === 'writing' && (p.phase !== 'writing' || p.round !== v.round)) snd.play('round');
-  if (v.phase === 'reveal' && !v.resolved && (p.phase !== 'reveal' || p.ri !== v.ri)) snd.play('story');
+  else if (v.phase === 'writing' && p.phase === 'writing' && v.answered.length > p.answered.length && v.answered[v.answered.length - 1] !== v.me) snd.play('click0');
+  if (v.phase === 'reveal' && !v.resolved && (p.phase !== 'reveal' || p.ri !== v.ri)) snd.play(v.author === v.me ? 'turn' : 'story');
+  else if (allVoted(v) && !allVoted(p) && (v.author === v.me || v.hostId === v.me)) snd.play('ready');
   if (v.phase === 'reveal' && v.resolved && !(p.phase === 'reveal' && p.resolved && p.ri === v.ri)) {
     const ms = v.revealAt - (Date.now() + clockOffset);
-    if (ms > 300) snd.play('drum');
+    if (ms > 300) snd.play('drum', { from: Math.max(0, 2.8 - ms / 1000) }); // дробь кончается ровно к ответу, даже если сообщение пришло позже
     setTimeout(() => snd.play(v.role), Math.max(0, ms));
   }
-  if (v.phase === 'final' && p.phase !== 'final') snd.play('fanfare');
+  if (v.phase === 'scores' && p.phase !== 'scores') snd.play('scores');
+  if (v.phase === 'mvp' && p.phase !== 'mvp') snd.play('turn');
+  if (v.phase === 'final' && p.phase !== 'final') { snd.play('fanfare'); confetti(); }
 }
+function confetti() { if (!calm()) for (let i = 0; i < 26; i++) setTimeout(() => showFx(['🎉', '✨', '🎊', '🏆'][i % 4]), 1500 + i * 70); }
 
 function render() {
   if (view !== prevView) { soundsFor(prevView, view); prevView = view; }
   if (view && inSuspense()) { clearTimeout(suspenseT); suspenseT = setTimeout(render, view.revealAt - (Date.now() + clockOffset) + 30); }
   if (view) {
     const key = view.phase + ':' + view.round + ':' + (view.q && view.q.text);
-    if (key !== lastPhaseKey) { if (view.phase === 'writing') ui.draft = ''; if (view.phase === 'lobby') ui.custom = null; lastPhaseKey = key; }
+    if (key !== lastPhaseKey) { if (view.phase === 'writing') { ui.draft = ''; ui.edit = false; } if (view.phase === 'lobby') ui.custom = null; lastPhaseKey = key; }
   }
   document.documentElement.lang = ui.lang;
-  document.title = t('title');
+  document.title = titleNow();
   const app = $('#app');
   const a = document.activeElement, fid = a && a.id, s1 = a && a.selectionStart, s2 = a && a.selectionEnd;
   let html = '';
   if (screen === 'home') html = homeView();
-  else if (screen === 'connecting') html = `<div class="logo"><h1>${t('logo')}</h1></div><div class="card center stack"><div class="disp" style="font-size:22px">${t('connecting')}</div><div class="muted">${esc(connectingSub || t('connectingSub'))}</div><button class="btn sm" data-act="home">${t('toHome')}</button></div>`;
+  else if (screen === 'connecting') html = `${langSw()}<div class="logo"><h1>${t('logo')}</h1></div><div class="card center stack"><div class="disp" style="font-size:22px">${t('connecting')}</div><div class="muted">${esc(connectingSub || t('connectingSub'))}</div><button class="btn sm" data-act="home">${t('toHome')}</button></div>`;
   else if (screen === 'failed') html = failedView();
   else html = gameView();
   if (ui.tut >= 0) html += tutView();
@@ -1406,13 +1564,70 @@ function render() {
     document.body.insertAdjacentHTML('beforeend', `<div class="reacts">${['😂', '😱', '🤨', '🔥', '👏', '🤡'].map(e => `<button data-act="react" data-v="${e}">${e}</button>`).join('')}</div>`);
   }
   if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { el.setSelectionRange(s1, s2); } catch (e) {} } }
+  const place = screen === 'game' && view ? [view.phase, view.round, view.ri, view.resolved, inSuspense()].join() : screen;
+  if (place !== lastPlace) { // новый этап: на телефоне показываем его начало, а при вскрытии — сам ответ
+    lastPlace = place;
+    const el = document.querySelector('.drum,.stamp');
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); else if (window.scrollY) scrollTo(0, 0);
+  }
+  keepAwake();
   tick();
 }
-let lastPhaseKey = '';
+let lastPhaseKey = '', lastPlace = 'home';
+
+// игроки сидят в Discord, а вкладка сзади: заголовок подсказывает, что их ждут
+function needsMe(v) {
+  if (!v) return false;
+  if (v.phase === 'writing') return v.tellers.includes(v.me) && !v.myAnswer;
+  if (v.phase === 'reveal') return v.resolved ? v.author === v.me : v.author === v.me ? allVoted(v) : !v.myVote;
+  if (v.phase === 'mvp') return v.myMvp === null;
+  return v.phase === 'scores' && v.hostId === v.me;
+}
+const titleNow = () => (screen === 'game' && document.visibilityState === 'hidden' && needsMe(view) ? '🔔 ' + t('yourTurn') + ' — ' : '') + t('title');
+document.addEventListener('visibilitychange', () => { document.title = titleNow(); keepAwake(); });
+
+// экран телефона не гаснет во время партии
+let wake = null, waking = false;
+async function keepAwake() {
+  const want = screen === 'game' && document.visibilityState === 'visible';
+  if (!navigator.wakeLock || waking) return;
+  if (want && (!wake || wake.released)) { waking = true; try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} waking = false; }
+  else if (!want && wake) { const w = wake; wake = null; try { w.release(); } catch (e) {} }
+}
+// партия живёт во вкладке ведущего: предупреждаем, если он её закрывает
+addEventListener('beforeunload', e => { if (isHost && screen === 'game' && view && view.players.length > 1 && view.phase !== 'final') { e.preventDefault(); e.returnValue = ''; } });
+
+/* ============================ настройки ============================ */
+const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !DISCORD;
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+// панель живёт отдельно от экрана игры, поэтому ползунок не сбивается, когда приходят новости от ведущего
+function drawPanel() {
+  const el = $('#panel'), p = ui.panel;
+  document.documentElement.classList.toggle('calm', calm());
+  if (!p) { el.innerHTML = ''; return; }
+  if (p !== 'settings') {
+    el.innerHTML = `<div class="ov" role="dialog" aria-modal="true"><div class="slide"><p style="white-space:pre-wrap;margin:0 0 18px">${esc(p.text)}</p><button class="btn main wide" data-act="askYes">${esc(p.yes || t('yes'))}</button><button class="btn wide" style="margin-top:8px" data-act="closePanel">${t('cancel')}</button></div></div>`;
+    return;
+  }
+  const seg = (a, items) => `<div class="chips">${items.map(([v, l, on]) => `<button class="chip${on ? ' on' : ''}" aria-pressed="${!!on}" data-act="${a}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const sysCalm = lsGet('bs_calm') !== '1' && calm();
+  el.innerHTML = `<div class="ov" data-act="closePanel"><div class="slide panel" role="dialog" aria-modal="true" aria-label="${t('setT')}" data-act="stay">
+    <h2>${t('setT')}</h2>
+    <div class="set"><span>${t('langL')}</span>${seg('lang', [['ru', 'Русский', ui.lang === 'ru'], ['en', 'English', ui.lang === 'en']])}</div>
+    <div class="set"><label for="vol">${t('volL')}</label><div class="row" style="flex-wrap:nowrap;flex:1;max-width:230px"><button class="ic" data-act="snd" aria-label="${t('mute')}">${sndIcon()}</button><input id="vol" type="range" min="0" max="100" value="${snd.on ? snd.vol : 0}"></div></div>
+    ${canFull() ? `<div class="set"><span>${t('fullL')}</span>${seg('full', [['1', t('onL'), isFull()], ['', t('offL'), !isFull()]])}</div>` : ''}
+    ${sysCalm ? '' : `<div class="set"><span>${t('calmL')}</span>${seg('calm', [['1', t('onL'), calm()], ['', t('offL'), !calm()]])}</div>`}
+    ${screen === 'game' ? `<button class="btn wide" data-act="leave">${t('leave')} ${esc(view.code)}</button>` : ''}
+    <button class="btn wide" data-act="tutOpen">${t('howTo')}</button>
+    <button class="btn main wide" data-act="closePanel">${t('close')}</button>
+  </div></div>`;
+}
+const ask = (text, run, yes) => { ui.panel = { text, run, yes }; drawPanel(); };
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { if (ui.panel === 'settings') drawPanel(); });
 
 function tutView() {
   const sl = t('tut'), i = ui.tut, [em, h, p] = sl[i], last = i === sl.length - 1;
-  return `<div class="ov"><div class="slide"><div class="em">${em}</div><h2>${esc(h)}</h2><p>${esc(p)}</p>
+  return `<div class="ov">${langSw()}<div class="slide"><div class="em">${em}</div><h2>${esc(h)}</h2><p>${esc(p)}</p>
     <div class="dots">${sl.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
     <button class="btn main wide" data-act="tutNext">${last ? t('go') : t('next')}</button>
     ${last ? '' : `<button class="btn sm" style="margin-top:8px;background:none;border:0" data-act="tutSkip">${t('skipTut')}</button>`}
@@ -1421,7 +1636,7 @@ function tutView() {
 
 function failedView() {
   const f = failInfo;
-  return `<div class="logo"><h1>${t('logo')}</h1></div><div class="card stack">
+  return `${langSw()}<div class="logo"><h1>${t('logo')}</h1></div><div class="card stack">
     <div class="disp center" style="font-size:22px">${t('netFailT')}</div>
     <div class="muted">${esc(f.host ? t('netFailHost') : t('netFailJoin', f.code))}</div>
     <ul class="rules" style="list-style:disc">${(f.host ? t('netTips').slice(0, 2) : t('netTips')).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -1430,9 +1645,19 @@ function failedView() {
   </div>`;
 }
 
+const savedRoom = () => JSON.parse(ssGet('bs_host') || (LOCAL ? '' : lsGet('bs_host')) || 'null');
 function homeView() {
   let saved = null;
-  try { const s = JSON.parse(ssGet('bs_host') || 'null'); if (s && Date.now() - s.at < 3 * 3600e3 && (s.S.phase !== 'lobby' || s.S.order.length > 1)) saved = s; } catch (e) {}
+  try { const s = savedRoom(); if (s && Date.now() - s.at < 3 * 3600e3 && (s.S.phase !== 'lobby' || s.S.order.length > 1)) saved = s; } catch (e) {}
+  if (ui.invited && ui.code) return `${langSw()}
+  <div class="logo"><h1>${t('logo')}</h1><div class="neon">${t('tagline')}</div></div>
+  <div class="card stack">
+    <div class="disp center" style="font-size:20px">${esc(t('invitedTo', ui.code))}</div>
+    <div><label class="label" for="name" style="display:block">${t('yourName')}</label><input id="name" data-bind="name" maxlength="16" placeholder="${t('namePh')}" value="${esc(ui.name)}" autocomplete="nickname"></div>
+    <button class="btn main wide" data-act="join">${t('joinRoom')}</button>
+    <button class="btn sm wide" data-act="ownRoom">${t('ownRoom')}</button>
+  </div>
+  <div class="card" style="margin-top:12px">${rulesHtml()}</div>`;
   return `${langSw()}
   <div class="logo"><h1>${t('logo')}</h1><div class="neon">${t('tagline')}</div></div>
   <div class="card stack">
@@ -1471,7 +1696,7 @@ function gameView() {
 }
 
 function topBar(left) {
-  return `<div class="top"><div class="pill">${left}</div><div class="row" style="gap:6px">${timerEl()}<span class="pill">🚪 ${esc(view.code)}</span>${sndBtn()}</div></div>`;
+  return `<div class="top"><div class="pill">${left}</div><div class="row" style="gap:6px;flex-wrap:nowrap">${timerEl()}<span class="pill wideonly">🚪 ${esc(view.code)}</span>${tools()}</div></div>`;
 }
 
 const linkExtra = () => (LOCAL ? '&local' : '') + (QS.get('relay') ? '&relay=' + QS.get('relay') : '');
@@ -1488,19 +1713,26 @@ function lobbyView() {
   const spicy = s.packs.includes('spicy');
   const bank = QBANK[s.qlang];
   const customN = s.custom.split('\n').filter(x => x.trim()).length;
+  const minutes = x => x < 60 ? x + ' ' + t('sec') : (x / 60) + ' ' + t('min');
+  const sum = [s.packs.map(k => bank[k].emoji + ' ' + bank[k].name).join(', ') || '…', customN ? t('customN', customN) : '', t('roundsN', s.rounds), '⏱ ' + minutes(s.writeTime), s.qlang.toUpperCase()].filter(Boolean).join(' · ');
   return `${langSw()}
-  <div class="card stack center" style="margin-top:28px">
+  <div class="card stack center" style="margin-top:36px">
     <div class="label">${t('roomCode')}</div>
     <div class="code">${esc(v.code)}</div>
-    ${location.protocol.startsWith('http') ? `<button class="btn sm" data-act="copy">${t('invite')}</button>` : ''}
+    ${location.protocol.startsWith('http') && !DISCORD ? `<div class="row" style="justify-content:center">${navigator.share && window.matchMedia && matchMedia('(pointer: coarse)').matches ? `<button class="btn sm main" data-act="share">${t('share')}</button>` : ''}<button class="btn sm" data-act="copy">${t('invite')}</button></div>` : ''}
   </div>
-  <div class="note" style="margin-top:12px">${t('voiceTip')}</div>
   <div class="card stack" style="margin-top:12px">
     <div class="label">${t('inRoom', n)}</div>
-    <div class="players">${v.players.map(p => plChip(p, (p.id === v.hostId ? ' 👑' : '') + (host && p.id !== v.hostId ? ` <button class="small muted" data-act="kick" data-v="${p.id}" title="${t('kickT')}">✕</button>` : ''))).join('')}</div>
+    <div class="players">${v.players.map(p => plChip(p, (p.id === v.hostId ? ' 👑' : '') + (host && p.id !== v.hostId ? ` <button class="kick" data-act="kick" data-v="${p.id}" title="${t('kickT')}" aria-label="${esc(t('kickQ', p.name))}">✕</button>` : ''))).join('')}</div>
+  </div>
+  <div style="margin-top:12px">
+    ${host ? `<button class="btn main wide" data-act="start" ${n < 2 ? 'disabled' : ''}>${n < 2 ? t('waitMore') : t('start')}</button>${n < 3 ? `<p class="small muted center" style="margin:8px 0 0">${n < 2 ? t('minToStart') : t('best3')}</p>` : ''}`
+           : `<div class="card center muted">${t('waitHost')}</div>`}
   </div>
   <div class="card stack" style="margin-top:12px">
-    <div class="label">${t('settings')} ${host ? '' : t('byHost')}</div>
+    <div class="row" style="flex-wrap:nowrap"><div class="grow"><div class="label">${t('settings')} ${host ? '' : t('byHost')}</div><div class="small">${esc(sum)}</div></div>
+    ${host ? `<button class="btn sm" data-act="setOpen" aria-expanded="${ui.setOpen}">${ui.setOpen ? t('hide') : t('change')}</button>` : ''}</div>
+    ${host && ui.setOpen ? `
     <div><div class="small muted">${t('qlang')}</div><div class="chips" style="margin-top:6px">${ch('qlang', 'ru', 'Русский')}${ch('qlang', 'en', 'English')}</div></div>
     <div><div class="small muted">${t('topics')}</div><div class="chips" style="margin-top:6px">
       ${Object.keys(PACKS).map(k => `<button class="chip${k === 'spicy' ? ' spicy' : ''}${s.packs.includes(k) ? ' on' : ''}${host ? '' : ' ro'}" data-act="pack" data-v="${k}">${bank[k].emoji} ${esc(bank[k].name)}</button>`).join('')}
@@ -1510,13 +1742,10 @@ function lobbyView() {
     <div><div class="small muted">${t('tellers')} ${t('tellersSub')}</div><div class="chips" style="margin-top:6px">${ch('tellers', 'auto', t('auto'))}${ch('tellers', 'all', t('all'))}${ch('tellers', '2', '2')}${ch('tellers', '3', '3')}${ch('tellers', '4', '4')}</div>
       <div class="small muted" style="margin-top:4px">${t('tellersNote')}</div></div>
     <div><div class="small muted">${t('writeTime')}</div><div class="chips" style="margin-top:6px">${[45, 60, 90, 120, 180].map(x => ch('writeTime', x, x < 60 ? x + ' ' + t('sec') : (x / 60) + ' ' + t('min'))).join('')}</div></div>
-    ${host ? `<div><div class="small muted">${t('custom')}</div><textarea id="custom" data-bind="custom" data-commit="custom" placeholder="${esc(t('customPh'))}" style="margin-top:6px;min-height:80px">${esc(ui.custom)}</textarea></div>`
-           : (customN ? `<div class="small muted">${t('customN', customN)}</div>` : '')}
+    <div><div class="small muted">${t('custom')}</div><textarea id="custom" data-bind="custom" data-commit="custom" placeholder="${esc(t('customPh'))}" style="margin-top:6px;min-height:80px">${esc(ui.custom)}</textarea></div>
+    ` : ''}
   </div>
-  <div style="margin-top:14px">
-    ${host ? `<button class="btn main wide" data-act="start" ${n < 2 ? 'disabled' : ''}>${n < 2 ? t('waitMore') : t('start')}</button>${n === 2 ? `<p class="small muted center">${t('best3')}</p>` : ''}`
-           : `<div class="card center muted">${t('waitHost')}</div>`}
-  </div>
+  <div class="note" style="margin-top:12px">${t('voiceTip')}</div>
   <div class="card stack" style="margin-top:12px"><button class="btn wide" data-act="tutOpen">${t('howTo')}</button>${rulesHtml()}</div>`;
 }
 
@@ -1530,8 +1759,8 @@ function writingView() {
       <div class="big">${roleWord(v.myRole)}</div>
       <div>${truth ? t('truthHint') : t('lieHint')}</div>
     </div>`;
-    if (v.myAnswer) {
-      h += `<div class="card" style="margin-top:14px"><div class="label">${t('sent')}</div><div style="white-space:pre-wrap">${esc(v.myAnswer)}</div></div>
+    if (v.myAnswer && !ui.edit) {
+      h += `<div class="card" style="margin-top:14px"><div class="label">${t('sent')}</div><div style="white-space:pre-wrap">${esc(v.myAnswer)}</div><button class="btn sm" style="margin-top:10px" data-act="edit">${t('edit')}</button></div>
       <p class="center muted">${t('waitOthers')}</p>`;
     } else {
       h += `<div style="margin-top:14px"><textarea id="draft" data-bind="draft" maxlength="280" placeholder="${esc(t('answerPh'))}">${esc(ui.draft)}</textarea>
@@ -1558,10 +1787,13 @@ function revealView() {
       const mv = v.myVote;
       const asks = t('asks'), ai = hashStr(v.me + v.round + ':' + v.ri) % asks.length;
       h += `<p class="muted center" style="margin:14px 0 6px">${t('interrogate')}</p>
+        <button class="btn wide more" data-act="more" ${Date.now() < moreUntil ? 'disabled' : ''}>🍿 ${t('more')}</button>
         <div class="asktip">${t('askTip')} <b>«${esc(asks[ai])}»</b></div>
         <div class="vote"><button class="vbtn truth${mv && mv.g === 'truth' ? ' on' : ''}" data-act="vote" data-v="truth">${t('truthBtn')}</button><button class="vbtn lie${mv && mv.g === 'lie' ? ' on' : ''}" data-act="vote" data-v="lie">${t('lieBtn')}</button></div>`;
     }
     h += `<div class="label" style="margin-top:16px">${t('votes', v.voted.length, others.length)}</div><div class="status">${others.map(p => plChip(p, v.voted.includes(p.id) ? ' <span class="ok">✓</span>' : ' 🤔')).join('')}</div>`;
+    if (allVoted(v) && (mine || host)) h += `<p class="center" style="margin:12px 0 0;font-weight:800">${t('allVotedT')}</p>`;
+    else if (allVoted(v)) h += `<p class="center muted" style="margin:12px 0 0">${esc(t('waitReveal', a.name))}</p>`;
     if (mine || host) h += `<button class="btn ${v.voted.length >= others.length ? 'main' : ''} wide" style="margin-top:14px" data-act="reveal">${t('reveal')}${v.voted.length < others.length ? t('notAll') : ''}</button>`;
   } else if (inSuspense()) {
     h += `<div class="center" style="margin:26px 0"><div class="drum">🥁</div><div class="disp suspense">${t('suspense')}</div></div>`;
@@ -1608,9 +1840,10 @@ function mvpView() {
 function finalView() {
   const v = view, ps = v.players.slice().sort((a, b) => b.score - a.score), w = ps[0];
   const st = v.final && v.final.best !== null ? v.stories[v.final.best] : null;
-  return `<div class="crown" style="margin-top:20px">🏆</div>
-    <h1 class="center" style="font-size:30px">${esc(w.name)}</h1>
-    <p class="center muted" style="margin-top:4px">${t('winSub', w.score)}</p>
+  const ws = ps.filter(p => p.score === w.score), tie = ws.length > 1 && ws.length < ps.length;
+  return `<div class="langsw">${tools()}</div><div class="crown" style="margin-top:20px">🏆</div>
+    <h1 class="center" style="font-size:30px">${esc((tie ? ws : [w]).map(p => p.name).join(' + '))}</h1>
+    <p class="center muted" style="margin-top:4px">${tie ? t('winSubs', w.score) : t('winSub', w.score)}</p>
     ${st ? `<div class="card" style="margin:16px 0;border-color:var(--amber)"><div class="label">${t('mvpWin', v.final.votes)}</div>
       <div class="row" style="margin:6px 0">${ava(st)}<b class="grow">${esc(st.name)}</b>${roleTag(st.role)}</div>
       <div style="white-space:pre-wrap">${esc(st.text)}</div></div>` : ''}
@@ -1618,15 +1851,19 @@ function finalView() {
       <div class="awards">${v.final.awards.map(a => { const [em, name, desc] = t('aw')[a.k]; return `<div class="award"><div class="em">${em}</div><div class="small" style="font-weight:800">${esc(name)}</div><div class="row" style="justify-content:center;gap:6px;margin:6px 0 2px">${ava(a)}<b>${esc(a.name)}</b></div><div class="small muted">${esc(desc(a.n))}</div></div>`; }).join('')}</div>` : ''}
     <div class="label" style="margin-top:16px">${t('score')}</div>
     ${board(false)}
+    <button class="btn wide" style="margin-top:14px" data-act="results">${t('results')}</button>
     ${amHost() ? `<button class="btn main wide" style="margin-top:14px" data-act="lobby">${t('again')}</button>` : `<p class="center muted">${t('hostRestart')}</p>`}`;
 }
 
+let autoSent = 0;
 function tick() {
   for (const el of document.querySelectorAll('.timer')) {
     const ms = +el.dataset.dl - (Date.now() + clockOffset);
     const s = Math.max(0, Math.ceil(ms / 1000));
     el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     el.classList.toggle('low', s <= 10);
+    // время выходит, а история не отправлена — отправляем как есть, чтобы не пропала
+    if (ms < 900 && view && view.phase === 'writing' && view.tellers.includes(view.me) && (!view.myAnswer || ui.edit) && ui.draft.trim() && autoSent !== view.round) { autoSent = view.round; ui.edit = false; act({ t: 'answer', text: ui.draft.trim() }); toast(t('autoSent')); return; }
     if (s <= 5 && s > 0 && s !== lastTickS && view && view.phase === 'writing' && view.tellers.includes(view.me) && !view.myAnswer) { lastTickS = s; snd.play('tick'); }
   }
 }
@@ -1636,21 +1873,44 @@ setInterval(tick, 250);
 const handlers = {
   create() { if (!needName()) return; hostCreate(null); },
   join() { if (!needName()) return; const c = normCode(ui.code); if (c.length !== 4) return toast(t('codeLen')); clientJoin(c); },
-  restore() { if (!needName()) return; try { hostCreate(JSON.parse(ssGet('bs_host')).S); } catch (e) { toast(t('failed')); } },
+  restore() { if (!needName()) return; try { const R = savedRoom().S; me.id = R.hostId; ssSet('bs_id', me.id); hostCreate(R); } catch (e) { toast(t('failed')); } },
   retry() { const f = failInfo; if (f) f.again(); },
-  home() { leaveNet(); screen = 'home'; view = null; render(); },
+  home() {
+    try { sessionStorage.removeItem('bs_joined'); } catch (e) {}
+    leaveNet(); S = null; isHost = false; screen = 'home'; view = null; ui.invited = false; ui.code = '';
+    if (!DISCORD && !LOCAL) history.replaceState(null, '', location.pathname + (QS.get('relay') ? '?relay=' + QS.get('relay') : ''));
+    render();
+  },
   copy() { const v = inviteLink(); navigator.clipboard?.writeText(v).then(() => toast(t('copied')), () => toast(v)); },
-  lang(v) { ui.lang = v; lsSet('bs_lang', v); render(); },
-  snd() { snd.on = !snd.on; lsSet('bs_snd', snd.on ? '1' : '0'); if (snd.on) snd.play('join'); render(); },
+  lang(v) { ui.lang = v; lsSet('bs_lang', v); render(); drawPanel(); },
+  snd() { snd.set(snd.vol || 32, !(snd.on && snd.vol)); if (snd.on) snd.play('voteTruth'); render(); drawPanel(); },
+  panel() { ui.panel = 'settings'; drawPanel(); $('#vol')?.focus({ preventScroll: true }); },
+  closePanel() { ui.panel = null; drawPanel(); },
+  stay() {},
+  askYes() { const f = ui.panel.run; ui.panel = null; drawPanel(); f(); },
+  calm(v) { lsSet('bs_calm', v ? '1' : '0'); drawPanel(); },
+  full(v) { const d = document, r = d.documentElement; try { const x = v ? (r.requestFullscreen || r.webkitRequestFullscreen).call(r) : isFull() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : null; if (x && x.catch) x.catch(() => {}); } catch (e) {} },
+  leave() { ask(isHost ? t('leaveHostQ') : t('leaveQ'), () => handlers.home(), t('leave')); },
+  ownRoom() { ui.invited = false; ui.code = ''; if (!DISCORD) history.replaceState(null, '', location.pathname); if (!lsGet('bs_tut')) ui.tut = 0; render(); },
+  more() { if (Date.now() < moreUntil) return; moreUntil = Date.now() + 6000; act({ t: 'more' }); render(); setTimeout(render, 6050); },
+  setOpen() { ui.setOpen = !ui.setOpen; render(); },
+  share() { navigator.share({ title: t('title'), text: t('shareText'), url: inviteLink() }).catch(() => {}); },
+  results() {
+    const ps = view.players.slice().sort((a, b) => b.score - a.score);
+    const aw = (view.final && view.final.awards || []).map(a => { const [em, name] = t('aw')[a.k]; return em + ' ' + name + ': ' + a.name; });
+    const txt = [t('title') + ' — ' + t('resultsT'), ...ps.map((p, i) => (['🥇', '🥈', '🥉'][i] || i + 1 + '.') + ' ' + p.name + ' — ' + p.score), ...(aw.length ? ['', ...aw] : []), '', (RELAY && !LOCAL ? RELAY.page : location.origin + location.pathname)].join('\n');
+    navigator.clipboard?.writeText(txt).then(() => toast(t('resultsOk')), () => toast(t('failed')));
+  },
   set(v, b) { act({ t: 'settings', s: { [b.dataset.k]: v } }); },
   pack(v) {
     const p = view.settings.packs.slice(), i = p.indexOf(v);
     if (i >= 0) p.splice(i, 1);
-    else { if (v === 'spicy' && !confirm(t('confirm18'))) return; p.push(v); }
+    else { if (v === 'spicy') return ask(t('confirm18'), () => act({ t: 'settings', s: { packs: [...view.settings.packs, v] } })); p.push(v); }
     act({ t: 'settings', s: { packs: p } });
   },
   start() { act({ t: 'settings', s: { custom: ui.custom || '' } }); act({ t: 'start' }); },
-  send() { const x = ui.draft.trim(); if (!x) return toast(t('writeSomething')); act({ t: 'answer', text: x }); },
+  send() { const x = ui.draft.trim(); if (!x) return toast(t('writeSomething')); ui.edit = false; snd.play('send'); act({ t: 'answer', text: x }); render(); },
+  edit() { ui.draft = view.myAnswer; ui.edit = true; render(); $('#draft')?.focus(); },
   reroll() { act({ t: 'reroll' }); },
   skip() { act({ t: 'skip' }); },
   vote(v) { act({ t: 'vote', g: v }); },
@@ -1660,36 +1920,42 @@ const handlers = {
   mvp(v) { act({ t: 'mvp', i: +v }); },
   finish() { act({ t: 'finish' }); },
   lobby() { act({ t: 'lobby' }); },
-  kick(v) { if (confirm(t('kickQ', P(v).name))) act({ t: 'kick', id: v }); },
-  react(v) { if (isHost) onMsg(me.id, { t: 'react', e: v }); else act({ t: 'react', e: v }); },
+  kick(v) { ask(t('kickQ', P(v).name), () => act({ t: 'kick', id: v }), t('kickT')); },
+  react(v) { if (Date.now() - lastReact < 250) return; lastReact = Date.now(); act({ t: 'react', e: v }); },
   tutNext() { ui.tut++; if (ui.tut >= t('tut').length) { ui.tut = -1; lsSet('bs_tut', '1'); } render(); },
   tutSkip() { ui.tut = -1; lsSet('bs_tut', '1'); render(); },
-  tutOpen() { ui.tut = 0; render(); },
+  tutOpen() { ui.panel = null; drawPanel(); ui.tut = 0; render(); },
 };
+let lastReact = 0;
 function needName() { ui.name = ui.name.trim(); if (!ui.name) { toast(t('needName')); $('#name')?.focus(); return false; } lsSet('bs_name', ui.name); return true; }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   e.preventDefault();
   const a = b.dataset.act;
-  if (a === 'vote') snd.play('vote'); else if (a !== 'react' && a !== 'snd') snd.play('click');
+  snd.prime();
+  if (a === 'vote') snd.play(b.dataset.v === 'truth' ? 'voteTruth' : 'voteLie'); else if (!['react', 'snd', 'send', 'stay', 'more'].includes(a)) snd.play('click');
   handlers[a]?.(b.dataset.v, b);
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'vol') { const v = +e.target.value; snd.set(v, v > 0); const i = $('#panel .ic'); if (i) i.textContent = sndIcon(); return; }
   const k = e.target.dataset.bind; if (!k) return;
   ui[k] = k === 'code' ? normCode(e.target.value) : e.target.value;
   if (k === 'code' && e.target.value !== ui.code) e.target.value = ui.code;
   if (k === 'draft') { const c = $('#cnt'); if (c) c.textContent = ui.draft.length; }
 });
-document.addEventListener('change', e => { if (e.target.dataset.commit === 'custom') act({ t: 'settings', s: { custom: ui.custom } }); });
+document.addEventListener('change', e => {
+  if (e.target.id === 'vol') { snd.prime(); snd.play('voteTruth'); return render(); }
+  if (e.target.dataset.commit === 'custom') act({ t: 'settings', s: { custom: ui.custom } }); });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && ui.panel) return handlers.closePanel();
   if (e.key !== 'Enter' || e.shiftKey) return;
   if (e.target.id === 'name' || e.target.id === 'code') { e.preventDefault(); (e.target.id === 'code' || ui.code.length === 4) ? handlers.join() : handlers.create(); }
   else if (e.target.id === 'draft') { e.preventDefault(); handlers.send(); }
 });
 
-// пришёл по ссылке-приглашению впервые — сначала короткое обучение, потом вход
 // обновил страницу посреди игры — заходим обратно сами
+drawPanel();
 if (ui.code && ui.name && ssGet('bs_joined') === ui.code) clientJoin(ui.code);
 else render();
 </script>

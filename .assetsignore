@@ -5,3 +5,5 @@
 !peerjs.min.js
 !*.woff2
 !THIRD-PARTY.txt
+!manifest.webmanifest
+!icon-*.png
