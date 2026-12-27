@@ -1,0 +1,7 @@
+# Игру нельзя вставить в чужой сайт. Исключения: окно лаунчера «Поляна» и Discord.
+/*
+  Content-Security-Policy: frame-ancestors 'self' http://wails.localhost https://discord.com https://*.discord.com
+  X-Content-Type-Options: nosniff
+/inbox
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer

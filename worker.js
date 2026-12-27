@@ -4,8 +4,15 @@
 
 const HB = 2000;                 // пульс для браузеров
 const DEAD = 14000;              // столько молчит вкладка — считаем, что связь пропала
-const KEEP = 10 * 60 * 1000;     // столько ждём ведущего, если он пропал
-const IDLE = 3 * 3600 * 1000;    // столько в комнате ничего не происходит — отпускаем, чтобы не тратить лимит
+const KEEP = 30 * 60 * 1000;     // столько ждём ведущего, если он пропал, а игроки ещё здесь (BACK в index.html)
+const EMPTY = 2 * 60 * 1000;     // а если ушли все, комнату держим недолго
+// открытая комната тратит бесплатное время сервера (около 28 часов в сутки на всех), поэтому тихие комнаты отпускаем: ведущий вернётся сам, когда тронет вкладку
+const IDLE = 2 * 3600 * 1000, ALONE = 3600 * 1000; // столько ничего не происходит в комнате с игроками и когда ведущий один
+// страницы, которым можно пользоваться этим сервером, кроме его собственного адреса. Чужие копии игры получают отказ.
+// Когда появится активность Discord, добавь сюда её адрес: https://НОМЕР_ПРИЛОЖЕНИЯ.discordsays.com
+const FRIENDS = ['https://mess021.github.io'];
+// отзывы: сколько знаков, сколько в сутки с одного адреса и всего, сколько хранить
+const FB_TEXT = 1000, FB_IP = 10, FB_DAY = 300, FB_KEEP = 3000;
 // голосовой ввод: сколько секунд речи распознаём, чтобы бесплатного лимита хватило всем
 const STT_ONE = 46, STT_ROOM = 40 * 60, STT_IP = 40 * 60, STT_DAY = 190 * 60; // одна запись, комната, один адрес в сутки, все вместе в сутки (бесплатно около 214 минут)
 const STT_BYTES = 44 + STT_ONE * 32000;
@@ -23,18 +30,71 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === '/stt') return stt(req, env, url);
+    if (url.pathname === '/feedback' || url.pathname === '/box') return letters(req, env, url);
     if (url.pathname !== '/ws') return new Response('not found', { status: 404 });
     if (req.headers.get('upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+    if (!ours(req, url)) return new Response('foreign page', { status: 403 });
+    if (often(req.headers.get('cf-connecting-ip'))) return new Response('too often', { status: 429 });
     const code = (url.searchParams.get('room') || '').toUpperCase();
     if (!/^[A-Z]{4}$/.test(code)) return new Response('bad room', { status: 400 });
     return env.ROOM.get(env.ROOM.idFromName(code)).fetch(req);
   },
 };
 
+// браузер сам называет адрес страницы в Origin, и подделать его с чужого сайта нельзя
+function ours(req, url) {
+  const from = req.headers.get('origin') || '', local = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+  return from === url.origin || FRIENDS.includes(from) || local.test(url.origin) && local.test(from);
+}
+// один адрес не открывает комнаты сотнями: 150 подключений за 10 минут хватает и большой компании за одним VPN
+const opened = new Map(); let openedAt = 0;
+function often(ip) {
+  if (Date.now() - openedAt > 600000) { opened.clear(); openedAt = Date.now(); }
+  const n = (opened.get(ip) || 0) + 1; opened.set(ip, n); return n > 150;
+}
+// вместо адреса игрока дальше идёт отпечаток, который меняется каждый день
+async function markOf(req, url) { return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(new Date().toISOString().slice(0, 10) + (req.headers.get('cf-connecting-ip') || 'x') + url.host))).slice(0, 8).join(''); }
+async function same(a, b) {
+  const h = async x => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x))), [x, y] = [await h(a), await h(b)];
+  let d = 0; for (let i = 0; i < 32; i++) d |= x[i] ^ y[i]; return d === 0;
+}
+
+// Отзывы игроков. /feedback принимает их со страницы игры, /box отдаёт только по паролю автора.
+// Пароль лежит в Cloudflare: Workers & Pages > o-rly > Settings > Variables and Secrets, секрет BOX_KEY. Читать отзывы: /inbox
+async function letters(req, env, url) {
+  const from = req.headers.get('origin') || '', own = ours(req, url);
+  const head = { 'cache-control': 'no-store', ...(own ? { 'access-control-allow-origin': from, 'access-control-allow-headers': 'content-type', vary: 'origin' } : {}) };
+  const say = (o, status = 200) => Response.json(o, { status, headers: head });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: head });
+  if (!own || req.method !== 'POST') return say({ error: 'no' }, 403);
+  if (+(req.headers.get('content-length') || 0) > 12000) return say({ error: 'long' }, 413);
+  const raw = await req.text(); if (raw.length > 6000) return say({ error: 'long' }, 413);
+  let m; try { m = JSON.parse(raw); } catch (e) {}
+  if (!m || typeof m !== 'object') return say({ error: 'bad' }, 400);
+  const box = q => env.ROOM.get(env.ROOM.idFromName('!box')).fetch('https://room/box', { method: 'POST', body: JSON.stringify(q) }).then(r => r.json());
+  const ip = await markOf(req, url);
+  if (url.pathname === '/feedback') {
+    const clean = (x, n) => String(x || '').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ').trim().slice(0, n);
+    const text = clean(m.text, FB_TEXT);
+    if (m.site) return say({ ok: true }); // это поле видят только роботы
+    if (text.replace(/[^\p{L}\p{N}]/gu, '').length < 3) return say({ error: 'empty' }, 400);
+    const r = await box({ op: 'add', ip, item: { kind: m.kind === 'idea' ? 'idea' : 'bug', text, info: clean(m.info, 200).replace(/\n/g, ' ') } });
+    return say(r, r.error ? 429 : 200);
+  }
+  if (from !== url.origin) return say({ error: 'no' }, 403);
+  const key = String(env.BOX_KEY || '');
+  if (!key) return say({ error: 'setup' }, 503);
+  if (key.length < 12) return say({ error: 'weak' }, 503);
+  if ((await box({ op: 'tries', ip })).n >= 20) return say({ error: 'wait' }, 429);
+  if (!await same(String(m.key || ''), key)) { await box({ op: 'miss', ip }); return say({ error: 'key' }, 403); }
+  if (m.op === 'del') return say(await box({ op: 'del', id: String(m.id || '') }));
+  return say(await box({ op: 'list' }));
+}
+
 // Запись истории приходит сюда, сразу уходит в распознавание и нигде не сохраняется.
 // Принимаем её только со страницы игры и только по разовому ключу, который выдала комната.
 async function stt(req, env, url) {
-  const from = req.headers.get('origin') || '', own = from === url.origin || from === 'https://mess021.github.io' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(from);
+  const from = req.headers.get('origin') || '', own = ours(req, url);
   const head = own ? { 'access-control-allow-origin': from, 'access-control-allow-headers': 'content-type, x-hint', 'cache-control': 'no-store', vary: 'origin' } : { 'cache-control': 'no-store' };
   const say = (o, status = 200) => Response.json(o, { status, headers: head });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: head });
@@ -45,7 +105,7 @@ async function stt(req, env, url) {
   const body = await req.arrayBuffer();
   if (body.byteLength > STT_BYTES) return say({ error: 'long' }, 413);
   // адрес нужен только для суточного счётчика, поэтому дальше идёт не он сам, а отпечаток, который меняется каждый день
-  const mark = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(new Date().toISOString().slice(0, 10) + (req.headers.get('cf-connecting-ip') || 'x') + url.host))).slice(0, 8).join('');
+  const mark = await markOf(req, url);
   const q = new URLSearchParams({ key: url.searchParams.get('key') || '', lang: url.searchParams.get('lang') === 'en' ? 'en' : 'ru', ip: mark, part: url.searchParams.get('part') ? 1 : '' });
   const r = await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://room/stt?' + q, { method: 'POST', body, headers: { 'x-hint': (req.headers.get('x-hint') || '').slice(0, 2400) } });
   return say(await r.json(), r.status);
@@ -76,6 +136,7 @@ export class Room {
     const url = new URL(req.url);
     if (url.hostname === 'room' && url.pathname === '/stt') return this.stt(req, url);
     if (url.hostname === 'room' && url.pathname === '/meter') return this.meter(url);
+    if (url.hostname === 'room' && url.pathname === '/box') return Response.json(await this.box(await req.json()));
     const [client, ws] = Object.values(new WebSocketPair());
     ws.accept();
     const c = { ws, role: null, cid: null, seen: Date.now(), n: 0 };
@@ -189,6 +250,22 @@ export class Room {
     return Response.json({ ok: true, full: full() });
   }
 
+  // ящик с отзывами: одна комната с особым именем
+  async box(q) {
+    const st = this.ctx.storage, day = new Date().toISOString().slice(0, 10);
+    if (q.op === 'list') return { items: [...(await st.list({ prefix: 'f:', reverse: true, limit: 500 })).entries()].map(([id, x]) => ({ id, ...x })), all: await st.get('fcount') || 0 };
+    if (q.op === 'del') { if (!/^f:/.test(q.id) || !await st.delete(q.id)) return { ok: false }; await st.put('fcount', Math.max(0, (await st.get('fcount') || 0) - 1)); return { ok: true }; }
+    let m = await st.get('fday'); if (!m || m.day !== day) m = { day, all: 0, ip: {}, miss: {} };
+    if (q.op === 'tries') return { n: m.miss[q.ip] || 0 };
+    if (q.op === 'miss') { m.miss[q.ip] = (m.miss[q.ip] || 0) + 1; await st.put('fday', m); return { ok: true }; }
+    const n = await st.get('fcount') || 0;
+    if (m.all >= FB_DAY || (m.ip[q.ip] || 0) >= FB_IP || n >= FB_KEEP) return { error: 'limit' };
+    if (m.last === q.item.text) return { ok: true }; // двойное нажатие
+    m.all++; m.ip[q.ip] = (m.ip[q.ip] || 0) + 1; m.last = q.item.text;
+    await st.put({ fday: m, fcount: n + 1, ['f:' + new Date().toISOString() + Math.random().toString(36).slice(2, 6)]: { at: Date.now(), ...q.item } });
+    return { ok: true };
+  }
+
   bye(c) {
     if (!this.all.delete(c)) return;
     if (this.host === c) {
@@ -204,8 +281,8 @@ export class Room {
       if (reset) c.n = 0;
       if (c.role) send(c, { op: 'hb' });
     }
-    if (this.host && now - this.busyAt > IDLE) this.end(this.host, 4009, 'idle');
-    if (this.token && !this.host && now - this.goneAt > KEEP) {
+    if (this.host && now - this.busyAt > (this.guests.size ? IDLE : ALONE)) this.end(this.host, 4009, 'idle');
+    if (this.token && !this.host && now - this.goneAt > (this.guests.size ? KEEP : EMPTY)) {
       this.token = null;
       for (const g of [...this.guests.values()]) this.end(g, 4006, 'room closed');
     }

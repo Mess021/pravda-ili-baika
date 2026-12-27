@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- O RLY?! / Да Ладно?! © 2026 Mess021. All rights reserved, see LICENSE. Официальный адрес игры: https://o-rly.pavel-karp2011.workers.dev -->
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -9,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="O RLY?! — Да Ладно?!">
 <meta property="og:description" content="Правда или враньё? Игра для компании в голосовом чате. True story or bluff? A party game for your voice chat.">
-<meta property="og:image" content="https://mess021.github.io/pravda-ili-baika/og.png">
+<meta property="og:image" content="https://o-rly.pavel-karp2011.workers.dev/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -176,7 +177,9 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .mics select{width:100%;min-height:48px;padding:0 40px 0 14px;border:0;border-radius:13px;font:inherit;font-weight:700;color:var(--pfg);text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background:var(--well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/12px}
 .heard{min-height:22px;font-weight:700;font-size:15px;margin-top:-8px}.heard[data-s=dead]{color:var(--lie)}.recbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.recbar b{font-size:22px;font-variant-numeric:tabular-nums}
 .said{min-height:112px;max-height:30vh;overflow:auto;background:var(--well);border-radius:16px;padding:14px;font-size:18px;font-weight:600;line-height:1.4}.said.empty{color:var(--psoft)}
-.sheet .tip a{color:inherit;font:inherit;font-weight:700;text-decoration:underline;padding:4px 0;min-height:0}.left2:empty{display:none}
+.sheet .tip a{color:inherit;font:inherit;font-weight:700;text-decoration:underline;padding:4px 0;min-height:0}.fbt{width:100%;resize:vertical;min-height:120px;border:0;border-radius:16px;background:var(--well);color:var(--pfg);padding:14px;font:inherit;font-size:17px;line-height:1.4}.fbs{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.foot{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between;padding:4px 0 24px;color:var(--soft);font-size:14px}.foot .btn{width:auto;padding-left:0;padding-right:0}
+.backb{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.warn .btn{color:inherit;border-color:currentColor;width:auto}.left2:empty{display:none}
 .left2{color:var(--psoft);font-weight:600}.sheet .err{font-weight:600}
 /* счёт и финал */
 .narrow{width:100%;max-width:680px;margin:0 auto;padding-top:8px}.wide{width:100%;padding-top:8px;display:grid;gap:18px;align-content:start}
@@ -577,7 +580,13 @@ const T = {
     connecting: 'Подключаемся…', connectingSub: 'Пара секунд', reaching: 'Ищем путь до сервера…', direct: 'Пробуем соединиться напрямую…', hostAway: 'Ведущий сейчас без связи, ждём его…',
     needName: 'Сначала напиши имя', codeLen: 'В коде 4 буквы', roomNotFound: c => `Комната ${c} не найдена`,
     setT: 'Настройки', langL: 'Язык', volL: 'Громкость', mute: 'Звук', fullL: 'На весь экран', darkL: 'Тёмный фон', calmL: 'Меньше движения', onL: 'Вкл', offL: 'Выкл', close: 'Готово',
-    leave: 'Выйти из комнаты', leaveQ: 'Выйти из комнаты?', leaveHostQ: 'Игра держится на твоей вкладке. Если выйти, остальные останутся ждать. Вернуться можно с главного экрана.',
+    leave: 'Выйти из комнаты', leaveQ: 'Выйти из комнаты?', leaveHostQ: 'Игра держится на твоей вкладке. Если выйти, остальные останутся ждать, до получаса. Вернуться можно с главного экрана.',
+    fbB: 'Сообщить о проблеме или предложить идею', fbT: 'Что поправить или добавить?', fbK: { bug: 'Проблема', idea: 'Идея' }, fbPh: { bug: 'Что случилось и что ты перед этим нажимал', idea: 'Чего не хватает в игре' }, fbSend: 'Отправить', fbWait: 'Отправляем…',
+    fbNote: 'Прочитает только автор игры. Твоё имя и истории мы не прикладываем. Вместе с текстом уйдёт:', fbVer: 'версия', fbHome: 'главный экран', fbPhase: { lobby: 'комната', writing: 'истории', reveal: 'голосование', scores: 'счёт', mvp: 'лучшая история', final: 'финал' }, fbRole: (h, n) => `${h ? 'ведущий' : 'игрок'}, в комнате ${n}`,
+    fbOk: 'Спасибо, отправили!', fbOkP: 'Автор прочитает. Ответить здесь он не сможет.', fbE: { empty: 'Напиши хотя бы пару слов.', limit: 'На сегодня отзывов уже много. Напиши завтра.', net: 'Не отправилось. Проверь интернет и нажми ещё раз, текст на месте.' },
+    rights: 'Все права защищены.', copyT: 'Это копия игры', copyP: 'Настоящая живёт по другому адресу, там же работают комнаты.', copyB: 'Открыть настоящую игру',
+    backing: 'Возвращаем тебя в игру', backT: 'Ты снова в своей партии. Друзья возвращаются сами, счёт на месте.', backOk: 'Играем дальше', fresh: 'Начать новую', freshQ: 'Эта партия остановится, а друзей придётся позвать по новой ссылке. Начать новую игру?',
+    hostGone: 'Ведущий отключился, ждём его. Счёт и твой текст никуда не денутся.', later: 'Отправим, как только ведущий вернётся', closedT: 'Ведущий не вернулся', closedP: c => `Комната ${c} закрылась: ведущего не было полчаса. Когда он снова откроет игру, нажми кнопку, и ты вернёшься со своими очками.`,
     yes: 'Да', cancel: 'Отмена', change: 'Изменить', hide: 'Свернуть',
     netFailT: 'Не получилось подключиться', netFailHost: 'Сервер игры не отвечает. Проверь интернет и попробуй ещё раз.', netFailJoin: c => `До комнаты ${c} не достучаться: мешает сеть, а не код. Что обычно помогает:`, netTips: ['другая сеть: Wi‑Fi вместо мобильного интернета или наоборот', 'если включён VPN, переподключи его или выбери другую страну', 'попроси ведущего проверить, что его вкладка с игрой открыта'], retry: 'Попробовать ещё раз', toHome: 'На главную',
     hostLost: 'Связь с сервером пропала, подключаемся снова. Не закрывай вкладку.', lost: 'Связь с ведущим пропала, подключаемся снова…', otherTab: 'Комната открыта в другой вкладке, играй там', roomFull: 'В комнате нет мест', noHost: 'Нет связи с ведущим', kicked: 'Тебя убрали из комнаты', failed: 'Не вышло',
@@ -647,7 +656,13 @@ const T = {
     connecting: 'Connecting…', connectingSub: 'Just a couple of seconds', reaching: 'Finding a way to the server…', direct: 'Trying a direct connection…', hostAway: 'The host is offline right now, waiting…',
     needName: 'Enter your name first', codeLen: 'The code has 4 letters', roomNotFound: c => `Room ${c} not found`,
     setT: 'Settings', langL: 'Language', volL: 'Volume', mute: 'Sound', fullL: 'Full screen', darkL: 'Dark background', calmL: 'Less motion', onL: 'On', offL: 'Off', close: 'Done',
-    leave: 'Leave the room', leaveQ: 'Leave the room?', leaveHostQ: 'The game runs in your tab. If you leave, everyone else will be stuck waiting. You can come back from the home screen.',
+    leave: 'Leave the room', leaveQ: 'Leave the room?', leaveHostQ: 'The game runs in your tab. If you leave, everyone else will be left waiting, for up to half an hour. You can come back from the home screen.',
+    fbB: 'Report a problem or suggest an idea', fbT: 'What should we fix or add?', fbK: { bug: 'Problem', idea: 'Idea' }, fbPh: { bug: 'What happened, and what did you press before that', idea: 'What is the game missing' }, fbSend: 'Send', fbWait: 'Sending…',
+    fbNote: 'Only the author of the game will read this. Your name and stories are not attached. Sent along with your text:', fbVer: 'version', fbHome: 'home screen', fbPhase: { lobby: 'room', writing: 'stories', reveal: 'voting', scores: 'score', mvp: 'best story', final: 'finale' }, fbRole: (h, n) => `${h ? 'host' : 'player'}, ${n} in the room`,
+    fbOk: 'Thank you, it is sent!', fbOkP: 'The author will read it but cannot reply here.', fbE: { empty: 'Write at least a couple of words.', limit: 'That is a lot of feedback for today. Please try tomorrow.', net: 'It did not go through. Check your internet and press again, your text is still here.' },
+    rights: 'All rights reserved.', copyT: 'This is a copy of the game', copyP: 'The real one lives at another address, and that is where the rooms work.', copyB: 'Open the real game',
+    backing: 'Taking you back to your game', backT: 'You are back in your game. Friends return on their own, the score is safe.', backOk: 'Keep playing', fresh: 'Start a new one', freshQ: 'This game will stop, and you will need to send your friends a new link. Start a new game?',
+    hostGone: 'The host has dropped out, waiting for them. The score and your text are safe.', later: 'We will send it as soon as the host is back', closedT: 'The host did not come back', closedP: c => `Room ${c} has closed: the host was away for half an hour. Once they open the game again, press the button and you will be back with your points.`,
     yes: 'Yes', cancel: 'Cancel', change: 'Change', hide: 'Hide',
     netFailT: 'Could not connect', netFailHost: 'The game server is not responding. Check your internet and try again.', netFailJoin: c => `Could not reach room ${c}. The network is in the way, not the code. What usually helps:`, netTips: ['another network: Wi‑Fi instead of mobile data, or the other way round', 'if you use a VPN, reconnect it or pick another country', 'ask the host to check that their game tab is open'], retry: 'Try again', toHome: 'Home',
     hostLost: 'Lost the server, reconnecting. Keep this tab open.', lost: 'Lost the host, reconnecting…', otherTab: 'This room is open in another tab, play there', roomFull: 'The room is full', noHost: 'No connection to the host', kicked: 'You were removed from the room', failed: 'That did not work',
@@ -739,12 +754,17 @@ const ui = {
   lang: lsGet('bs_lang') || ((navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en'),
   name: lsGet('bs_name') || '',
   code: normCode(QS.get('room') || ''),
-  draft: '', custom: null, edit: false, setOpen: false,
+  draft: '', fbText: '', custom: null, edit: false, setOpen: false,
   invited: QS.has('room') && normCode(QS.get('room')).length === 4,
   tut: lsGet('bs_tut') || QS.has('room') ? -1 : 0, // кого позвали по ссылке, сначала входит, а правила видит уже в комнате
   panel: null, // null | 'settings' | { text, yes, run }
 };
 const calm = () => lsGet('bs_calm') === '1' || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const VERSION = '2026.12.27';
+// игра живёт на этих адресах. На любом другом это чужая копия: показываем ссылку на настоящую игру, а сервер такой странице откажет сам.
+// Подключишь свой домен: впиши его в HOSTS
+const HOSTS = [RELAY_HOST, 'mess021.github.io', 'localhost', '127.0.0.1', ''];
+const GENUINE = HOSTS.includes(location.hostname) || /\.discordsays\.com$/.test(location.hostname);
 const DISCORD = /\.discordsays\.com$/.test(location.hostname); // на будущее: активность Discord ходит через его прокси, прямой связи там нет
 const t = (k, ...a) => { const v = T[ui.lang][k] ?? T.ru[k]; return typeof v === 'function' ? v(...a) : v; };
 
@@ -819,12 +839,12 @@ function hostAddPlayer(id, name, send) {
     p = S.players[id] = { name: n, score: 0, delta: 0, color: COLORS.find(c => !used.includes(c)) || COLORS[S.order.length % COLORS.length], on: true };
     S.order.push(id);
   }
-  p.on = true;
+  p.on = true; back.delete(id);
   if (send) conns[id] = send;
   return id;
 }
 
-function online() { return S.order.filter(id => S.players[id].on); }
+function online() { return S.order.filter(id => S.players[id].on || back.has(id)); }
 
 function makeLink(send) { return { pid: null, send }; }
 function linkData(link, m) {
@@ -856,8 +876,7 @@ function pub() {
   S.now = Date.now();
   for (const id of S.order) if (id !== me.id && conns[id]) try { conns[id]({ t: 'state', s: viewFor(id) }); } catch (e) {}
   view = viewFor(me.id); clockOffset = 0;
-  const save = JSON.stringify({ S, at: Date.now() });
-  ssSet('bs_host', save); lsSet('bs_host', S.phase === 'final' || LOCAL ? '' : save); // второе — если вкладку случайно закрыли
+  saveRoom(); holdRoom(S.code); stamp(true);
   render();
 }
 
@@ -943,7 +962,7 @@ function startRound() {
 
 function checkWritingDone() {
   if (S.phase !== 'writing') return;
-  const waiting = S.tellers.filter(x => S.players[x]?.on && !S.answers[x]);
+  const waiting = S.tellers.filter(x => (S.players[x]?.on || back.has(x)) && !S.answers[x]);
   if (!waiting.length && S.tellers.length) startReveal();
 }
 
@@ -1083,7 +1102,7 @@ function onMsg(from, m) {
     case 'kick':
       if (host && m.id !== S.hostId && S.players[m.id]) {
         sendTo(m.id, { t: 'kicked' });
-        delete S.players[m.id]; delete conns[m.id];
+        delete S.players[m.id]; delete conns[m.id]; back.delete(m.id);
         S.order = S.order.filter(x => x !== m.id);
         S.tellers = S.tellers.filter(x => x !== m.id); delete S.votes[m.id]; delete S.mvp[m.id];
         if (S.phase === 'reveal' && S.revealOrder.includes(m.id)) {
@@ -1115,6 +1134,7 @@ setInterval(() => {
 
 function checkDeadline() {
   if (!S) return;
+  stamp();
   if (S.phase === 'writing' && S.deadline && Date.now() > S.deadline) { startReveal(); pub(); }
 }
 setInterval(checkDeadline, 400);
@@ -1131,8 +1151,73 @@ let relayWs = null;      // текущий сокет (путь relay)
 let relayLast = 0;       // когда сервер последний раз отвечал
 const wakers = new Set();
 
+/* ---- ведущий закрыл вкладку и открыл снова ----
+   Партия сохраняется в браузере при каждом изменении. Открыл игру снова в том же браузере — возвращаем в неё сразу,
+   если она шла, ведущий не вышел сам и комната не открыта в другой вкладке (это видно по замку navigator.locks: он пропадает вместе с вкладкой). */
+const BACK = 30 * 60000; // столько сервер держит комнату без ведущего (KEEP в worker.js)
+const back = new Set();  // кто был в игре до закрытия и ещё не успел вернуться: ждём их 10 секунд
+const parse = x => { try { return JSON.parse(x || 'null'); } catch (e) { return null; } };
+function savedRoom() {
+  const a = parse(ssGet('bs_host')), b = LOCAL ? null : parse(lsGet('bs_host')), s = a && b ? (b.at > a.at ? b : a) : a || b;
+  return s && s.S && s.S.players && s.S.players[s.S.hostId] ? s : null;
+}
+function saveRoom() {
+  if (ui.tryVoice) return; // проба голосового ввода не должна затирать партию
+  const save = JSON.stringify({ S, at: Date.now() });
+  ssSet('bs_host', save); lsSet('bs_host', S.phase === 'final' || LOCAL ? '' : save); // второе — если вкладку закрыли
+}
+function markLeft() { // вышел сам: сам больше не возвращаем, но кнопка на главной останется
+  const s = savedRoom(); if (!s || s.left) return;
+  const x = JSON.stringify({ ...s, left: 1, at: s.at + 1 }); ssSet('bs_host', x); if (!LOCAL && s.S.phase !== 'final') lsSet('bs_host', x);
+}
+// когда вкладка ведущего ещё была жива: на столько продлеваем время на историю
+let aliveT = 0;
+function stamp(now) { if (isHost && S && screen === 'game' && !ui.tryVoice && !LOCAL && (now || Date.now() - aliveT > 1500)) { aliveT = Date.now(); lsSet('bs_alive', S.code + ':' + aliveT); } }
+addEventListener('pagehide', () => stamp(true));
+const aliveAt = s => { const [c, x] = (lsGet('bs_alive') || '').split(':'); return Math.max(s.at, c === s.S.code ? +x || 0 : 0); };
+const canBack = s => !!s && !s.left && s.S.phase !== 'final' && (s.S.phase !== 'lobby' || s.S.order.length > 1) && Date.now() - aliveAt(s) < BACK;
+const lockName = code => 'orly-' + code;
+let held = null;
+function holdRoom(code) {
+  if (!navigator.locks || LOCAL || ui.tryVoice || held && held.code === code) return;
+  freeRoom();
+  const h = held = { code, ab: new AbortController() };
+  navigator.locks.request(lockName(code), { signal: h.ab.signal }, () => new Promise(r => { h.end = r; if (h.off) r(); })).catch(() => {});
+}
+function freeRoom() { const h = held; held = null; if (h) { h.off = true; h.end ? h.end() : h.ab.abort(); } }
+const roomFree = code => new Promise(res => {
+  if (!navigator.locks) return res(false);
+  const ab = new AbortController(), tm = setTimeout(() => ab.abort(), 1500);
+  navigator.locks.request(lockName(code), { signal: ab.signal }, () => { clearTimeout(tm); res(true); }).catch(() => res(false));
+});
+const spot = v => [v.phase, v.round, v.ri].join(':');
+function comeBack(s, auto) {
+  const R = s.S, now = Date.now();
+  if (R.phase === 'writing' && R.deadline) R.deadline = now + Math.min(R.settings.writeTime * 1000, Math.max(20000, R.deadline - aliveAt(s)));
+  me.id = R.hostId; ssSet('bs_id', me.id); ui.name = ui.name || R.players[me.id].name;
+  ui.code = ''; ui.invited = false; ui.tut = -1; ui.back = auto ? spot(R) : '';
+  if (!DISCORD && !LOCAL) history.replaceState(null, '', location.pathname + (QS.get('relay') ? '?relay=' + QS.get('relay') : ''));
+  hostCreate(R);
+}
+// при открытии страницы: true, если занялись возвратом
+function tryBack(other) {
+  const s = savedRoom();
+  if (!canBack(s) || ui.code && ui.code !== s.S.code) return false;
+  const gen = netGen; screen = 'connecting'; connectingSub = t('backing'); render();
+  roomFree(s.S.code).then(ok => {
+    if (gen !== netGen || screen !== 'connecting') return;
+    if (ok) return comeBack(s, true);
+    screen = 'home'; if (!ui.code && navigator.locks) toast(t('otherTab')); other();
+  });
+  return true;
+}
+// недописанная история переживает закрытие вкладки у всех игроков
+const draftKey = () => view ? [view.code, view.me, view.round, view.base].join('|') : '';
+function saveDraft() { if (view && view.phase === 'writing' && !ui.tryVoice) lsSet('bs_draft', JSON.stringify([draftKey(), ui.draft])); }
+function loadDraft() { const d = parse(lsGet('bs_draft')); return Array.isArray(d) && d[0] === draftKey() ? String(d[1]) : ''; }
+
 function leaveNet() {
-  netGen++;
+  netGen++; freeRoom(); back.clear();
   clientSend = null; hostDown = false;
   const w = relayWs, p = peer; relayWs = null; peer = null;
   try { w && w.close(); } catch (e) {}
@@ -1148,6 +1233,7 @@ function netBack() {
   wakeNet();
 }
 document.addEventListener('visibilitychange', netBack);
+addEventListener('pointerdown', () => { if (hostDown) wakeNet(); }); // комната уснула от тишины: тронул вкладку, и она просыпается
 addEventListener('online', netBack);
 
 const REFUSED = { taken: 4002, full: 4004, noroom: 4005 }; // отказы сервера
@@ -1195,7 +1281,7 @@ function hostCreate(restore) {
   leaveNet();
   const gen = netGen;
   isHost = true; screen = 'connecting'; connectingSub = ''; render();
-  if (restore) { S = Object.assign(newState(restore.code), restore); S.hostId = me.id; S.token = S.token || rid(32); for (const id of S.order) if (id !== me.id) S.players[id].on = false; }
+  if (restore) { S = Object.assign(newState(restore.code), restore); S.hostId = me.id; S.token = S.token || rid(32); for (const id of S.order) if (id !== me.id) { if (S.players[id].on) back.add(id); S.players[id].on = false; } }
   else S = newState(genCode());
   for (const id of Object.keys(conns)) delete conns[id];
   if (!S.players[me.id]) hostAddPlayer(me.id, ui.name, null);
@@ -1214,7 +1300,9 @@ function hostCreate(restore) {
 
   const alive = () => gen === netGen;
   let live = false;
-  const goLive = () => { if (live || !alive()) return; live = true; screen = 'game'; pub(); };
+  const goLive = () => { if (live || !alive()) return; live = true; screen = 'game'; pub();
+    if (back.size) setTimeout(() => { if (alive() && S && back.size) { back.clear(); checkWritingDone(); checkMvp(); pub(); } }, 10000);
+  };
   const again = () => hostCreate(restore ? S : null);
   const giveUp = () => { if (live || !alive()) return; leaveNet(); failInfo = { host: true, again }; screen = 'failed'; render(); };
 
@@ -1301,7 +1389,7 @@ async function hostP2P(alive, goLive, isLive, restore, fail) {
   open();
 }
 
-function clientJoin(code) {
+function clientJoin(code, wasClosed) {
   leaveNet();
   const gen = netGen, alive = () => gen === netGen;
   isHost = false; S = null; screen = 'connecting'; connectingSub = ''; render();
@@ -1327,13 +1415,16 @@ function clientJoin(code) {
       if (!alive()) return;
       clientSend = null;
       if (r === 'full') { leaveNet(); toast(t('roomFull')); screen = 'home'; view = null; return render(); }
+      const closed = () => { leaveNet(); failInfo = { host: false, closed: true, code, again: () => clientJoin(code, true) }; screen = 'failed'; render(); };
+      if (r === 'closed') return closed();
       if (r === 'joined') { joined = true; misses = 0; downAt = Date.now(); lostBanner(); await nap(300); continue; }
       if (r === 'noroom' && (route === 'relay' || !RELAY)) noRoom = true; // если до сервера не дошли, «комнаты нет» говорить рано
       i++; misses++;
       if (!joined && misses < routes.length) continue;
       // всё отказало мгновенно (моргнула сеть, ведущий ещё подключается) — ещё пара кругов, прежде чем сдаться
       if (!joined && !noRoom && Date.now() - t0 < 8000) { await nap(1500); continue; }
-      if (!joined || Date.now() - downAt > 10 * 60000) {
+      if (!joined || Date.now() - downAt > BACK) {
+        if (noRoom && !joined && wasClosed) { closed(); return toast(t('roomNotFound', code)); }
         leaveNet();
         if (noRoom && !joined) { toast(t('roomNotFound', code)); screen = 'home'; }
         else { failInfo = { host: false, code, again: () => clientJoin(code) }; screen = 'failed'; }
@@ -1344,7 +1435,11 @@ function clientJoin(code) {
   })();
 }
 const hello = () => ({ t: 'hello', id: me.id, name: ui.name });
-function lostBanner() { if (screen === 'game' && view && !view.lost) { view.lost = true; render(); } }
+// ведущего нет: время на историю не идёт, счёт и черновик на месте
+function lostBanner(why = 'net') { if (screen === 'game' && view && view.lost !== why) { view.lost = why; view.deadline = 0; render(); } }
+// ответ или голос, отданные без ведущего, отправим, когда он вернётся
+const later = {}, laterKey = () => [view.phase, view.round, view.base, view.ri].join('|');
+function sendLater() { for (const k in later) { const x = later[k]; delete later[k]; if (x.key === laterKey() && clientSend) try { clientSend(x.m); } catch (e) {} } }
 
 // обе функции возвращают, чем кончилась попытка: 'joined' (были в игре, связь пропала) | 'noroom' | 'full' | 'fail'
 async function joinRelay(code, alive) {
@@ -1352,13 +1447,13 @@ async function joinRelay(code, alive) {
   const r = await relayOnce({ op: 'join', room: code }, (m, send) => {
     if (!alive()) return;
     clientSend = msg => send({ op: 'm', d: msg });
-    if (m.on) clientSend(hello()); else if (screen === 'connecting') { connectingSub = t('hostAway'); render(); }
+    if (m.on) clientSend(hello()); else if (screen === 'connecting') { connectingSub = t('hostAway'); render(); } else lostBanner('host');
   }, m => {
     if (!alive()) return;
     if (m.op === 'm') { got = true; handleFromHost(m.d); }
-    else if (m.op === 'host') { if (m.on) { if (clientSend) clientSend(hello()); } else lostBanner(); }
+    else if (m.op === 'host') { if (m.on) { if (clientSend) clientSend(hello()); } else lostBanner('host'); }
   });
-  return got ? 'joined' : r.code === 4005 || r.code === 4006 ? 'noroom' : r.code === 4004 ? 'full' : 'fail';
+  return r.code === 4006 ? 'closed' : got ? 'joined' : r.code === 4005 ? 'noroom' : r.code === 4004 ? 'full' : 'fail';
 }
 
 async function joinP2P(code, alive) {
@@ -1409,8 +1504,9 @@ function handleFromHost(m) {
   if (!m) return;
   if (m.t === 'state') {
     view = tidy(m.s); clockOffset = m.s.now - Date.now();
+    sendLater();
     if (screen !== 'game') {
-      screen = 'game';
+      screen = 'game'; { const s = savedRoom(); if (s && s.S.code !== view.code) markLeft(); } // играет у друга: свою старую партию сам не открываем
       if (!DISCORD) history.replaceState(null, '', '?room=' + view.code + linkExtra());
       if (view.phase === 'lobby' && !lsGet('bs_tut')) ui.tut = 0;
       ssSet('bs_joined', view.code);
@@ -1425,6 +1521,7 @@ function handleFromHost(m) {
 
 function act(m) {
   if (isHost) onMsg(me.id, m);
+  else if (view && view.lost && ['answer', 'vote', 'mvp'].includes(m.t)) { later[m.t] = { m, key: laterKey() }; toast(t('later')); }
   else if (clientSend) try { clientSend(m); } catch (e) { toast(t('noHost')); }
   else toast(t('noHost'));
 }
@@ -1682,7 +1779,7 @@ function render() {
   if (view && inSuspense()) { clearTimeout(suspenseT); suspenseT = setTimeout(render, view.revealAt - (Date.now() + clockOffset) + 30); }
   if (view) {
     const key = view.phase + ':' + view.round + ':' + view.base;
-    if (key !== lastPhaseKey) { if (view.phase === 'writing') { ui.draft = ''; ui.edit = false; ui.unmute = false; } if (view.phase === 'lobby') ui.custom = null; lastPhaseKey = key; }
+    if (key !== lastPhaseKey) { if (view.phase === 'writing') { ui.draft = loadDraft(); ui.edit = false; ui.unmute = false; } if (view.phase === 'lobby') ui.custom = null; lastPhaseKey = key; }
   }
   if ((Mic.on || ui.panel === 'mic') && !(screen === 'game' && view && (view.phase === 'writing' || ui.tryVoice))) Mic.cancel(); // раунд ушёл дальше, запись больше не нужна
   const root = document.documentElement;
@@ -1743,6 +1840,7 @@ function drawPanel() {
   document.documentElement.classList.toggle('calm', calm());
   if (!p) { el.innerHTML = ''; return; }
   if (p === 'mic') { el.innerHTML = Mic.html(); return; }
+  if (p === 'fb') { el.innerHTML = fbView(); return; }
   if (p !== 'settings') {
     el.innerHTML = `<div class="ov" role="dialog" aria-modal="true"><div class="sheet"><p class="q">${esc(p.text)}</p><button class="btn main" data-act="askYes">${esc(p.yes || t('yes'))}</button><button class="btn line" data-act="closePanel">${t('cancel')}</button></div></div>`;
     return;
@@ -1757,9 +1855,31 @@ function drawPanel() {
     <div class="set"><span>${t('darkL')}</span>${onoff('dark', lsGet('bs_dark') === '1')}</div>
     ${canFull() ? `<div class="set"><span>${t('fullL')}</span>${onoff('full', isFull())}</div>` : ''}
     ${sysCalm ? '' : `<div class="set"><span>${t('calmL')}</span>${onoff('calm', calm())}</div>`}
+    <button class="btn text" data-act="fbOpen">${t('fbB')}</button>
     <button class="btn main" data-act="closePanel">${t('close')}</button>
     <div class="two"><button class="btn line" data-act="tutOpen">${t('howT')}</button>${screen === 'game' ? `<button class="btn line" data-act="leave">${t('leave')}</button>` : ''}</div>
   </div></div>`;
+}
+/* ---- отзыв игрока ----
+   Уходит на сервер игры (/feedback), прочитать его может только автор на странице /inbox.
+   Имена и истории не прикладываем, технические данные показываем игроку целиком. */
+const fb = { kind: 'bug', state: '' };
+function fbInfo() {
+  const ua = navigator.userAgent, v = re => (ua.match(re) || [])[1];
+  const br = [['Edge', /Edg\/(\d+)/], ['Opera', /OPR\/(\d+)/], ['Yandex', /YaBrowser\/(\d+)/], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+).*Safari/]].find(x => v(x[1]));
+  const os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+  const place = screen === 'game' && view && !ui.tryVoice ? t('fbPhase')[view.phase] + ', ' + t('fbRole', isHost, view.players.length) : t('fbHome');
+  return [t('fbVer') + ' ' + VERSION, br ? br[0] + ' ' + v(br[1]) : '', os, innerWidth + '×' + innerHeight, place].filter(Boolean).join(' · ');
+}
+function fbView() {
+  const box = x => `<div class="ov" data-act="closePanel"><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('fbT')}" data-act="stay">${x}</div></div>`;
+  if (fb.state === 'ok') return box(`<div class="rec">${big('wow')}<h2 class="disp h3">${t('fbOk')}</h2><p>${t('fbOkP')}</p></div><button class="btn main" data-act="closePanel">${t('close')}</button>`);
+  return box(`<h2 class="disp h3">${t('fbT')}</h2><div class="seg">${['bug', 'idea'].map(k => `<button class="${fb.kind === k ? 'on' : ''}" aria-pressed="${fb.kind === k}" data-act="fbKind" data-v="${k}">${t('fbK')[k]}</button>`).join('')}</div>
+    <textarea id="fbtext" class="fbt" data-bind="fbText" maxlength="1000" rows="5" aria-label="${t('fbT')}" placeholder="${esc(t('fbPh')[fb.kind])}">${esc(ui.fbText)}</textarea>
+    <input class="fbs" id="fbsite" tabindex="-1" autocomplete="off" aria-hidden="true">
+    ${fb.state && fb.state !== 'wait' ? `<p class="err" role="alert">${t('fbE')[fb.state] || t('fbE').net}</p>` : ''}
+    <button class="btn main" data-act="fbSend" ${fb.state === 'wait' ? 'disabled' : ''}>${t(fb.state === 'wait' ? 'fbWait' : 'fbSend')}</button><button class="btn line" data-act="closePanel">${t('cancel')}</button>
+    <p class="tip">${t('fbNote')}<br>${esc(fb.info)}</p>`);
 }
 const ask = (text, run, yes) => { ui.panel = { text, run, yes }; drawPanel(); };
 for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { if (ui.panel === 'settings') drawPanel(); });
@@ -1772,6 +1892,7 @@ function tutView() {
 
 function failedView() {
   const f = failInfo;
+  if (f.closed) return `${langSw()}<div class="mid">${big('hm')}<h1 class="disp h2">${t('closedT')}</h1><p>${esc(t('closedP', f.code))}</p><button class="btn main" data-act="retry">${t('retry')}</button><button class="btn line" data-act="home">${t('toHome')}</button></div>`;
   return `${langSw()}<div class="mid">${big('hm')}<h1 class="disp h2">${t('netFailT')}</h1><div class="paper left">
     <p>${esc(f.host ? t('netFailHost') : t('netFailJoin', f.code))}</p>
     <ul class="dots">${(f.host ? t('netTips').slice(0, 2) : t('netTips')).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
@@ -1779,7 +1900,6 @@ function failedView() {
   </div>`;
 }
 
-const savedRoom = () => JSON.parse(ssGet('bs_host') || (LOCAL ? '' : lsGet('bs_host')) || 'null');
 function homeView() {
   let saved = null;
   try { const s = savedRoom(); if (s && Date.now() - s.at < 3 * 3600e3 && (s.S.phase !== 'lobby' || s.S.order.length > 1)) saved = s; } catch (e) {}
@@ -1792,6 +1912,7 @@ function homeView() {
       <div class="fld"><label for="code">${t('haveCode')}</label><div class="codein"><input id="code" class="disp" data-bind="code" maxlength="4" placeholder="${t('codePh')}" value="${esc(ui.code)}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn line" data-act="join">${t('join')}</button></div></div>`}
   </div></div>
   <section class="rules"><h2 class="disp h3">${t('howT')}</h2>${howList()}<p class="tip">${t('voiceTip')}</p></section>
+  <footer class="foot"><button class="btn text" data-act="fbOpen">${t('fbB')}</button><span>© 2026 O RLY?! ${t('rights')}</span></footer>
   ${LOCAL ? `<p class="tip">${t('localMode')}</p>` : ''}`;
 }
 
@@ -1804,9 +1925,9 @@ const side = () => { const m = Math.max(...view.players.map(p => p.score)); retu
 function ranked() { const ps = view.players.slice().sort((a, b) => b.score - a.score); return ps.map(p => ({ ...p, place: 1 + ps.filter(q => q.score > p.score).length })); }
 
 function gameView() {
-  const v = view, warn = isHost && hostDown ? t('hostLost') : v.lost ? t('lost') : '';
+  const v = view, warn = isHost && hostDown ? t('hostLost') : v.lost === 'host' ? t('hostGone') : v.lost ? t('lost') : '';
   const f = { lobby: lobbyView, writing: writingView, reveal: revealView, scores: scoresView, mvp: mvpView, final: finalView }[v.phase];
-  return (warn ? `<div class="warn" role="alert">${warn}</div>` : '') + f();
+  return (warn ? `<div class="warn" role="alert">${warn}</div>` : '') + (isHost && S && ui.back && ui.back === spot(S) ? `<div class="warn" role="status"><span>${t('backT')}</span><div class="backb"><button class="btn line sm" data-act="backOk">${t('backOk')}</button><button class="btn text" data-act="fresh">${t('fresh')}</button></div></div>` : '') + f();
 }
 
 const linkExtra = () => (LOCAL ? '&local' : '') + (QS.get('relay') ? '&relay=' + QS.get('relay') : '');
@@ -2228,7 +2349,7 @@ const Mic = {
     this.free(this.run); this.run = null; this.step = ''; this.hold(false); ui.panel = null; drawPanel();
     let all = (ui.draft.trim() ? ui.draft.trim() + ' ' : '') + x;
     if (all.length > STORY) { all = all.slice(0, STORY).replace(/\s+\S*$/, ''); toast(t('micCut')); }
-    ui.draft = all; ui.unmute = true; render();
+    ui.draft = all; ui.unmute = true; saveDraft(); render();
     const el = $('#draft'); if (el) { el.value = all; el.focus({ preventScroll: true }); try { el.setSelectionRange(all.length, all.length); } catch (e) {} }
   },
 };
@@ -2237,9 +2358,25 @@ const Mic = {
 const handlers = {
   create() { if (!needName()) return; hostCreate(null); },
   join() { if (!needName()) return; const c = normCode(ui.code); if (c.length !== 4) return toast(t('codeLen')); clientJoin(c); },
-  restore() { if (!needName()) return; try { const R = savedRoom().S; me.id = R.hostId; ssSet('bs_id', me.id); hostCreate(R); } catch (e) { toast(t('failed')); } },
+  restore() { if (!needName()) return; try { comeBack(savedRoom(), false); } catch (e) { toast(t('failed')); } },
+  fbOpen() { fb.state = ''; fb.info = fbInfo(); ui.panel = 'fb'; drawPanel(); $('#fbtext')?.focus({ preventScroll: true }); },
+  fbKind(v) { fb.kind = v; drawPanel(); $('#fbtext')?.focus({ preventScroll: true }); },
+  async fbSend() {
+    const text = ui.fbText.trim(); if (fb.state === 'wait') return;
+    const show = s => { fb.state = s; if (ui.panel === 'fb') drawPanel(); };
+    if (text.replace(/[^\p{L}\p{N}]/gu, '').length < 3) return show('empty');
+    const site = $('#fbsite')?.value || ''; show('wait');
+    try {
+      const r = await fetch(RELAY.page.replace(/\/$/, '') + (DISCORD ? '/.proxy' : '') + '/feedback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: fb.kind, text, info: fb.info, site }) });
+      const o = await r.json(); if (!o.ok) return show(o.error || 'net');
+      ui.fbText = ''; show('ok');
+    } catch (e) { show('net'); }
+  },
+  backOk() { ui.back = ''; render(); },
+  fresh() { ask(t('freshQ'), () => { handlers.home(); hostCreate(null); }, t('fresh')); },
   retry() { const f = failInfo; if (f) f.again(); },
   home() {
+    if (isHost && S && !ui.tryVoice && savedRoom()?.S.code === S.code) markLeft();
     try { sessionStorage.removeItem(AS + 'bs_joined'); } catch (e) {}
     leaveNet(); S = null; isHost = false; screen = 'home'; view = null; ui.invited = false; ui.code = ''; ui.tryVoice = false; ui.unmute = false; ui.draft = '';
     if (!DISCORD && !LOCAL) history.replaceState(null, '', location.pathname + (QS.get('relay') ? '?relay=' + QS.get('relay') : ''));
@@ -2313,7 +2450,7 @@ document.addEventListener('input', e => {
   const k = e.target.dataset.bind; if (!k) return;
   ui[k] = k === 'code' ? normCode(e.target.value) : e.target.value;
   if (k === 'code' && e.target.value !== ui.code) e.target.value = ui.code;
-  if (k === 'draft') { const c = $('#cnt'); if (c) c.textContent = ui.draft.length; }
+  if (k === 'draft') { saveDraft(); const c = $('#cnt'); if (c) c.textContent = ui.draft.length; }
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'micsel') return Mic.pick(e.target.value);
@@ -2328,9 +2465,10 @@ document.addEventListener('keydown', e => {
 
 // обновил страницу посреди игры — заходим обратно сами
 drawPanel();
-if (QS.has('voice') && !ui.code) { ui.tryVoice = true; ui.tut = -1; hostCreate(null); }
+if (!GENUINE) $('#app').innerHTML = `<div class="mid">${big('hm')}<h1 class="disp h2">${t('copyT')}</h1><p>${t('copyP')}</p><a class="btn main" href="https://${RELAY_HOST}/">${t('copyB')}</a></div>`;
+else if (QS.has('voice') && !ui.code) { ui.tryVoice = true; ui.tut = -1; hostCreate(null); }
 else if (ui.code && ui.name && ssGet('bs_joined') === ui.code) clientJoin(ui.code);
-else render();
+else if (!tryBack(render)) render();
 </script>
 </body>
 </html>
