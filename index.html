@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- O RLY?! / Да Ладно?! © 2026 Mess021. All rights reserved, see LICENSE. Официальный адрес игры: https://o-rly.pavel-karp2011.workers.dev -->
+<!-- O RLY?! / Да Ладно?! © 2026 Mess021. All rights reserved, see LICENSE. Официальный адрес игры: https://o-rly.daladno.workers.dev -->
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="O RLY?! — Да Ладно?!">
 <meta property="og:description" content="Правда или враньё? Игра для компании в голосовом чате. True story or bluff? A party game for your voice chat.">
-<meta property="og:image" content="https://o-rly.pavel-karp2011.workers.dev/og.png">
+<meta property="og:image" content="https://o-rly.daladno.workers.dev/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -889,7 +889,7 @@ const QBANK = { ru: PACKS, en: PACKS_EN };
    Страница, которую отдал сам сервер, находит его без этой строки.
    Пусто на GitHub Pages — игроки соединяются напрямую (WebRTC, PeerJS).
    ===================================================================== */
-const RELAY_HOST = 'o-rly.pavel-karp2011.workers.dev';
+const RELAY_HOST = 'o-rly.daladno.workers.dev';
 
 /* ================================ тексты ================================ */
 const pluralRu = (n, a, b, c) => { n = Math.abs(n) % 100; const d = n % 10; if (n > 10 && n < 20) return c; if (d > 1 && d < 5) return b; if (d === 1) return a; return c; };
@@ -1129,7 +1129,7 @@ const calm = () => lsGet('bs_calm') === '1' || !!(window.matchMedia && matchMedi
 const VERSION = '2026.12.29';
 // игра живёт на этих адресах. На любом другом это чужая копия: показываем ссылку на настоящую игру, а сервер такой странице откажет сам.
 // Подключишь свой домен: впиши его в HOSTS
-const HOSTS = [RELAY_HOST, 'mess021.github.io', 'localhost', '127.0.0.1', ''];
+const HOSTS = [RELAY_HOST, 'o-rly.pavel-karp2011.workers.dev', 'mess021.github.io', 'localhost', '127.0.0.1', ''];
 const GENUINE = HOSTS.includes(location.hostname) || /\.discordsays\.com$/.test(location.hostname);
 const DISCORD = /\.discordsays\.com$/.test(location.hostname); // на будущее: активность Discord ходит через его прокси, прямой связи там нет
 const t = (k, ...a) => { const v = T[ui.lang][k] ?? T.ru[k]; return typeof v === 'function' ? v(...a) : v; };

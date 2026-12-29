@@ -6,7 +6,7 @@
 **True story or bluff?** A party game for your voice chat.
 Each round you get a topic and a secret card: **TRUTH** or **LIE**. Write a short story, tell the details out loud, and your friends grill you and guess.
 
-▶ **Играть / Play:** https://o-rly.pavel-karp2011.workers.dev
+▶ **Играть / Play:** https://o-rly.daladno.workers.dev
 
 - 3–10 игроков, с ПК или телефона, без установки и регистрации
 - Русский и английский, по 289 тем на каждом: смешное, простое, детство, в дороге, работа и деньги, по душам, острое 18+ (выключено по умолчанию)
