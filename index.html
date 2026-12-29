@@ -171,7 +171,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 [data-tone=truth] body,[data-tone=lie] body{animation:hold .5s}@keyframes hold{0%,99%{background:#17120b}}
 [data-tone=truth] .enter .dock,[data-tone=lie] .enter .dock{animation:up .3s .55s backwards}
 @keyframes flood{from{clip-path:circle(0 at 50% 34%);box-shadow:none}to{clip-path:circle(120vmax at 50% 34%)}}
-.enter .res .big{animation:pop .5s .1s cubic-bezier(.2,1.7,.4,1) backwards}.enter .word{animation:slam .45s .22s cubic-bezier(.2,1.5,.4,1) backwards}.enter .say1{animation:up .35s .6s backwards}.enter .after{animation:up .4s .8s backwards}
+.enter .res .big{animation:pop .5s .1s cubic-bezier(.2,1.7,.4,1) backwards}.enter .word{animation:slam .45s .22s cubic-bezier(.2,1.5,.4,1) backwards}.enter .say1,.enter .quip{animation:up .35s .6s backwards}.enter .after{animation:up .4s .8s backwards}
 @keyframes pop{from{transform:scale(.3);opacity:0}}@keyframes slam{from{transform:scale(2.6) rotate(-7deg);opacity:0}}
 .reveal .bar,.reveal .dock{position:relative;z-index:2}.reveal .dock{position:sticky}
 .enter .topic{animation:up .35s backwards}.enter .card{animation:turn .5s .15s cubic-bezier(.3,1.3,.5,1) backwards}.enter .tell .who{animation:up .3s backwards}.enter .tell .bubble{animation:grow .4s .15s cubic-bezier(.2,1.4,.4,1) backwards;transform-origin:30px 0}
@@ -204,7 +204,10 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .fin{gap:34px;padding-bottom:16px}.champ{text-align:center;display:grid;gap:6px;justify-items:center}.heads{display:flex;justify-content:center}.heads .face{width:150px;height:150px}.heads.n2 .face{width:120px;height:120px}.heads.n3 .face,.heads.n4 .face{width:88px;height:88px}.heads .face+.face{margin-left:-14px}
 .enter .heads .face{animation:pop .6s .2s cubic-bezier(.2,1.7,.4,1) backwards}
 .awards{display:grid;gap:12px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.aw{display:flex;gap:14px;align-items:center}.aw b{display:block;font-weight:800}.aw span{display:block;font-weight:600}.aw small{color:var(--soft);font-size:14px;font-weight:600}
-section .stories{margin-top:14px}
+section .stories,.champ .stories{margin-top:14px}.champ .stories{width:100%;max-width:620px;grid-template-columns:1fr!important}.champ .st{justify-items:center;text-align:center}.champ .st .tx{font-size:20px;line-height:1.35}
+.quip{font-size:18px;font-weight:600;line-height:1.3;max-width:26em;margin:2px auto 0;text-wrap:balance}
+.dock .deepw{color:var(--fg);font-weight:800}.dock .deepok{display:flex;gap:8px;justify-content:center;align-items:center}.deepok .i{width:18px;height:18px}
+.lastw{display:grid;gap:6px;text-align:center}.lastw p{font-weight:600}.mini{font-size:15px}.mini .lead{font-size:15px;margin:4px 0 0}.mini .board{gap:8px;margin-top:12px}.mini .board .face{width:30px;height:30px}.mini .board .pts{font-size:17px}.mini .pos{font-size:14px}
 /* летящие реакции и реплики */
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
 .fly{position:absolute;bottom:90px;display:grid;justify-items:center;gap:4px;font-size:40px;animation:fly 2.5s ease-out forwards}.fly .face{width:64px;height:64px}
@@ -251,7 +254,7 @@ section .stories{margin-top:14px}
   .bubble p{font-size:25px}.moment .big{width:400px}.res .big{width:310px}
   .vbtn{font-size:28px;min-height:84px}
   .stories{grid-template-columns:repeat(3,1fr)}section .stories{grid-template-columns:repeat(auto-fit,minmax(300px,460px))}
-  .fin{grid-template-columns:1fr 1fr;gap:40px 56px;align-items:start}.fin .champ{grid-row:span 1}
+  .fin{grid-template-columns:1fr 1fr;gap:40px 56px;align-items:start}.fin .champ{grid-column:1/-1}
 }
 @media(min-width:1000px) and (min-height:900px){.after{margin-top:18px}}
 </style>
@@ -379,6 +382,110 @@ const PACKS = {
     'Праздник, без которого можно и обойтись',
     'Первое, что ты делаешь, когда дома больше никого',
     'Что тебя легко растрогает до слёз',
+    'Чем ты завтракаешь, если времени совсем нет',
+    'Кнопка «отложить» на будильнике: сколько раз ты её жмёшь',
+    'Твоя роль в любой компании друзей',
+    'Звук, который тебя раздражает',
+    'Что ты никогда не дашь никому в долг',
+    'Настольная или компьютерная игра, где тебя не обыграть',
+    'О чём ты можешь говорить часами',
+    'Твой способ помириться после ссоры',
+    'Запасной план, если интернет пропадёт на неделю',
+    'Еда, которую ты умеешь испортить',
+    'Какой из тебя водитель или пассажир',
+    'Мультфильм, который тебе до сих пор нравится',
+    'Что в твоём доме всегда заканчивается первым',
+    'С кем из известных людей тебе хотелось бы поужинать',
+  ]},
+  kid: { name: 'Детство', list: [
+    'Самый смелый прогул уроков',
+    'Прозвище из детства и откуда оно взялось',
+    'Замечание учителя, которое помнится до сих пор',
+    'Самая глупая детская драка',
+    'Небылица, в которую верил весь класс',
+    'Штаб, шалаш или тайник из детства',
+    'Как пришлось прятать плохую оценку',
+    'Детская мечта, над которой теперь смешно',
+    'Самое странное наказание от родителей',
+    'Школьная поездка, которую запомнили все',
+    'Первая влюблённость',
+    'Подделанная подпись, записка или справка',
+    'Самый жуткий костюм на утреннике или празднике',
+    'Лагерь, дача или деревня: лучшее происшествие',
+    'Коллекция, к которой в детстве всё было серьёзно',
+    'Подарок, о котором мечталось годами',
+    'Как удалось потеряться в детстве',
+    'Детский бизнес: что и кому продавали',
+    'Самая страшная страшилка из детства',
+    'Сломанная вещь, которую пришлось прятать',
+    'Братья, сёстры или соседские дети: самая громкая война',
+    'Кружок или секция, откуда хотелось сбежать',
+    'Эксперимент, после которого пахло на весь дом',
+    'Первый раз без взрослых дома',
+    'Выпускной: что пошло не так',
+    'Списывание, которое провалилось или прошло блестяще',
+    'Еда из детства, по которой ты скучаешь',
+    'Слова взрослых, которые в детстве понимались совсем не так',
+  ]},
+  trip: { name: 'В дороге', list: [
+    'Самый странный ночлег',
+    'Опоздание на самолёт или поезд',
+    'Чемодан, который уехал без хозяина',
+    'Объяснение на чужом языке, которое пошло не туда',
+    'Блюдо в другой стране, которое удивило',
+    'Как пришлось заблудиться в незнакомом городе',
+    'Самый странный попутчик',
+    'Отель, который на фото был другим',
+    'Приключение на таможне или паспортном контроле',
+    'Поездка автостопом или с незнакомцами',
+    'Самая безумная дорога в твоей жизни',
+    'Сувенир, который зря везли домой',
+    'Животное, которое испортило отдых',
+    'Поход, где всё пошло не по плану',
+    'Море, волна и потерянная вещь',
+    'Местный обычай, о котором никто не предупредил',
+    'Случайный друг из поездки',
+    'Как закончились деньги вдали от дома',
+    'Туристическая ловушка, которая сработала',
+    'Самый красивый вид, и чего он стоил',
+    'Погода, которая решила всё за вас',
+    'Поездка, решённая за пять минут',
+    'Потерянный телефон, паспорт или кошелёк',
+    'Аренда машины, байка или лодки, которая не удалась',
+    'Экскурсия, с которой хотелось сбежать',
+    'Таксист, который довёз не туда',
+    'Отпуск с друзьями, после которого все поссорились',
+    'Самое неожиданное знакомое лицо за границей',
+  ]},
+  work: { name: 'Работа и деньги', list: [
+    'Первый рабочий день, который пошёл не так',
+    'Самый странный клиент или покупатель',
+    'Ошибка на работе, о которой никто не узнал',
+    'Самое бессмысленное совещание',
+    'Корпоратив, который вспоминают до сих пор',
+    'Как прошло твоё самое эффектное увольнение',
+    'Служебный роман, который видели все, кроме двоих',
+    'Самый быстрый заработок',
+    'Деньги, потраченные впустую',
+    'Находка: деньги или ценная вещь',
+    'Экзамен, сданный чудом',
+    'Ложь в резюме или на собеседовании',
+    'Письмо начальству, отправленное сгоряча',
+    'Как удалось проспать самое важное',
+    'Самый щедрый поступок с деньгами',
+    'Долг, который так и не вернули',
+    'Начальник, про которого можно снять сериал',
+    'Самая глупая инструкция или правило',
+    'Работа, где приходилось изображать бурную деятельность',
+    'Задание, сделанное за ночь до срока',
+    'Что пропадало из общего холодильника',
+    'Самая неудачная попытка разбогатеть',
+    'Торг, которым можно гордиться',
+    'Штраф, который обиднее всего',
+    'Коллега, который спас ситуацию',
+    'Рабочий чат: сообщение, которое все увидели',
+    'Дело, за которое заплатили слишком много',
+    'Премия, приз или бонус, который удивил',
   ]},
   spicy: { name: 'Острое 18+', list: [
     'Свидание, с которого хотелось сбежать',
@@ -580,6 +687,110 @@ const PACKS_EN = {
     'A holiday you could easily do without',
     'The first thing you do when you have the place to yourself',
     'What can easily move you to tears',
+    'What you eat for breakfast when there is no time',
+    'How many times you hit the snooze button',
+    'Your role in any group of friends',
+    'A sound that gets on your nerves',
+    'What you never lend to anyone',
+    'A game nobody can beat you at',
+    'What you can talk about for hours',
+    'How you make up after a fight',
+    'Your plan if the internet disappeared for a week',
+    'A dish you always manage to ruin',
+    'What kind of driver or passenger you are',
+    'A cartoon you still like',
+    'What always runs out first at your place',
+    'The famous person you would like to have dinner with',
+  ]},
+  kid: { name: 'Childhood', list: [
+    'The boldest way you ever skipped school',
+    'Your childhood nickname and where it came from',
+    'A teacher\'s remark you still remember',
+    'The silliest fight you had as a kid',
+    'A myth your whole class believed',
+    'A fort, hideout or secret stash from your childhood',
+    'How you hid a bad grade',
+    'A childhood dream that makes you laugh now',
+    'The strangest punishment your parents came up with',
+    'A school trip nobody forgot',
+    'Your first crush',
+    'A signature, note or certificate you faked',
+    'The worst costume you wore to a school show',
+    'Summer camp or the countryside: the best incident',
+    'A collection you took very seriously',
+    'A present you dreamed of for years',
+    'The time you got lost as a kid',
+    'Your childhood business: what you sold and to whom',
+    'The scariest story from your childhood',
+    'Something you broke and hid',
+    'Siblings or the neighbors\' kids: your greatest war',
+    'A club or class you wanted to run away from',
+    'An experiment that made the whole house smell',
+    'The first time you were home alone',
+    'Graduation night: what went wrong',
+    'The best or worst cheating on a test',
+    'A food from your childhood that you miss',
+    'Something adults said that you got completely wrong',
+  ]},
+  trip: { name: 'On the road', list: [
+    'The strangest place you spent a night on a trip',
+    'A plane or train you missed',
+    'A suitcase that traveled without you',
+    'A conversation in a foreign language that went wrong',
+    'A dish abroad that surprised you',
+    'The time you got lost in a strange city',
+    'The strangest travel companion',
+    'A hotel that looked nothing like the photos',
+    'An adventure at customs or passport control',
+    'A ride with strangers',
+    'The craziest road you ever traveled',
+    'A souvenir that should have stayed there',
+    'An animal that ruined a holiday',
+    'A hike where nothing went to plan',
+    'The sea, a wave and something you lost',
+    'A local custom nobody warned you about',
+    'A friend you made by chance on a trip',
+    'The time you ran out of money far from home',
+    'A tourist trap you fell for',
+    'The best view you ever saw, and what it took',
+    'Weather that made the decision for you',
+    'A trip decided in five minutes',
+    'A lost phone, passport or wallet',
+    'Renting a car, bike or boat that ended badly',
+    'A tour you wanted to escape',
+    'A driver who took you to the wrong place',
+    'A vacation that made all the friends fall out',
+    'A familiar face you never expected to see abroad',
+  ]},
+  work: { name: 'Work and money', list: [
+    'A first day at work that went wrong',
+    'The strangest client or customer',
+    'A mistake at work nobody found out about',
+    'The most pointless meeting ever',
+    'An office party people still talk about',
+    'Your most dramatic resignation',
+    'An office romance everyone noticed except the couple',
+    'The fastest money you ever made',
+    'Money that went down the drain',
+    'The time you found money or something valuable',
+    'An exam you passed by a miracle',
+    'A lie on a résumé or in an interview',
+    'An angry email to a boss',
+    'The most important thing you ever overslept',
+    'The most generous thing you did with money',
+    'A debt that was never repaid',
+    'A boss who deserves a TV show',
+    'The dumbest rule or instruction you had to follow',
+    'A job where you had to look busy',
+    'A project finished the night before it was due',
+    'What kept disappearing from the shared fridge',
+    'Your worst attempt to get rich',
+    'A bargain you are proud of',
+    'The most annoying fine you ever got',
+    'A coworker who saved the day',
+    'A work chat message everyone saw',
+    'A job you got paid far too much for',
+    'A bonus or prize that surprised you',
   ]},
   spicy: { name: 'Spicy 18+', list: [
     'A date you wanted to run from',
@@ -740,19 +951,31 @@ const T = {
     telling: 'рассказывает', askTip: 'Спроси:', more: 'И что было дальше?',
     voteEasy: 'Это правда?', moreEasy: 'Расскажи подробнее!',
     asksEasy: ['Почему именно это?', 'И давно у тебя так?', 'Кто может это подтвердить?', 'Когда это было в последний раз?', 'А если подробнее?', 'Как к этому относятся близкие?', 'С чего это началось?', 'Что ты ответишь, если мы сейчас проверим?', 'Кому ещё ты об этом говоришь?', 'А что на втором месте?', 'Можешь привести пример?', 'Есть фото?'],
-    asks: ['Когда это было?', 'Кто ещё там был?', 'И что ты в ответ?', 'Чем всё закончилось?', 'Где именно это случилось?', 'Сколько тебе было лет?', 'Почему всё так вышло?', 'Кто может это подтвердить?', 'Что было за минуту до этого?', 'Кто ещё знает эту историю?', 'Как тебя туда занесло?', 'А что можно было сделать иначе?', 'Есть фото?', 'Как отреагировали остальные?', 'Что на тебе было надето?', 'Какая тогда была погода?', 'Что было на следующий день?'],
+    asks: ['Какой там был запах?', 'Сколько это длилось?', 'Кто первым засмеялся?', 'Что ты об этом думаешь сейчас?', 'Кому первому ты об этом рассказываешь?', 'Во что это обошлось?', 'Покажи, как это выглядело!', 'А кто был против?', 'Когда это было?', 'Кто ещё там был?', 'И что ты в ответ?', 'Чем всё закончилось?', 'Где именно это случилось?', 'Сколько тебе было лет?', 'Почему всё так вышло?', 'Кто может это подтвердить?', 'Что было за минуту до этого?', 'Кто ещё знает эту историю?', 'Как тебя туда занесло?', 'А что можно было сделать иначе?', 'Есть фото?', 'Как отреагировали остальные?', 'Что на тебе было надето?', 'Какая тогда была погода?', 'Что было на следующий день?'],
     voteT: 'Было такое?', voteChange: 'Ответ можно менять до вскрытия', truthBtn: 'Правда', lieBtn: 'Враньё', votes: (a, b) => `Проголосовали ${a} из ${b}`,
     yourCard: 'Твоя карта', holdFace: 'Рассказывай вслух и держи лицо. Вскрывайся, когда все проголосуют.',
     reveal: 'Вскрыть карту', revealEarly: 'Вскрыть, не дожидаясь всех', allVotedT: 'Все проголосовали, вскрывай!', waitReveal: n => `Все проголосовали. Ждём, пока ${n} вскроет карту.`,
     authorAway: n => `${n} не в сети. Можно подождать или пропустить историю.`, dropStory: 'Пропустить историю',
     suspense: 'Итак, это…', rightT: 'Угадали', wrongT: 'Ошиблись', nobody: 'Никто', nobodyVoted: 'Никто не проголосовал',
-    meRight: 'Верно, не проведёшь', meFooledLie: 'Мимо, тебя провели', meFooledTruth: 'Мимо, это не выдумка', meNoVote: 'В этот раз без твоего голоса',
-    auFooledLie: n => `Поверили ${n} ${pluralRu(n, 'человек', 'человека', 'человек')}`, auFooledTruth: n => `Не поверили ${n} ${pluralRu(n, 'человек', 'человека', 'человек')}`, auNoneLie: 'Тебя раскусили все', auNoneTruth: 'Тебе поверили все',
+    meRight: 'Верно!', meFooledLie: 'Мимо', meFooledTruth: 'Мимо', meNoVote: 'В этот раз без твоего голоса',
+    auFooledLie: n => `${pluralRu(n, 'Поверил', 'Поверили', 'Поверили')} ${n} ${pluralRu(n, 'человек', 'человека', 'человек')}`, auFooledTruth: n => `${pluralRu(n, 'Не поверил', 'Не поверили', 'Не поверили')} ${n} ${pluralRu(n, 'человек', 'человека', 'человек')}`, auNoneLie: 'Тебя раскусили все', auNoneTruth: 'Тебе поверили все',
     fooled: n => `автору +${n}`, tTruth: 'правда', tLie: 'враньё',
     nextStory: 'Следующая история', roundRes: 'Итоги раунда', waitNext: n => `Дальше переключит ${n} или ведущий`,
     score: 'Счёт', scoreAfter: (r, n) => `После ${r} раунда из ${n}`, lastRound: 'Впереди последний раунд', nextRound: n => `Раунд ${n}`, waitRound: 'Ведущий запустит следующий раунд. Самое время обсудить, кто как прокололся.',
     final: 'Финал', mvpT: 'Лучшая история вечера', mvpH: 'Выбери одну, кроме своей. Автору +2.', voted: (a, b) => `Выбрали ${a} из ${b}`, finish: 'Подвести итоги', mvpNoOther: 'Здесь только твои истории, выбирают остальные', mvpWait: 'Выбор можно поменять, пока ждём остальных',
     winner: 'Победа!', winSub: n => `${n} ${pluralRu(n, 'очко', 'очка', 'очков')}`, tieT: 'Ничья!', tieAll: 'Ничья у всех', winSubs: n => `по ${n} ${pluralRu(n, 'очку', 'очка', 'очков')}`,
+    quips: {
+      Lok: ['Тебя не проведёшь', 'Врать нехорошо, но {n} врёт', 'Как говорил доктор Хаус, все лгут', '{n}, актёрская карьера подождёт', 'Детектор лжи может отдохнуть', 'Шито белыми нитками, и ты это видишь', 'Надо иногда меньше доверять людям. У тебя получается', 'Лапша с твоих ушей соскользнула'],
+      Lno: ['Ты сама наивность', 'Надо иногда меньше доверять людям', 'Врать нехорошо, но ведь сработало', 'Как говорил доктор Хаус, все лгут', 'Лапша на ушах тебе к лицу', '{n} врёт и не краснеет', 'А глаза были такие честные', 'И кому теперь верить?'],
+      Tok: ['Надо иногда доверять людям. Вот как сейчас', 'Доктор Хаус ошибся: лгут не все', '{n} говорит правду. Бывает же', 'Вера в людей спасена', 'Такое нарочно не придумаешь', 'Чутьё не подвело', 'Правду сразу видно. Ну, тебе видно', 'Хорошо, когда друзьям верят'],
+      Tno: ['Надо иногда больше доверять людям', '{n} говорит чистую правду, а ты не веришь', 'Доктор Хаус тоже бы не поверил', 'Жизнь смешнее любой выдумки', 'Где твоя вера в людей?', 'Подозрительность: 100 из 100', 'Честные люди ещё существуют', 'Кажется, кому-то пора извиниться'],
+      auLf: ['Врать нехорошо, но как красиво', '«Оскар» уже в пути', 'И ведь даже глазом не моргнуть', 'Тебе бы сериалы писать', 'Запомните это честное лицо'],
+      auLn: ['В разведку тебя не возьмут', 'Врать нехорошо, да и не вышло', 'Лицо всё выдало', 'Надо было краснеть поменьше', 'Попытка засчитана, враньё нет'],
+      auTf: ['Честность нынче подозрительна', 'Вот и рассказывай людям правду', 'Где фото, спрашивается?', 'Ну и друзья у тебя', 'Правда есть, веры нет'],
+      auTn: ['Сама честность', 'Такому лицу нельзя не верить', 'Все лгут, а ты нет', 'Тебе верят на слово, цени', 'С такой честностью только в свидетели'],
+    },
+    packsN: n => `${n} ${pluralRu(n, 'набор', 'набора', 'наборов')} тем`, deepB: 'Расскажи подробнее', deepOk: 'Просьба отправлена', deepWho: n => `Подробностей ждут: ${n}`, deepT: 'Расскажи вслух, что там ещё было', deepL: 'Расскажи вслух, как всё было на самом деле',
+    lastT: 'Последнее слово', lastMine: 'У тебя больше всех очков, и последняя история вечера твоя.', lastWho: n => `Больше всех очков набирает ${n} и рассказывает последнюю историю вечера.`, lastTie: n => `Первое место поделили, и последнюю историю вечера рассказывает ${n}.`, lastTieMe: 'Первое место поделили, и последняя история вечера досталась тебе.', lastNo: 'За неё очков уже не дают.', flipL: 'Другие не узнают', lastSkip: 'Обойтись без последнего слова', toFinal: 'К итогам вечера', lastYes: (k, n) => `Поверили ${k} из ${n}`, finT: 'Хороший вышел вечер', topOne: n => `Больше всех набирает ${n}`,
     mvpWin: 'Лучшая история вечера', votesN: n => `${n} ${pluralRu(n, 'голос', 'голоса', 'голосов')}, автору +2`,
     awardsT: 'Награды вечера',
     aw: {
@@ -821,19 +1044,31 @@ const T = {
     telling: 'is telling a story', askTip: 'Ask:', more: 'And then what?!',
     voteEasy: 'Is it true?', moreEasy: 'Tell us more!',
     asksEasy: ['Why this one?', 'How long has it been like that?', 'Who can confirm this?', 'When was the last time?', 'Can you be more specific?', 'What do the people close to you think of it?', 'How did it start?', 'What if we checked right now?', 'Who else have you told?', 'What comes second?', 'Can you give an example?', 'Got any photos?'],
-    asks: ['When did this happen?', 'Who else was there?', 'What did you say to that?', 'How did it end?', 'Where exactly was it?', 'How old were you?', 'Why did it turn out that way?', 'Who can confirm this?', 'What happened a minute before that?', 'Who have you told this to?', 'What were you even doing there?', 'What would you do differently?', 'Got any photos?', 'How did the others react?', 'What were you wearing?', 'What was the weather like?', 'What happened the next day?'],
+    asks: ['What did it smell like?', 'How long did it last?', 'Who laughed first?', 'What do you think of it now?', 'Who was the first to hear about it?', 'What did it cost you?', 'Show us what it looked like!', 'Was anyone against it?', 'When did this happen?', 'Who else was there?', 'What did you say to that?', 'How did it end?', 'Where exactly was it?', 'How old were you?', 'Why did it turn out that way?', 'Who can confirm this?', 'What happened a minute before that?', 'Who have you told this to?', 'What were you even doing there?', 'What would you do differently?', 'Got any photos?', 'How did the others react?', 'What were you wearing?', 'What was the weather like?', 'What happened the next day?'],
     voteT: 'Did it really happen?', voteChange: 'You can change your answer until the reveal', truthBtn: 'Truth', lieBtn: 'Lie', votes: (a, b) => `${a} of ${b} voted`,
     yourCard: 'Your card', holdFace: 'Tell it out loud and keep a straight face. Reveal when everyone has voted.',
     reveal: 'Reveal the card', revealEarly: 'Reveal without waiting', allVotedT: 'Everyone has voted. Reveal it!', waitReveal: n => `Everyone has voted. Waiting for ${n} to reveal the card.`,
     authorAway: n => `${n} is offline. You can wait or skip this story.`, dropStory: 'Skip this story',
     suspense: 'And it is…', rightT: 'Got it right', wrongT: 'Got it wrong', nobody: 'Nobody', nobodyVoted: 'Nobody voted',
-    meRight: 'Correct, no fooling you', meFooledLie: 'Wrong, you got played', meFooledTruth: 'Wrong, it did happen', meNoVote: 'You did not vote this time',
+    meRight: 'Correct!', meFooledLie: 'Wrong', meFooledTruth: 'Wrong', meNoVote: 'You did not vote this time',
     auFooledLie: n => `${n} ${n === 1 ? 'person' : 'people'} believed you`, auFooledTruth: n => `${n} ${n === 1 ? 'person' : 'people'} did not believe you`, auNoneLie: 'Everyone saw through you', auNoneTruth: 'Everyone believed you',
     fooled: n => `+${n} for the author`, tTruth: 'truth', tLie: 'lie',
     nextStory: 'Next story', roundRes: 'Round results', waitNext: n => `${n} or the host will continue`,
     score: 'Score', scoreAfter: (r, n) => `After round ${r} of ${n}`, lastRound: 'The last round is next', nextRound: n => `Round ${n}`, waitRound: 'The host will start the next round. A good time to discuss who slipped up.',
     final: 'Finale', mvpT: 'Best story of the night', mvpH: 'Pick one that is not yours. The author gets +2.', voted: (a, b) => `${a} of ${b} have picked`, finish: 'Show the results', mvpNoOther: 'Only your stories are here, the others will pick', mvpWait: 'You can change your pick while we wait',
     winner: 'Winner!', winSub: n => `${n} point${n === 1 ? '' : 's'}`, tieT: 'It is a tie!', tieAll: 'Everyone tied', winSubs: n => `${n} point${n === 1 ? '' : 's'} each`,
+    quips: {
+      Lok: ['Nobody fools you', 'Lying is bad, and {n} did it anyway', 'As Dr. House would say, everybody lies', '{n}, do not quit your day job', 'The lie detector can take the day off', 'You saw right through that one', 'Sometimes you should trust people less. You already do', 'Nice try, {n}'],
+      Lno: ['Oh, sweet innocent you', 'Sometimes you should trust people less', 'Lying is bad, but look, it worked', 'As Dr. House would say, everybody lies', 'Hook, line and sinker', '{n} did not even blink', 'But those eyes looked so honest', 'So who can you trust now?'],
+      Tok: ['Sometimes you should trust people. Like just now', 'Dr. House was wrong: not everybody lies', '{n} told the truth. It happens', 'Faith in humanity restored', 'You could not make this up', 'Good instincts', 'You know the truth when you hear it', 'It is nice when friends believe you'],
+      Tno: ['Sometimes you should trust people more', '{n} told the plain truth, and you did not buy it', 'Dr. House would not have believed it either', 'Life is stranger than fiction', 'Where is your faith in people?', 'Suspicion level: 100 out of 100', 'Honest people still exist', 'Somebody owes somebody an apology'],
+      auLf: ['Lying is bad, but that was beautiful', 'Your Oscar is on its way', 'Not even a blink', 'You should be writing TV shows', 'Remember this honest face'],
+      auLn: ['The secret service will not be calling', 'Lying is bad, and it did not even work', 'Your face gave it all away', 'Next time, blush less', 'Points for trying. Well, no points'],
+      auTf: ['Honesty looks suspicious these days', 'That is what you get for telling the truth', 'Photos or it did not happen', 'Some friends you have', 'True story, zero trust'],
+      auTn: ['Honesty itself', 'Nobody can doubt a face like that', 'Everybody lies, except you', 'They take your word for it. Treasure that', 'You would make a great witness'],
+    },
+    packsN: n => `${n} topic packs`, deepB: 'Tell us more', deepOk: 'Request sent', deepWho: n => `Waiting for details: ${n}`, deepT: 'Tell them out loud what else happened', deepL: 'Tell them out loud what is really true',
+    lastT: 'The last word', lastMine: 'You have the most points, so the last story of the night is yours.', lastWho: n => `${n} has the most points and tells the last story of the night.`, lastTie: n => `First place is shared, and ${n} tells the last story of the night.`, lastTieMe: 'First place is shared, and the last story of the night goes to you.', lastNo: 'It is no longer worth any points.', flipL: 'Nobody will know', lastSkip: 'Skip the last word', toFinal: 'To the finale', lastYes: (k, n) => `${k} of ${n} believed it`, finT: 'What a night', topOne: n => `Most points: ${n}`,
     mvpWin: 'Best story of the night', votesN: n => `${n} vote${n === 1 ? '' : 's'}, +2 for the author`,
     awardsT: 'Awards of the night',
     aw: {
@@ -891,7 +1126,7 @@ const ui = {
   panel: null, // null | 'settings' | { text, yes, run }
 };
 const calm = () => lsGet('bs_calm') === '1' || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-const VERSION = '2026.12.27';
+const VERSION = '2026.12.29';
 // игра живёт на этих адресах. На любом другом это чужая копия: показываем ссылку на настоящую игру, а сервер такой странице откажет сам.
 // Подключишь свой домен: впиши его в HOSTS
 const HOSTS = [RELAY_HOST, 'mess021.github.io', 'localhost', '127.0.0.1', ''];
@@ -919,7 +1154,7 @@ function showMore(m) {
   const el = document.createElement('div');
   el.className = 'say';
   el.style.top = 10 + (moreRow++ % 3) * 12 + 'vh';
-  el.innerHTML = `${face('oh', m.color)}<div><small>${esc(m.name)}</small><b class="disp">${t(view && view.q && view.q.pack === 'easy' ? 'moreEasy' : 'more')}</b></div>`;
+  el.innerHTML = `${face('oh', m.color)}<div><small>${esc(m.name)}</small><b class="disp">${t(view && view.resolved ? 'deepB' : view && view.q && view.q.pack === 'easy' ? 'moreEasy' : 'more')}</b></div>`;
   $('#fx').appendChild(el);
   setTimeout(() => el.remove(), 3200);
 }
@@ -949,7 +1184,7 @@ function newState(code) {
   return {
     code, token: rid(32), // token — ключ ведущего от комнаты, игрокам не отправляется
     hostId: me.id, phase: 'lobby', players: {}, order: [],
-    settings: { rounds: 3, packs: ['fun', 'easy', 'deep'], qlang: ui.lang, tellers: 'all', writeTime: 90, custom: '' },
+    settings: { rounds: 3, packs: ['fun', 'easy', 'kid', 'trip', 'work', 'deep'], qlang: ui.lang, tellers: 'all', writeTime: 90, custom: '' },
     round: 0, q: null, qs: {}, flips: {}, tellers: [], roles: {}, lastRoles: {}, answers: {}, missed: [], told: {}, used: loadUsed(),
     revealOrder: [], ri: 0, votes: {}, resolved: false, lastResult: null,
     stories: [], mvp: {}, final: null, deadline: 0,
@@ -1027,8 +1262,9 @@ function viewFor(id) {
   if (S.phase === 'reveal') {
     const a = S.revealOrder[S.ri];
     Object.assign(v, { q: topicOf(a), missed: S.missed, ri: S.ri, rn: S.revealOrder.length, author: a, text: S.answers[a], resolved: S.resolved, voted: Object.keys(S.votes), myVote: S.votes[id] || null });
-    if (id === a) v.myRole = S.roles[a];
-    if (S.resolved) { v.role = S.roles[a]; v.votes = S.votes; v.result = S.lastResult; v.revealAt = S.revealAt; }
+    if (S.last) v.last = S.last.tie ? 'tie' : 'top';
+    if (id === a) { v.myRole = S.roles[a]; if (S.last) v.canFlip = canFlip(a); }
+    if (S.resolved) { v.role = S.roles[a]; v.votes = S.votes; v.result = S.lastResult; v.revealAt = S.revealAt; v.deep = Object.keys(S.deep || {}).filter(x => S.players[x]); }
   }
   if (S.phase === 'mvp' || S.phase === 'final') {
     v.stories = S.stories; v.mvpVoted = Object.keys(S.mvp); v.myMvp = S.mvp[id] ?? null; v.final = S.final;
@@ -1080,6 +1316,7 @@ function tellerCount(n) {
 }
 
 function startRound() {
+  S.last = null;
   S.round++;
   S.q = pickQ();
   const on = online();
@@ -1108,23 +1345,26 @@ function startReveal() {
 }
 
 const EXTRA = 30000, extraN = s => Object.keys(s.extra || {}).length; // просьба о времени: +30 секунд всем, раз за раунд с человека
-const canFlip = id => S.phase === 'writing' && S.tellers.includes(id) && S.roles[id] === 'truth' && !S.answers[id] && !(S.flips || {})[id];
+// «последнее слово» идёт как обычное вскрытие одной истории, но с S.last: без очков и без записи в истории вечера
+const lastOpen = id => !!S.last && S.phase === 'reveal' && !S.resolved && S.revealOrder[S.ri] === id && !S.last.flip && !Object.keys(S.votes).length;
+const canFlip = id => S.roles[id] === 'truth' && (lastOpen(id) || S.phase === 'writing' && S.tellers.includes(id) && !S.answers[id] && !(S.flips || {})[id]);
 const topicOf = id => S.qs[id] || S.q; // у рассказчика может быть своя тема, если он сменил общую
-function beginStory() { S.votes = {}; S.resolved = false; S.lastResult = null; S.deadline = 0; }
+function beginStory() { S.deep = {}; S.votes = {}; S.resolved = false; S.lastResult = null; S.deadline = 0; }
 
 function resolve() {
   const a = S.revealOrder[S.ri], role = S.roles[a];
   const res = {}; let fooled = 0;
   for (const [vid, v] of Object.entries(S.votes)) {
-    const ok = v.g === role, d = ok ? 1 : 0;
+    const ok = v.g === role, d = ok && !S.last ? 1 : 0;
     res[vid] = { ok, d };
     if (S.players[vid]) { S.players[vid].score += d; S.players[vid].delta += d; }
     if (!ok) fooled++;
   }
-  S.players[a].score += fooled; S.players[a].delta += fooled;
-  res[a] = { d: fooled, fooled, author: true };
+  if (!S.last) { S.players[a].score += fooled; S.players[a].delta += fooled; }
+  res[a] = { d: S.last ? 0 : fooled, fooled, author: true };
   S.lastResult = res; S.resolved = true; S.deadline = 0;
   S.revealAt = Date.now() + 2800; // барабанная дробь у всех одновременно
+  if (S.last) { const n = Object.keys(S.votes).length; S.final.last = { name: S.players[a].name, color: S.players[a].color, role, q: S.q.text, n, yes: role === 'lie' ? fooled : n - fooled }; return; }
   S.stories.push({ a, name: S.players[a].name, color: S.players[a].color, text: S.answers[a], role, q: topicOf(a).text, fooled, round: S.round, votes: { ...S.votes } });
 }
 
@@ -1132,6 +1372,7 @@ function nextStory() { S.ri++; if (S.ri < S.revealOrder.length) beginStory(); el
 
 function endRound() {
   S.deadline = 0;
+  if (S.last) { S.phase = 'final'; return; }
   if (S.round >= S.settings.rounds) { S.phase = 'mvp'; S.mvp = {}; if (S.stories.length < 2) finish(); }
   else S.phase = 'scores';
 }
@@ -1144,6 +1385,11 @@ function finish() {
   for (const a of new Set(best.map(i => S.stories[i].a))) if (S.players[a]) S.players[a].score += 2;
   S.final = { best, votes: top, awards: computeAwards() };
   S.phase = 'final'; S.deadline = 0;
+  const top1 = Math.max(0, ...S.order.map(id => S.players[id].score)), on = online(), w = top1 ? shuffle(on.filter(id => S.players[id].score === top1))[0] : null; // при ничьей слово достаётся одному, случайно
+  if (w && on.length > 1) {
+    S.last = { a: w, tie: on.filter(id => S.players[id].score === top1).length > 1 }; S.q = pickQ(); S.qs = {}; S.missed = []; S.answers = { [w]: '' }; S.roles = { [w]: Math.random() < .55 ? 'truth' : 'lie' };
+    S.phase = 'reveal'; S.revealOrder = [w]; S.ri = 0; beginStory();
+  }
 }
 function checkMvp() {
   const on = online();
@@ -1185,6 +1431,10 @@ function onMsg(from, m) {
       sendAll({ t: 'more', name: S.players[from].name, color: S.players[from].color });
       return;
     }
+    case 'deep': // карта вскрыта, а хочется узнать больше: по разу с человека, экран сам дальше не уходит
+      if (S.phase !== 'reveal' || !S.resolved || Date.now() < S.revealAt || from === author || (S.deep || {})[from]) return;
+      S.deep = { ...S.deep, [from]: 1 }; sendAll({ t: 'more', name: S.players[from].name, color: S.players[from].color });
+      break;
     case 'settings':
       if (host && S.phase === 'lobby') Object.assign(S.settings, cleanSettings(m.s || {}));
       break;
@@ -1203,7 +1453,8 @@ function onMsg(from, m) {
       break;
     case 'flip': // правды на эту тему нет: раз за игру карта становится враньём. Знает только сам игрок, остальным ничего не уходит
       if (!canFlip(from)) return;
-      S.roles[from] = 'lie'; S.flips = { ...S.flips, [from]: 1 }; S.lastRoles[from] = (S.lastRoles[from] || '').slice(0, -1) + 'l';
+      if (S.last) S.last = { ...S.last, flip: 1 }; else S.flips = { ...S.flips, [from]: 1 };
+      S.roles[from] = 'lie'; S.lastRoles[from] = (S.lastRoles[from] || '').slice(0, -1) + 'l';
       S.now = Date.now(); saveRoom();
       if (from === me.id) { view = viewFor(from); render(); } else sendTo(from, { t: 'state', s: viewFor(from) });
       return;
@@ -1237,6 +1488,7 @@ function onMsg(from, m) {
     case 'finish': if (host && S.phase === 'mvp') finish(); break;
     case 'lobby': if (host) { S.phase = 'lobby'; S.deadline = 0; } break;
     case 'skip': if (host && S.phase === 'writing') startReveal(); break;
+    case 'lastSkip': if (S.last && S.phase === 'reveal' && !S.resolved && (host || from === author)) endRound(); break;
     case 'kick':
       if (host && m.id !== S.hostId && S.players[m.id]) {
         sendTo(m.id, { t: 'kicked' });
@@ -1576,7 +1828,7 @@ const hello = () => ({ t: 'hello', id: me.id, name: ui.name });
 // ведущего нет: время на историю не идёт, счёт и черновик на месте
 function lostBanner(why = 'net') { if (screen === 'game' && view && view.lost !== why) { view.lost = why; view.deadline = 0; render(); } }
 // ответ или голос, отданные без ведущего, отправим, когда он вернётся
-const later = {}, laterKey = () => [view.phase, view.round, view.base, view.ri].join('|');
+const later = {}, laterKey = () => [!!view.last, view.phase, view.round, view.base, view.ri].join('|');
 function sendLater() { for (const k in later) { const x = later[k]; delete later[k]; if (x.key === laterKey() && clientSend) try { clientSend(x.m); } catch (e) {} } }
 
 // обе функции возвращают, чем кончилась попытка: 'joined' (были в игре, связь пропала) | 'noroom' | 'full' | 'fail'
@@ -1888,7 +2140,7 @@ const voters = v => v.players.filter(q => q.on && q.id !== v.author);
 const allVoted = v => v.phase === 'reveal' && !v.resolved && v.voted.length > 0 && voters(v).every(q => v.voted.includes(q.id));
 function soundsFor(p, v) {
   if (!v || p === v) return;
-  if (p && p.phase === 'writing' && v.phase === 'writing' && p.round === v.round && p.myRole === 'truth' && v.myRole === 'lie') toast(t('flipOk'));
+  if (p && (p.phase === 'writing' && v.phase === 'writing' && p.round === v.round || p.last && v.last) && p.myRole === 'truth' && v.myRole === 'lie') toast(t('flipOk'));
   if (!p) { if (v.phase === 'lobby') snd.play('join'); return; }
   if (v.phase === 'lobby' && p.phase === 'lobby' && inGame(v) > inGame(p)) snd.play('join', { rate: Math.pow(2, PENTA[Math.min(7, Math.max(0, inGame(v) - 2))] / 12) });
   if (v.phase === 'writing' && (p.phase !== 'writing' || p.round !== v.round)) snd.play('round');
@@ -1951,7 +2203,7 @@ function render() {
   else if (screen === 'failed') html = failedView();
   else html = ui.tryVoice ? tryView() : gameView();
   if (ui.tut >= 0) html += tutView();
-  const place = screen === 'game' && view ? [view.phase, view.round, view.ri, view.resolved, inSuspense()].join() : screen;
+  const place = screen === 'game' && view ? [view.phase, view.last, view.round, view.ri, view.resolved, inSuspense()].join() : screen;
   const moved = place !== lastPlace;
   if (html !== lastHtml || moved) {
     app.className = (screen === 'game' && view ? view.phase : screen) + (moved ? ' enter' : ''); // появление играет один раз, а не при каждой новости
@@ -2100,7 +2352,8 @@ function lobbyView() {
   const n = v.players.filter(p => p.on).length, bank = QBANK[s.qlang], minutes = x => x < 60 ? x + ' ' + t('sec') : String(x / 60).replace('.', ui.lang === 'ru' ? ',' : '.') + ' ' + t('min');
   const ch = (k, val, label) => `<button class="${String(s[k]) === String(val) ? 'on' : ''}" aria-pressed="${String(s[k]) === String(val)}" data-act="set" data-k="${k}" data-v="${val}">${label}</button>`;
   const customN = s.custom.split('\n').filter(x => x.trim()).length;
-  const sum = [s.packs.filter(k => bank[k]).map(k => bank[k].name).join(', '), customN ? t('customN', customN) : '', t('roundsN', s.rounds), minutes(s.writeTime), s.qlang === ui.lang ? '' : bank === PACKS ? 'Русский' : 'English'].filter(Boolean).join(' · ');
+  const pk = s.packs.filter(k => bank[k]);
+  const sum = [pk.length > 3 ? t('packsN', pk.length) : pk.map(k => bank[k].name).join(', '), customN ? t('customN', customN) : '', t('roundsN', s.rounds), minutes(s.writeTime), s.qlang === ui.lang ? '' : bank === PACKS ? 'Русский' : 'English'].filter(Boolean).join(' · ');
   const linkable = location.protocol.startsWith('http') && !DISCORD, canShare = navigator.share && window.matchMedia && matchMedia('(pointer: coarse)').matches;
   const inv = main => !linkable ? '' : canShare ? `<button class="btn ${main ? 'main' : 'line'}" data-act="share">${t('share')}</button>` : `<button class="btn ${main ? 'main' : 'line'}" data-act="copy">${ic('link')}${t('invite')}</button>`;
   const alone = host && n < 2;
@@ -2134,6 +2387,7 @@ function tryView() {
   return `${langSw()}<div class="play solo"><main><h1 class="disp h3">${t('tryT')}</h1><p>${t('tryP')}</p><div class="topic"><span class="k">${t('topicL')}</span><p class="disp">${esc(QBANK[ui.lang].fun.list[13])}</p></div>${storyBox()}${Mic.able() || Mic.spent() ? '' : `<p class="note">${t('micE').net}</p>`}<button class="btn text" data-act="home">${t('tryGo')}</button></main></div>`;
 }
 
+const flipBtn = () => view.canFlip ? `<button class="btn line sm flip${ui.flip === view.round ? ' sure' : ''}" data-act="flip">${ui.flip === view.round ? t('flipSure') : `<span>${t('flipB')}<small>${t(view.last ? 'flipL' : 'flipN')}</small></span>`}</button>` : '';
 function writingView() {
   const v = view, teller = v.tellers.includes(v.me), host = amHost(), left = v.tellers.filter(x => !v.answered.includes(x));
   const who = strip(v.tellers.map(P), p => v.answered.includes(p.id));
@@ -2142,7 +2396,7 @@ function writingView() {
   if (teller) {
     const open = !v.myAnswer || ui.edit;
     main = `${topic()}
-    <div class="card ${v.myRole}"><span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t((v.myRole === 'truth' ? 'truth' : 'lie') + (v.q.pack === 'easy' ? 'Easy' : 'Hint'))}</p></div>${v.canFlip ? `<button class="btn line sm flip${ui.flip === v.round ? ' sure' : ''}" data-act="flip">${ui.flip === v.round ? t('flipSure') : `<span>${t('flipB')}<small>${t('flipN')}</small></span>`}</button>` : ''}`;
+    <div class="card ${v.myRole}"><span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t((v.myRole === 'truth' ? 'truth' : 'lie') + (v.q.pack === 'easy' ? 'Easy' : 'Hint'))}</p></div>${flipBtn()}`;
     if (open) { main += storyBox(); d = `<button class="btn main" data-act="send">${t('send')}</button>`; }
     else main += `<div class="bubble mine"><span class="k">${t('sent')}</span><p>${esc(v.myAnswer)}</p><button class="btn line sm" data-act="edit">${t('edit')}</button></div><p class="note">${t('waitOthers')}</p>${ui.unmute ? `<p class="note hint">${t('micBack2')}</p>` : ''}`;
   } else main = `${topic()}<div class="listen">${big('hm')}<h2 class="disp h3">${t('judge')}</h2><p>${t('judgeHint')}</p></div>`;
@@ -2151,16 +2405,18 @@ function writingView() {
 
 function revealView() {
   const v = view, a = P(v.author), mine = v.author === v.me, host = amHost(), can = mine || host;
-  const bar = topBar(t('round', v.round, v.settings.rounds) + ' <span class="more2">· ' + t('story', v.ri + 1, v.rn) + '</span>');
+  const bar = v.last ? topBar(t('lastT')) : topBar(t('round', v.round, v.settings.rounds) + ' <span class="more2">· ' + t('story', v.ri + 1, v.rn) + '</span>');
   if (v.resolved && inSuspense()) return `${bar}<div class="moment">${big('look')}<p class="disp h2">${t('suspense')}</p></div>`;
   if (v.resolved) return bar + resultView();
   const all = allVoted(v), mv = v.myVote && v.myVote.g, others = v.players.filter(p => p.id !== v.author && p.on), nv = others.filter(p => v.voted.includes(p.id)).length;
   const easy = v.q.pack === 'easy', asks = t(easy ? 'asksEasy' : 'asks'), ai = hashStr(v.me + v.round + ':' + v.ri) % asks.length;
-  let main = `${topic(true)}${v.missed && v.missed.length && !v.ri ? `<p class="note">${esc(t('missed', v.missed.join(', ')))}</p>` : ''}
-    <div class="tell"><div class="who">${face(a.on === false ? 'off' : 'ha', a.color, 'xl')}<div><b class="disp">${esc(a.name)}</b><span>${a.on === false ? t('away') : t('telling')}</span></div></div><div class="bubble${v.text.length > 260 ? ' long' : ''}"><p>${esc(v.text)}</p></div></div>`;
+  let main = `${v.last ? `<div class="lastw"><h1 class="disp h2">${t('lastT')}</h1><p>${esc(v.last === 'tie' ? t(mine ? 'lastTieMe' : 'lastTie', a.name) : mine ? t('lastMine') : t('lastWho', a.name))} ${t('lastNo')}</p></div>` : ''}${topic(!v.last)}${v.missed && v.missed.length && !v.ri ? `<p class="note">${esc(t('missed', v.missed.join(', ')))}</p>` : ''}
+    <div class="tell"><div class="who">${face(a.on === false ? 'off' : 'ha', a.color, 'xl')}<div><b class="disp">${esc(a.name)}</b><span>${a.on === false ? t('away') : t('telling')}</span></div></div>${v.text ? `<div class="bubble${v.text.length > 260 ? ' long' : ''}"><p>${esc(v.text)}</p></div>` : ''}</div>`;
+  if (v.last && mine) main = main.replace(/<div class="tell">[^]*$/, ''); // себя рассказчику показывать незачем
   let d = '';
   if (a.on === false && !mine) main += `<div class="warn">${esc(t('authorAway', a.name))}${host ? `<button class="btn line sm" data-act="drop">${t('dropStory')}</button>` : ''}</div>`;
-  if (mine) main += `<div class="card slim ${v.myRole}"><span class="k">${t('yourCard')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t('holdFace')}</p></div>`;
+  if (mine && v.last) main += `<div class="card ${v.myRole}"><span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t(easy ? (v.myRole === 'truth' ? 'truthEasy' : 'lieEasy') : v.myRole === 'truth' ? 'truthHint' : 'lieHint')}</p></div>${flipBtn()}<p class="note">${t('holdFace')}</p>`;
+  else if (mine) main += `<div class="card slim ${v.myRole}"><span class="k">${t('yourCard')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t('holdFace')}</p></div>`;
   else {
     main += `<div class="ask"><p><span class="k">${t('askTip')}</span> ${esc(asks[ai])}</p><button class="btn line" data-act="more" ${Date.now() < moreUntil ? 'disabled' : ''}>${t(easy ? 'moreEasy' : 'more')}</button></div>`;
     d = `<p class="q1">${mv ? t('voteChange') : t(easy ? 'voteEasy' : 'voteT')}</p><div class="vote${mv ? ' done' : ''}">${['truth', 'lie'].map(g => `<button class="vbtn ${g}${mv === g ? ' on' : ''}" aria-pressed="${mv === g}" data-act="vote" data-v="${g}">${mv === g ? ic('check') : ''}${t(g + 'Btn')}</button>`).join('')}</div>`;
@@ -2169,6 +2425,7 @@ function revealView() {
   if (all && !can) main += `<p class="note">${esc(t('waitReveal', a.name))}</p>`;
   if (can && all) d = `<p class="q1">${t('allVotedT')}</p><button class="btn main" data-act="reveal">${t('reveal')}</button>` + d.replace(/<p class="q1">.*?<\/p>/, '');
   else if (can) { const b = `<button class="btn ${mine ? 'line' : 'text'}" data-act="reveal">${t('revealEarly')}</button>`; if (mine) d = b; else main += `<div class="hostrow">${b}</div>`; }
+  if (v.last && can) main += `<div class="hostrow"><button class="btn text" data-act="lastSkip">${t('lastSkip')}</button></div>`;
   return `${bar}<div class="play"><main>${main}${dock(d)}</main>${side()}</div>`;
 }
 
@@ -2178,13 +2435,17 @@ function resultView() {
   const votes = Object.entries(v.votes).filter(([id]) => v.players.some(p => p.id === id));
   const say = mine ? (votes.length ? (au.fooled ? t(truth ? 'auFooledTruth' : 'auFooledLie', au.fooled) : t(truth ? 'auNoneTruth' : 'auNoneLie')) : t('nobodyVoted'))
     : !my ? t('meNoVote') : r[v.me].ok ? t('meRight') : t(truth ? 'meFooledTruth' : 'meFooledLie');
+  // забавная строка под исход: у каждого своя, внутри партии идут по кругу и при перерисовке не меняется
+  const qk = mine ? (votes.length ? 'au' + (truth ? 'T' : 'L') + (au.fooled ? 'f' : 'n') : '') : my ? (truth ? 'T' : 'L') + (r[v.me].ok ? 'ok' : 'no') : '', ql = qk ? t('quips')[qk] : [];
+  const quip = ql.length ? ql[(hashStr(v.code + v.me) + (v.last ? 97 : (v.round - 1) * v.rn + v.ri)) % ql.length].replace('{n}', a.name) : '';
+  const dp = (v.deep || []).filter(id => v.players.some(p => p.id === id)); // кто просит рассказать подробнее
   const pts = mine ? au.d : my ? r[v.me].d : 0;
   const grp = (ok, title) => { const l = votes.filter(([id]) => !!r[id].ok === ok); return `<div class="grp"><span class="k">${title}</span>${l.length ? `<ul class="strip">${l.map(([id]) => `<li>${face(ok ? 'sly' : 'oh', P(id).color)}<span>${esc(P(id).name)}</span></li>`).join('')}</ul>` : `<p>${t('nobody')}</p>`}</div>`; };
   return `<div class="flood"></div><div class="moment res">${big(truth ? 'oh' : 'sly')}<h1 class="disp word">${t(truth ? 'bigTruth' : 'bigLie')}</h1>
-    <p class="say1">${say}${pts ? ` <b class="disp">+${pts}</b>` : ''}</p>
-    <div class="paper after"><div class="who">${face(truth ? 'ok' : 'sly', a.color)}<div><b class="disp">${esc(a.name)}</b><span>${au.fooled ? t('fooled', au.d) : ''}</span></div></div><div class="qa"><span class="k">${esc(v.q.text)}</span><p class="quote">${esc(v.text)}</p></div>
+    <p class="say1">${say}${pts ? ` <b class="disp">+${pts}</b>` : ''}</p>${quip ? `<p class="quip">${esc(quip)}</p>` : ''}
+    <div class="paper after"><div class="who">${face(truth ? 'ok' : 'sly', a.color)}<div><b class="disp">${esc(a.name)}</b><span>${v.last ? t('lastT') : au.fooled ? t('fooled', au.d) : ''}</span></div></div><div class="qa"><span class="k">${esc(v.q.text)}</span>${v.text ? `<p class="quote">${esc(v.text)}</p>` : ''}</div>
     ${votes.length ? `<div class="grps">${grp(true, t('rightT'))}${grp(false, t('wrongT'))}</div>` : `<p>${t('nobodyVoted')}</p>`}</div></div>
-    ${dock(mine || host ? `<button class="btn main" data-act="next">${v.ri + 1 < v.rn ? t('nextStory') : t('roundRes')}</button>` : `<p>${esc(t('waitNext', a.name))}</p>`)}`;
+    ${dock((dp.length ? `<p class="deepw">${esc(t('deepWho', dp.map(id => P(id).name).join(', ')))}${mine ? `. ${t(truth ? 'deepT' : 'deepL')}` : ''}</p>` : '') + (mine ? '' : dp.includes(v.me) ? `<p class="deepok">${ic('check')}${t('deepOk')}</p>` : `<button class="btn line" data-act="deep">${t('deepB')}</button>`) + (mine || host ? `<button class="btn ${dp.length && !mine ? 'line' : 'main'}" data-act="next">${v.last ? t('toFinal') : v.ri + 1 < v.rn ? t('nextStory') : t('roundRes')}</button>` : `<p>${esc(t('waitNext', a.name))}</p>`))}`;
 }
 
 function board(showDelta) {
@@ -2210,11 +2471,14 @@ function winners() { const ps = ranked(); return ps.filter(p => p.place === 1); 
 function finalView() {
   const v = view, ws = winners(), all = ws.length === v.players.length && ws.length > 1, tie = ws.length > 1, f = v.final;
   const best = f ? [].concat(f.best ?? []).map(i => v.stories[i]).filter(Boolean) : [];
-  return topBar(t('final')) + `<div class="wide fin"><div class="champ"><div class="heads n${Math.min(4, ws.length)}">${ws.slice(0, 4).map(p => face('wow', p.color)).join('')}</div>
-    <p class="disp h3">${all ? t('tieAll') : tie ? t('tieT') : t('winner')}</p><h1 class="disp h1">${all ? '' : esc(ws.map(p => p.name).join(', '))}</h1><p class="lead">${tie ? t('winSubs', ws[0].score) : t('winSub', ws[0].score)}</p></div>
-    ${best.length ? `<section><h2 class="disp h3">${t('mvpWin')}</h2><p class="lead">${t('votesN', f.votes)}</p><div class="stories">${best.map(s => `<div class="st on"><span class="who">${face('wow', s.color)}<b>${esc(s.name)}</b>${roleTag(s.role)}</span><span class="k">${esc(s.q)}</span><span class="tx">${esc(s.text)}</span></div>`).join('')}</div></section>` : ''}
+  const bs = best.filter((s, i) => best.findIndex(x => x.a === s.a) === i), hero = best.length ? bs : v.players.filter(p => p.on), l = f && f.last;
+  // главное на финале лучшая история, а очки внизу
+  return topBar(t('final')) + `<div class="wide fin"><div class="champ"><div class="heads n${Math.min(4, hero.length)}">${hero.slice(0, 4).map(p => face('wow', p.color)).join('')}</div>
+    ${best.length ? `<p class="disp h3">${t('mvpWin')}</p><h1 class="disp h1">${esc(bs.map(s => s.name).join(', '))}</h1><p class="lead">${t('votesN', f.votes)}</p>
+    <div class="stories">${best.map(s => `<div class="st on"><span class="k">${esc(s.q)}</span><span class="tx">${esc(s.text)}</span><span class="who">${roleTag(s.role)}${bs.length > 1 ? `<b>${esc(s.name)}</b>` : ''}</span></div>`).join('')}</div>` : `<h1 class="disp h1">${t('finT')}</h1>`}</div>
+    ${l ? `<section><h2 class="disp h3">${t('lastT')}</h2><div class="stories"><div class="st"><span class="who">${face(l.role === 'truth' ? 'ok' : 'sly', l.color)}<b>${esc(l.name)}</b>${roleTag(l.role)}</span><span class="k">${esc(l.q)}</span>${l.n ? `<span>${t('lastYes', l.yes, l.n)}</span>` : ''}</div></div></section>` : ''}
     ${f && f.awards && f.awards.length ? `<section><h2 class="disp h3">${t('awardsT')}</h2><div class="awards">${f.awards.map(a => { const [name, desc] = t('aw')[a.k]; return `<div class="aw">${face({ detector: 'hm', bluffer: 'sly', honest: 'oh', gullible: 'wow' }[a.k], a.color, 'xl')}<div><b>${esc(name)}</b><span>${esc(a.name)}</span><small>${esc(desc(a.n))}</small></div></div>`; }).join('')}</div></section>` : ''}
-    <section><h2 class="disp h3">${t('score')}</h2>${board(false)}</section></div>` +
+    <section class="mini"><h2 class="disp h4">${t('score')}</h2><p class="lead">${all ? t('tieAll') + ', ' + t('winSubs', ws[0].score) : esc(t('topOne', ws.map(p => p.name).join(', '))) + ', ' + (tie ? t('winSubs', ws[0].score) : t('winSub', ws[0].score))}</p>${board(false)}</section></div>` +
     dock(`<div class="two">${amHost() ? `<button class="btn main" data-act="lobby">${t('again')}</button>` : ''}<button class="btn ${amHost() ? 'line' : 'main'}" data-act="results">${t('results')}</button></div>${amHost() ? '' : `<p>${t('hostRestart')}</p>`}`);
 }
 /* ---- клавиатура телефона ----
@@ -2602,6 +2866,8 @@ const handlers = {
   ownRoom() { ui.invited = false; ui.code = ''; if (!DISCORD) history.replaceState(null, '', location.pathname); if (!lsGet('bs_tut')) ui.tut = 0; render(); },
   more() { if (Date.now() < moreUntil) return; moreUntil = Date.now() + 6000; act({ t: 'more' }); render(); setTimeout(render, 6050); },
   dark(v) { lsSet('bs_dark', v ? '1' : '0'); render(); drawPanel(); },
+  deep() { act({ t: 'deep' }); },
+  lastSkip() { act({ t: 'lastSkip' }); },
   moreTime() { ui.draft = $('#draft')?.value ?? ui.draft; act({ t: 'time' }); },
   flip() { // первое нажатие спрашивает, второе меняет
     ui.draft = $('#draft')?.value ?? ui.draft; clearTimeout(flipT);
@@ -2613,7 +2879,8 @@ const handlers = {
   share() { navigator.share({ title: t('title'), text: t('shareText'), url: inviteLink() }).catch(() => {}); },
   results() {
     const aw = (view.final && view.final.awards || []).map(a => t('aw')[a.k][0] + ': ' + a.name);
-    const txt = [t('title') + ' — ' + t('resultsT'), ...ranked().map(p => (['🥇', '🥈', '🥉'][p.place - 1] || p.place + '.') + ' ' + p.name + ' — ' + p.score), ...(aw.length ? ['', ...aw] : []), '', (RELAY && !LOCAL ? RELAY.page : location.origin + location.pathname)].join('\n');
+    const f = view.final || {}, bs = [...new Set([].concat(f.best ?? []).map(i => view.stories[i]).filter(Boolean).map(s => s.name))];
+    const txt = [t('title') + ' — ' + t('resultsT'), ...(bs.length ? [t('mvpWin') + ': ' + bs.join(', '), ''] : []), ...ranked().map(p => (['🥇', '🥈', '🥉'][p.place - 1] || p.place + '.') + ' ' + p.name + ' — ' + p.score), ...(aw.length ? ['', ...aw] : []), '', (RELAY && !LOCAL ? RELAY.page : location.origin + location.pathname)].join('\n');
     navigator.clipboard?.writeText(txt).then(() => toast(t('resultsOk')), () => toast(t('failed')));
   },
 
@@ -2648,7 +2915,7 @@ document.addEventListener('click', e => {
   e.preventDefault();
   const a = b.dataset.act;
   snd.prime();
-  if (a === 'vote') snd.play(b.dataset.v === 'truth' ? 'voteTruth' : 'voteLie'); else if (!['react', 'snd', 'send', 'stay', 'more', 'poke'].includes(a)) snd.play('click');
+  if (a === 'vote') snd.play(b.dataset.v === 'truth' ? 'voteTruth' : 'voteLie'); else if (!['react', 'snd', 'send', 'stay', 'more', 'deep', 'poke'].includes(a)) snd.play('click');
   handlers[a]?.(b.dataset.v, b);
 });
 document.addEventListener('input', e => {
