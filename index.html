@@ -104,7 +104,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .form{display:grid;gap:16px}
 .codein{display:flex;gap:10px}.codein input{flex:1;text-align:center;font-size:21px;letter-spacing:.16em;text-transform:uppercase;padding-inline:8px}.codein .btn{width:auto;flex:none}
 .rules{padding:34px 0 0;display:grid;gap:16px}
-.how{display:grid;gap:14px}.how li{display:flex;gap:14px;align-items:center}.how .face{width:52px;height:52px}.how b{display:block;font-weight:800}.how span{color:var(--soft);font-size:16px;display:block;line-height:1.35}
+.how{display:grid;gap:14px}.how li{display:flex;gap:12px;align-items:flex-start}.howc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.howc .card{padding:13px 15px 14px;align-content:start}.howc .card b{font-size:clamp(20px,5.6vw,26px)}.howc .card p{font-size:14.5px;line-height:1.3;font-weight:600}.rules .howc{max-width:520px}.tut .btn.main{position:sticky;bottom:0;box-shadow:0 10px 0 8px var(--paper)}@media(max-width:480px){.sheet.tut{padding:18px;gap:12px;border-radius:24px}.tut .how{gap:10px}.tut .how div span{font-size:15px;line-height:1.3}.tut .howc .card{padding:11px 13px}.tut .howc .card p{font-size:14px;line-height:1.25}.tut .tip{font-size:14px;line-height:1.35}}.how .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--btn);color:var(--btnfg);display:grid;place-items:center;font-size:16px;line-height:1}.how b{display:block;font-weight:800}.how div span{color:var(--soft);font-size:16px;display:block;line-height:1.35}
 .mid{flex:1;display:grid;gap:18px;align-content:center;justify-items:center;text-align:center;max-width:460px;width:100%;margin:0 auto;padding-bottom:40px}
 .dots{display:grid;gap:8px;margin-top:10px}.dots li{padding-left:20px;position:relative}.dots li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:50%;background:currentColor}
 /* комната */
@@ -898,11 +898,12 @@ const T = {
     title: 'Да Ладно?!', logo: 'Да Ладно?!', tagline: 'Правда или враньё?',
     pitch: 'Один рассказывает историю, остальные решают: было или не было.',
     howT: 'Как играть',
+    howTruth: 'Расскажи, что было на самом деле', howLie: 'Придумай так, чтобы поверили',
     how: [
-      ['Тайная карта', 'Правда или враньё. Её видишь только ты.'],
-      ['Короткая история', 'По карте: из жизни или из головы.'],
-      ['Рассказ вслух', 'Друзья задают вопросы и голосуют.'],
-      ['Вскрытие', 'За верную догадку +1. Автору +1 за каждого, кто ошибся.'],
+      ['Тебе выпадает карта', 'Её видишь только ты.'],
+      ['Тебе дают тему', 'Напиши на неё короткую историю или наговори голосом.'],
+      ['Рассказываешь друзьям вслух', 'Они задают вопросы и угадывают, правда это или враньё.'],
+      ['Карту вскрывают', 'Кто угадал, получает очко. Автору очко за каждого, кто ошибся: поверил вранью или не поверил правде.'],
     ],
     voiceTip: 'Нужен голос: созвон, Discord или одна комната. Лучше всего играть от 3 человек.',
     gotIt: 'Понятно',
@@ -991,11 +992,12 @@ const T = {
     title: 'O RLY?!', logo: 'O RLY?!', tagline: 'True story or bluff?',
     pitch: 'One player tells a story. Everyone else decides if it really happened.',
     howT: 'How to play',
+    howTruth: 'Tell what really happened', howLie: 'Make it up so they believe it',
     how: [
-      ['Secret card', 'Truth or lie. Only you can see it.'],
-      ['Short story', 'Follow the card: real life or pure fiction.'],
-      ['Tell it out loud', 'Friends ask questions and vote.'],
-      ['The reveal', 'A right guess is +1. The author gets +1 for everyone who was wrong.'],
+      ['You get a card', 'Only you can see it.'],
+      ['You get a topic', 'Type a short story about it or say it with your voice.'],
+      ['You tell it to your friends out loud', 'They ask questions and guess whether it is the truth or a lie.'],
+      ['The card is revealed', 'A right guess earns a point. The author gets a point for everyone who was wrong: believed a lie or doubted the truth.'],
     ],
     voiceTip: 'You need voice: a call, Discord or the same room. Best with 3 or more players.',
     gotIt: 'Got it',
@@ -2294,10 +2296,10 @@ function fbView() {
 const ask = (text, run, yes) => { ui.panel = { text, run, yes }; drawPanel(); };
 for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { if (ui.panel === 'settings') drawPanel(); });
 
-// правила целиком: четыре шага, у каждого своё лицо
-const howList = () => `<ol class="how">${t('how').map(([h, p], i) => `<li>${face(['hm', 'wr', 'ha', 'oh'][i], ['#ff8a1f', '#56ccf2', '#ff8ac4', '#2fbf71'][i])}<div><b>${h}</b><span>${p}</span></div></li>`).join('')}</ol>`;
+// правила целиком: сначала две карты, как они выглядят в игре, потом четыре шага по порядку
+const howList = () => `<div class="howc">${['truth', 'lie'].map(k => `<div class="card ${k}"><b class="disp">${roleWord(k)}</b><p>${t(k === 'truth' ? 'howTruth' : 'howLie')}</p></div>`).join('')}</div><ol class="how">${t('how').map(([h, p], i) => `<li><span class="num disp" aria-hidden="true">${i + 1}</span><div><b>${h}</b><span>${p}</span></div></li>`).join('')}</ol>`;
 function tutView() {
-  return `<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('howT')}"><h2 class="disp h3">${t('howT')}</h2>${howList()}<p class="tip">${t('voiceTip')}</p><button class="btn main" data-act="tutSkip">${t('gotIt')}</button></div></div>`;
+  return `<div class="ov"><div class="sheet tut" role="dialog" aria-modal="true" aria-label="${t('howT')}"><h2 class="disp h3">${t('howT')}</h2>${howList()}<p class="tip">${t('voiceTip')}</p><button class="btn main" data-act="tutSkip">${t('gotIt')}</button></div></div>`;
 }
 
 function failedView() {
