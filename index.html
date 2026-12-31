@@ -239,6 +239,14 @@ section .stories,.champ .stories{margin-top:14px}.champ .stories{width:100%;max-
 #toast{position:fixed;left:50%;top:calc(14px + var(--vt,0px));transform:translate(-50%,-20px);background:#17120b;color:#fff;padding:13px 20px;border-radius:16px;font-weight:700;z-index:60;opacity:0;transition:.2s;pointer-events:none;width:max-content;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .night #toast,.night .say,[data-tone=dark] .say,[data-tone=dark] #toast{background:#fff;color:#17120b}
+/* новый год */
+#snow{display:none}
+.winter #snow{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;opacity:.9}
+.winter[data-tone=dark] #snow,.winter.night #snow{opacity:.35}
+#snow i{position:absolute;top:0;display:block;animation:snow linear infinite}#snow .dot{background:#fff;border-radius:50%}#snow svg{display:block;width:100%;height:100%}
+@keyframes snow{from{transform:translate3d(0,-40px,0)}50%{transform:translate3d(var(--dx),50vh,0) rotate(calc(var(--rt)/2))}to{transform:translate3d(0,calc(100vh + 20px),0) rotate(var(--rt))}}
+.calm #snow,.kbo #snow{display:none}
+.winter .home .hero{padding-top:6px}
 .calm *,.calm *::before{animation:none!important;transition:none!important}.calm .fly{display:none}
 @media(max-width:430px){.more2{display:none}}
 @media(max-height:620px) and (max-width:700px){.vbtn{min-height:60px}.btn.main{min-height:54px}}
@@ -261,6 +269,7 @@ section .stories,.champ .stories{margin-top:14px}.champ .stories{width:100%;max-
 </head>
 
 <body>
+<div id="snow" aria-hidden="true"></div>
 <div id="app"></div>
 <div id="fx"></div>
 <div id="panel"></div>
@@ -1125,8 +1134,10 @@ const ui = {
   tut: lsGet('bs_tut') || QS.has('room') ? -1 : 0, // кого позвали по ссылке, сначала входит, а правила видит уже в комнате
   panel: null, // null | 'settings' | { text, yes, run }
 };
+// Новогоднее оформление: до 31 января 2027 включительно по часам игрока, потом исчезает само, ничего убирать не надо
+const WINTER = Date.now() < +new Date(2027, 1, 1);
 const calm = () => lsGet('bs_calm') === '1' || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-const VERSION = '2026.12.29';
+const VERSION = '2026.12.31';
 // игра живёт на этих адресах. На любом другом это чужая копия: показываем ссылку на настоящую игру, а сервер такой странице откажет сам.
 // Подключишь свой домен: впиши его в HOSTS
 const HOSTS = [RELAY_HOST, 'o-rly.pavel-karp2011.workers.dev', 'mess021.github.io', 'localhost', '127.0.0.1', ''];
@@ -1959,7 +1970,20 @@ const mouthSvg = m => ({
 // маленькое лицо в круге: игроки и реакции
 const face = (mood, color, cls = '') => `<svg class="face ${cls}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="${color}" stroke="var(--ink)" stroke-width="5"/>${eyesSvg(mood, 34, 66, 50, 12, 14, 4, 6, color)}<g fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${mouthSvg((MOODS[mood] || MOODS.ok)[2])}</g></svg>`;
 // большое лицо: им становится весь экран, рот — это сама надпись под ним
-const big = (mood, cls = '') => `<svg class="big ${mood} ${cls}" viewBox="0 0 300 172" aria-hidden="true">${eyesSvg(mood, 82, 218, 110, 50, 55, 8, 19, 'var(--lid)')}</svg>`;
+const big = (mood, cls = '') => `<svg class="big ${mood} ${cls}" viewBox="0 ${cls === 'xmas' ? '-64 300 236' : '0 300 172'}" aria-hidden="true">${eyesSvg(mood, 82, 218, 110, 50, 55, 8, 19, 'var(--lid)')}${cls === 'xmas' ? HAT : ''}</svg>`;
+
+// колпак сидит на глазу под прищуренной бровью
+const HAT = '<svg overflow="visible" stroke="#17120b" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M34 34Q46 -36 112 -46Q92 -30 96 -14Q116 -2 124 18Z" fill="#d81e3c"/><rect x="20" y="16" width="118" height="30" rx="15" fill="#fff" transform="rotate(-6 79 31)"/><circle cx="116" cy="-44" r="15" fill="#fff"/></svg>';
+function snowfall() {
+  const el = $('#snow'); if (!WINTER || !el) return;
+  document.documentElement.classList.add('winter');
+  const n = Math.min(innerWidth, screen_.width || innerWidth) < 700 ? 16 : 28, star = '<svg viewBox="0 0 24 24"><path d="M12 2.500v19M3.800 7.250l16.400 9.500M20.200 7.250l-16.400 9.500M9.300 4.400L12 7l2.700-2.600M9.300 19.600L12 17l2.700 2.600" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // место, размер и скорость у каждой снежинки свои, но без случайности: снег ложится ровно и не сбивается в кучу
+  el.innerHTML = Array.from({ length: n }, (_, i) => {
+    const r = k => ((i + 1) * k) % 1, big = i % 3 === 0, s = big ? 18 + 12 * r(.37) : 6 + 6 * r(.71), d = 13 + 10 * r(.53) - (big ? 2 : 0);
+    return `<i class="${big ? '' : 'dot'}" style="left:${((i + .5) / n * 100 + 5 * r(.29) - 2.5).toFixed(1)}%;width:${s.toFixed(0)}px;height:${s.toFixed(0)}px;--dx:${(60 * r(.83) - 30).toFixed(0)}px;--rt:${big ? 200 : 0}deg;animation-duration:${d.toFixed(1)}s;animation-delay:-${(d * r(.618)).toFixed(1)}s">${big ? star : ''}</i>`;
+  }).join('');
+}
 
 const IC = {
   gear: '<path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.8"/><circle cx="9" cy="17" r="2.8"/>',
@@ -2315,7 +2339,7 @@ function homeView() {
   try { const s = savedRoom(); if (s && Date.now() - s.at < 3 * 3600e3 && (s.S.phase !== 'lobby' || s.S.order.length > 1)) saved = s; } catch (e) {}
   const inv = ui.invited && ui.code;
   const name = `<label class="fld"><span>${t('yourName')}</span><input id="name" data-bind="name" maxlength="16" placeholder="${t('namePh')}" value="${esc(ui.name)}" autocomplete="nickname"></label>`;
-  return `${langSw()}<div class="cols"><div class="hero">${big('hm')}<h1 class="disp logo">${t('logo')}</h1><p class="disp sub">${t('tagline')}</p><p class="pitch">${t('pitch')}</p></div>
+  return `${langSw()}<div class="cols"><div class="hero">${big('hm', WINTER ? 'xmas' : '')}<h1 class="disp logo">${t('logo')}</h1><p class="disp sub">${t('tagline')}</p><p class="pitch">${t('pitch')}</p></div>
   <div class="paper form">${inv
     ? `<h2 class="disp h3">${esc(t('invitedTo', ui.code))}</h2>${name}<button class="btn main" data-act="join">${t('joinRoom')}</button><button class="btn text" data-act="ownRoom">${t('ownRoom')}</button>`
     : `${saved ? `<button class="btn line" data-act="restore">${esc(t('restore', saved.S.code))}</button>` : ''}${name}<button class="btn main" data-act="create">${t('create')}</button>
@@ -2937,6 +2961,7 @@ document.addEventListener('keydown', e => {
 });
 
 // обновил страницу посреди игры — заходим обратно сами
+snowfall();
 drawPanel();
 if (!GENUINE) $('#app').innerHTML = `<div class="mid">${big('hm')}<h1 class="disp h2">${t('copyT')}</h1><p>${t('copyP')}</p><a class="btn main" href="https://${RELAY_HOST}/">${t('copyB')}</a></div>`;
 else if (QS.has('voice') && !ui.code) { ui.tryVoice = true; ui.tut = -1; hostCreate(null); }
