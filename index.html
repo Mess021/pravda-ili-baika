@@ -247,6 +247,13 @@ section .stories,.champ .stories{margin-top:14px}.champ .stories{width:100%;max-
 @keyframes snow{from{transform:translate3d(0,-40px,0)}50%{transform:translate3d(var(--dx),50vh,0) rotate(calc(var(--rt)/2))}to{transform:translate3d(0,calc(100vh + 20px),0) rotate(var(--rt))}}
 .calm #snow,.kbo #snow{display:none}
 .winter .home .hero{padding-top:6px}
+/* автор исправил карту */
+.fixb{justify-self:center;width:auto;font-size:15px}
+.fixed{position:fixed;inset:0;z-index:55;overflow:auto;display:grid;gap:12px;align-content:safe center;justify-items:center;text-align:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));color:#fff;--brow:#fff;--lid:#ffc917;--soft:#ffffffe0;--btn:#fff;--btnfg:#17120b;animation:fixin .5s cubic-bezier(.3,1.4,.5,1)}
+.fixed.truth{background:var(--truth)}.fixed.lie{background:var(--lie)}.fixed .big{width:min(52vw,230px)}.fixed .who{display:flex;align-items:center;gap:10px;font-size:19px}.fixed .who .face{width:40px;height:40px}.fixed .word{margin:0;font-size:clamp(38px,11vw,80px)}.fixed .btn{max-width:360px;margin-top:8px}
+@keyframes fixin{from{transform:translateY(-100%)}}
+@media(max-height:360px){.fixed>svg.big,.fixed>.big{display:none}}
+@media(max-height:560px){.fixed{gap:6px}.fixed .big{width:110px}.fixed .word{font-size:34px}}
 .calm *,.calm *::before{animation:none!important;transition:none!important}.calm .fly{display:none}
 @media(max-width:430px){.more2{display:none}}
 @media(max-height:620px) and (max-width:700px){.vbtn{min-height:60px}.btn.main{min-height:54px}}
@@ -273,6 +280,7 @@ section .stories,.champ .stories{margin-top:14px}.champ .stories{width:100%;max-
 <div id="app"></div>
 <div id="fx"></div>
 <div id="panel"></div>
+<div id="fix"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 /* =====================================================================
@@ -943,6 +951,7 @@ const T = {
     topicL: 'Тема', customTag: 'Своя тема',
     secret: 'Твоя тайная карта', TRUTH: 'Правда', LIE: 'Враньё', bigTruth: 'Это правда!', bigLie: 'Это ложь!',
     flipB: 'Поменять карту на враньё', flipN: 'Раз за игру, другие не узнают', flipSure: 'Пока правда. Нажми ещё раз', flipOk: 'Теперь у тебя враньё, придумывай',
+    fixNearL: 'Ошибка! У меня было враньё', fixNearT: 'Ошибка! У меня была правда', fixFarL: 'Ошибка! В моей истории было враньё', fixFarT: 'Ошибка! В моей истории была правда', fixSure: 'Точно? Очки пересчитаем, тебе за историю 0', fixSureL: 'Точно? Ответ поменяется у всех', fixT: 'Ой, всё поменялось!', fixWas: 'Вышла ошибка. На самом деле это', fixUp: 'Тебе +1 очко', fixDown: 'У тебя минус 1 очко', fixSame: 'Твои очки те же', fixMine: 'За эту историю у тебя 0 очков', fixLast: 'Счёт прежний, тут без очков', fixTag: 'карта исправлена', fixOk: 'Понятно',
     timeB: 'Ещё 30 с', timeAsk: 'Попросить ещё 30 секунд для всех', timeMine: 'Добавили всем 30 секунд', timeOf: n => `${n} просит время: всем ещё 30 секунд`,
     truthEasy: 'Ответь честно и добавь деталь, в которую трудно поверить.', lieEasy: 'Придумай ответ, в который поверят. Продумай детали: будут вопросы.',
     truthHint: 'Вспомни случай из своей жизни. Чем невероятнее, тем лучше.', lieHint: 'Придумай случай, в который поверят. Продумай детали: будут вопросы.',
@@ -1036,6 +1045,7 @@ const T = {
     topicL: 'Topic', customTag: 'Your own topic',
     secret: 'Your secret card', TRUTH: 'Truth', LIE: 'Lie', bigTruth: 'It’s true!', bigLie: 'It’s a lie!',
     flipB: 'Swap the card for a lie', flipN: 'Once a game, nobody will know', flipSure: 'Still the truth. Tap again', flipOk: 'It is a lie now, make something up',
+    fixNearL: 'Oops! Mine was a lie', fixNearT: 'Oops! Mine was the truth', fixFarL: 'Oops! My story was a lie', fixFarT: 'Oops! My story was the truth', fixSure: 'Sure? Points get recounted, you get 0 for it', fixSureL: 'Sure? The answer changes for everyone', fixT: 'Whoa, it all changed!', fixWas: 'There was a mix-up. It was actually', fixUp: 'You get +1 point', fixDown: 'You lose 1 point', fixSame: 'Your points stay the same', fixMine: 'You get 0 points for this story', fixLast: 'No points here, the score stays', fixTag: 'card corrected', fixOk: 'Got it',
     timeB: '30 s more', timeAsk: 'Ask for 30 more seconds for everyone', timeMine: 'Everyone gets 30 more seconds', timeOf: n => `${n} asked for time: 30 more seconds for everyone`,
     truthEasy: 'Answer honestly and add a detail that is hard to believe.', lieEasy: 'Make up an answer people will believe. Think of details: they will ask.',
     truthHint: 'Remember something that really happened to you. The wilder, the better.', lieHint: 'Make up something people will believe. Think of details: they will ask.',
@@ -1275,8 +1285,9 @@ function viewFor(id) {
     Object.assign(v, { q: topicOf(a), missed: S.missed, ri: S.ri, rn: S.revealOrder.length, author: a, text: S.answers[a], resolved: S.resolved, voted: Object.keys(S.votes), myVote: S.votes[id] || null });
     if (S.last) v.last = S.last.tie ? 'tie' : 'top';
     if (id === a) { v.myRole = S.roles[a]; if (S.last) v.canFlip = canFlip(a); }
-    if (S.resolved) { v.role = S.roles[a]; v.votes = S.votes; v.result = S.lastResult; v.revealAt = S.revealAt; v.deep = Object.keys(S.deep || {}).filter(x => S.players[x]); }
+    if (S.resolved) { v.role = S.roles[a]; v.fixed = !!(S.last ? S.last.fix : (storyNow(a) || {}).fixed); v.votes = S.votes; v.result = S.lastResult; v.revealAt = S.revealAt; v.deep = Object.keys(S.deep || {}).filter(x => S.players[x]); }
   }
+  if (canFix(id)) v.canFix = S.last ? S.roles[id] : storyNow(id).role; // видит только сам автор
   if (S.phase === 'mvp' || S.phase === 'final') {
     v.stories = S.stories; v.mvpVoted = Object.keys(S.mvp); v.myMvp = S.mvp[id] ?? null; v.final = S.final;
   }
@@ -1359,6 +1370,24 @@ const EXTRA = 30000, extraN = s => Object.keys(s.extra || {}).length; // про�
 // «последнее слово» идёт как обычное вскрытие одной истории, но с S.last: без очков и без записи в истории вечера
 const lastOpen = id => !!S.last && S.phase === 'reveal' && !S.resolved && S.revealOrder[S.ri] === id && !S.last.flip && !Object.keys(S.votes).length;
 const canFlip = id => S.roles[id] === 'truth' && (lastOpen(id) || S.phase === 'writing' && S.tellers.includes(id) && !S.answers[id] && !(S.flips || {})[id]);
+// исправить свою карту можно раз за историю: на экране ответа, потом в итогах раунда или при выборе лучшей истории
+const storyNow = id => S.stories.find(s => s.a === id && s.round === S.round);
+const canFix = id => S.phase === 'reveal' ? !!S.resolved && S.revealOrder[S.ri] === id && !(S.last ? S.last.fix : (storyNow(id) || { fixed: 1 }).fixed) : ['scores', 'mvp'].includes(S.phase) && !!storyNow(id) && !storyNow(id).fixed;
+function fixCard(id) {
+  const st = S.last ? null : storyNow(id), was = st ? st.role : S.roles[id], role = was === 'truth' ? 'lie' : 'truth', votes = st ? st.votes : S.votes;
+  const res = {}, up = [], down = []; let fooled = 0;
+  for (const [vid, v] of Object.entries(votes)) {
+    const ok = v.g === role; if (!ok) fooled++;
+    res[vid] = { ok, d: ok && st ? 1 : 0 };
+    if (st && S.players[vid]) { S.players[vid].score += ok ? 1 : -1; S.players[vid].delta += ok ? 1 : -1; (ok ? up : down).push(vid); } // голос либо угадал, либо нет: у каждого очко меняется
+  }
+  res[id] = { d: 0, fooled, author: true };
+  if (st) { S.players[id].score -= st.fooled; S.players[id].delta -= st.fooled; st.role = role; st.fooled = fooled; st.fixed = 1; }
+  else { S.last = { ...S.last, fix: 1 }; const l = S.final.last; l.role = role; l.yes = role === 'lie' ? fooled : l.n - fooled; }
+  if (S.phase === 'reveal') { S.roles[id] = role; S.lastResult = res; }
+  const e = ((S.cards || {})[id] || []).find(x => x.r === S.round); if (e && st) e.fix = 1;
+  sendAll({ t: 'fixed', a: id, name: S.players[id].name, color: S.players[id].color, role, up, down, last: !st });
+}
 const topicOf = id => S.qs[id] || S.q; // у рассказчика может быть своя тема, если он сменил общую
 function beginStory() { S.deep = {}; S.votes = {}; S.resolved = false; S.lastResult = null; S.deadline = 0; }
 
@@ -1414,8 +1443,8 @@ function computeAwards() {
   for (const st of S.stories) {
     for (const [vid, v] of Object.entries(st.votes || {})) {
       if (v.g === st.role) add('detector', vid);
-      else if (st.role === 'lie') { add('bluffer', st.a); add('gullible', vid); }
-      else add('honest', st.a);
+      else if (st.role === 'lie') { if (!st.fixed) add('bluffer', st.a); add('gullible', vid); }
+      else if (!st.fixed) add('honest', st.a);
     }
   }
   const out = [];
@@ -1493,6 +1522,10 @@ function onMsg(from, m) {
       break;
     case 'nextRound':
       if (host && S.phase === 'scores') startRound();
+      break;
+    case 'fix': // автор признаётся, что рассказывал под другую карту
+      if (!canFix(from) || S.phase === 'reveal' && Date.now() < S.revealAt) return;
+      fixCard(from);
       break;
     case 'mvp': {
       const i = parseInt(m.i);
@@ -1907,6 +1940,14 @@ function tidy(s) {
   s.myRole = card(s.myRole); s.role = card(s.role);
   return s;
 }
+let fixShut = 0;
+function showFixed(m) {
+  if (!['truth', 'lie'].includes(m.role) || !view) return;
+  const me_ = view.me, has = l => Array.isArray(l) && l.includes(me_), color = /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#9aa3b8';
+  const mine = m.last ? 'fixLast' : m.a === me_ ? 'fixMine' : has(m.up) ? 'fixUp' : has(m.down) ? 'fixDown' : 'fixSame';
+  $('#fix').innerHTML = `<div class="fixed ${m.role}" role="alert" data-act="fixOk">${big('oh')}<h1 class="disp h1">${t('fixT')}</h1><p class="who">${face('oh', color)}<b>${esc(String(m.name || '').slice(0, 20))}</b></p><p>${t('fixWas')}</p><b class="disp word">${t(m.role === 'lie' ? 'LIE' : 'TRUTH')}</b><p class="say1">${t(mine)}</p><button class="btn main" data-act="fixOk">${t('fixOk')}</button></div>`;
+  snd.play(m.role); clearTimeout(fixShut); fixShut = setTimeout(() => handlers.fixOk(), 7000);
+}
 function handleFromHost(m) {
   if (!m) return;
   if (m.t === 'state') {
@@ -1922,6 +1963,7 @@ function handleFromHost(m) {
   } else if (m.t === 'you') { me.id = m.id; ssSet('bs_id', me.id); }
   else if (m.t === 'fx') { showFx(m.e, m.name); snd.play('pop'); }
   else if (m.t === 'more') { showMore(m); snd.play('more'); }
+  else if (m.t === 'fixed') showFixed(m);
   else if (m.t === 'toastk') toast(t(m.k));
   else if (m.t === 'time') toast(m.id === (view && view.me) ? t('timeMine') : t('timeOf', String(m.name || '').slice(0, 20)));
   else if (m.t === 'kicked') { try { sessionStorage.removeItem(AS + 'bs_joined'); } catch (e) {} toast(t('kicked')); leaveNet(); screen = 'home'; view = null; render(); }
@@ -2307,7 +2349,7 @@ function drawPanel() {
    Уходит на сервер игры (/feedback), прочитать его может только автор на странице /inbox.
    Имена и истории не прикладываем, технические данные показываем игроку целиком. */
 const fb = { kind: 'bug', state: '' };
-const cardLog = () => !isHost || !S || ui.tryVoice || S.phase === 'writing' || S.phase === 'reveal' && !S.last ? '' : ((S.cards || {})[me.id] || []).map(e => e.r + ':' + e.was + (e.seen === e.was ? '' : '!' + e.seen) + (e.flip ? '+flip' : '') + '=' + ((S.stories.find(s => s.a === me.id && s.round === e.r) || {}).role || '-')).join(' ');
+const cardLog = () => !isHost || !S || ui.tryVoice || S.phase === 'writing' || S.phase === 'reveal' && !S.last ? '' : ((S.cards || {})[me.id] || []).map(e => e.r + ':' + e.was + (e.seen === e.was ? '' : '!' + e.seen) + (e.flip ? '+flip' : '') + (e.fix ? '+fix' : '') + '=' + ((S.stories.find(s => s.a === me.id && s.round === e.r) || {}).role || '-')).join(' ');
 function fbInfo() {
   const ua = navigator.userAgent, v = re => (ua.match(re) || [])[1];
   const br = [['Edge', /Edg\/(\d+)/], ['Opera', /OPR\/(\d+)/], ['Yandex', /YaBrowser\/(\d+)/], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+).*Safari/]].find(x => v(x[1]));
@@ -2463,23 +2505,25 @@ function revealView() {
   return `${bar}<div class="play"><main>${main}${dock(d)}</main>${side()}</div>`;
 }
 
+const fixKey = () => [view.code, view.round, view.phase, view.last].join();
+const fixBtn = far => !view.canFix ? '' : ui.fixQ === fixKey() ? `<button class="btn line sm fixb" data-act="fix">${t(view.last ? 'fixSureL' : 'fixSure')}</button>` : `<button class="btn text sm fixb" data-act="fix">${t((far ? 'fixFar' : 'fixNear') + (view.canFix === 'truth' ? 'L' : 'T'))}</button>`;
 // ответ: весь экран заливает цвет карты, глаза показывают, что произошло
 function resultView() {
   const v = view, a = P(v.author), mine = v.author === v.me, host = amHost(), truth = v.role === 'truth', r = v.result, au = r[v.author], my = v.votes[v.me];
   const votes = Object.entries(v.votes).filter(([id]) => v.players.some(p => p.id === id));
-  const say = mine ? (votes.length ? (au.fooled ? t(truth ? 'auFooledTruth' : 'auFooledLie', au.fooled) : t(truth ? 'auNoneTruth' : 'auNoneLie')) : t('nobodyVoted'))
+  const say = mine && v.fixed ? t(v.last ? 'fixLast' : 'fixMine') : mine ? (votes.length ? (au.fooled ? t(truth ? 'auFooledTruth' : 'auFooledLie', au.fooled) : t(truth ? 'auNoneTruth' : 'auNoneLie')) : t('nobodyVoted'))
     : !my ? t('meNoVote') : r[v.me].ok ? t('meRight') : t(truth ? 'meFooledTruth' : 'meFooledLie');
   // забавная строка под исход: у каждого своя, внутри партии идут по кругу и при перерисовке не меняется
-  const qk = mine ? (votes.length ? 'au' + (truth ? 'T' : 'L') + (au.fooled ? 'f' : 'n') : '') : my ? (truth ? 'T' : 'L') + (r[v.me].ok ? 'ok' : 'no') : '', ql = qk ? t('quips')[qk] : [];
+  const qk = mine && v.fixed ? '' : mine ? (votes.length ? 'au' + (truth ? 'T' : 'L') + (au.fooled ? 'f' : 'n') : '') : my ? (truth ? 'T' : 'L') + (r[v.me].ok ? 'ok' : 'no') : '', ql = qk ? t('quips')[qk] : [];
   const quip = ql.length ? ql[(hashStr(v.code + v.me) + (v.last ? 97 : (v.round - 1) * v.rn + v.ri)) % ql.length].replace('{n}', a.name) : '';
   const dp = (v.deep || []).filter(id => v.players.some(p => p.id === id)); // кто просит рассказать подробнее
   const pts = mine ? au.d : my ? r[v.me].d : 0;
   const grp = (ok, title) => { const l = votes.filter(([id]) => !!r[id].ok === ok); return `<div class="grp"><span class="k">${title}</span>${l.length ? `<ul class="strip">${l.map(([id]) => `<li>${face(ok ? 'sly' : 'oh', P(id).color)}<span>${esc(P(id).name)}</span></li>`).join('')}</ul>` : `<p>${t('nobody')}</p>`}</div>`; };
   return `<div class="flood"></div><div class="moment res">${big(truth ? 'oh' : 'sly')}<h1 class="disp word">${t(truth ? 'bigTruth' : 'bigLie')}</h1>
     <p class="say1">${say}${pts ? ` <b class="disp">+${pts}</b>` : ''}</p>${quip ? `<p class="quip">${esc(quip)}</p>` : ''}
-    <div class="paper after"><div class="who">${face(truth ? 'ok' : 'sly', a.color)}<div><b class="disp">${esc(a.name)}</b><span>${v.last ? t('lastT') : au.fooled ? t('fooled', au.d) : ''}</span></div></div><div class="qa"><span class="k">${esc(v.q.text)}</span>${v.text ? `<p class="quote">${esc(v.text)}</p>` : ''}</div>
+    <div class="paper after"><div class="who">${face(truth ? 'ok' : 'sly', a.color)}<div><b class="disp">${esc(a.name)}</b><span>${v.fixed ? t('fixTag') : v.last ? t('lastT') : au.fooled ? t('fooled', au.d) : ''}</span></div></div><div class="qa"><span class="k">${esc(v.q.text)}</span>${v.text ? `<p class="quote">${esc(v.text)}</p>` : ''}</div>
     ${votes.length ? `<div class="grps">${grp(true, t('rightT'))}${grp(false, t('wrongT'))}</div>` : `<p>${t('nobodyVoted')}</p>`}</div></div>
-    ${dock((dp.length ? `<p class="deepw">${esc(t('deepWho', dp.map(id => P(id).name).join(', ')))}${mine ? `. ${t(truth ? 'deepT' : 'deepL')}` : ''}</p>` : '') + (mine ? '' : dp.includes(v.me) ? `<p class="deepok">${ic('check')}${t('deepOk')}</p>` : `<button class="btn line" data-act="deep">${t('deepB')}</button>`) + (mine || host ? `<button class="btn ${dp.length && !mine ? 'line' : 'main'}" data-act="next">${v.last ? t('toFinal') : v.ri + 1 < v.rn ? t('nextStory') : t('roundRes')}</button>` : `<p>${esc(t('waitNext', a.name))}</p>`))}`;
+    ${dock((dp.length ? `<p class="deepw">${esc(t('deepWho', dp.map(id => P(id).name).join(', ')))}${mine ? `. ${t(truth ? 'deepT' : 'deepL')}` : ''}</p>` : '') + (mine ? '' : dp.includes(v.me) ? `<p class="deepok">${ic('check')}${t('deepOk')}</p>` : `<button class="btn line" data-act="deep">${t('deepB')}</button>`) + (mine || host ? `<button class="btn ${dp.length && !mine ? 'line' : 'main'}" data-act="next">${v.last ? t('toFinal') : v.ri + 1 < v.rn ? t('nextStory') : t('roundRes')}</button>` : `<p>${esc(t('waitNext', a.name))}</p>`) + (mine ? fixBtn() : ''))}`;
 }
 
 function board(showDelta) {
@@ -2490,7 +2534,7 @@ function board(showDelta) {
 function scoresView() {
   const v = view, last = v.round + 1 === v.settings.rounds;
   return topBar(t('scoreAfter', v.round, v.settings.rounds)) + `<div class="narrow"><h1 class="disp h1">${t('score')}</h1>${board(true)}</div>` +
-    dock((last ? `<p>${t('lastRound')}</p>` : '') + (amHost() ? `<button class="btn main" data-act="nextRound">${t('nextRound', v.round + 1)}</button>` : `<p>${t('waitRound')}</p>`));
+    dock((last ? `<p>${t('lastRound')}</p>` : '') + (amHost() ? `<button class="btn main" data-act="nextRound">${t('nextRound', v.round + 1)}</button>` : `<p>${t('waitRound')}</p>`) + fixBtn(1));
 }
 
 function mvpView() {
@@ -2498,7 +2542,7 @@ function mvpView() {
   return topBar(t('final')) + `<div class="wide"><h1 class="disp h1">${t('mvpT')}</h1><p class="lead">${any ? t('mvpH') : t('mvpNoOther')}</p>
     <div class="stories">${v.stories.map((s, i) => { const mine = s.a === v.me, on = v.myMvp === i;
       return `<button class="st${on ? ' on' : ''}" ${mine ? 'disabled' : `data-act="mvp" data-v="${i}"`} aria-pressed="${on}"><span class="who">${face(on ? 'wow' : 'ok', s.color)}<b>${esc(s.name)}</b>${roleTag(s.role)}</span><span class="k">${esc(s.q)}</span><span class="tx">${esc(s.text)}</span></button>`; }).join('')}</div></div>` +
-    dock(`<p>${t('voted', got, others.length)}${v.myMvp !== null ? '. ' + t('mvpWait') : ''}</p>${amHost() ? `<button class="btn ${got >= others.length || v.myMvp !== null || !any ? 'main' : 'line'}" data-act="finish">${t('finish')}</button>` : ''}`);
+    dock(`<p>${t('voted', got, others.length)}${v.myMvp !== null ? '. ' + t('mvpWait') : ''}</p>${amHost() ? `<button class="btn ${got >= others.length || v.myMvp !== null || !any ? 'main' : 'line'}" data-act="finish">${t('finish')}</button>` : ''}${fixBtn(1)}`);
 }
 
 function winners() { const ps = ranked(); return ps.filter(p => p.place === 1); }
@@ -2549,7 +2593,7 @@ document.addEventListener('focusin', () => { if (!field()) return; kbAt = Date.n
 document.addEventListener('focusout', () => setTimeout(kbFit, 60));
 // кнопки рядом с полем нажимаются, не пряча клавиатуру раньше времени
 for (const ev of ['pointerdown', 'mousedown']) document.addEventListener(ev, e => { const b = e.target.closest && e.target.closest('button'); if (b && kbWas === 'kb') { if (ev === 'mousedown') e.preventDefault(); } });
-let autoSent = 0, flipT = 0;
+let autoSent = 0, flipT = 0, fixT = 0;
 const marks = { dl: 0, ms: 0, done: {} }; // отметки «30 секунд» и «15 секунд»
 function tick() {
   for (const el of document.querySelectorAll('.timer')) {
@@ -2878,7 +2922,7 @@ const handlers = {
   home() {
     if (isHost && S && !ui.tryVoice && savedRoom()?.S.code === S.code) markLeft();
     try { sessionStorage.removeItem(AS + 'bs_joined'); } catch (e) {}
-    leaveNet(); S = null; isHost = false; screen = 'home'; view = null; ui.invited = false; ui.code = ''; ui.tryVoice = false; ui.unmute = false; ui.draft = '';
+    handlers.fixOk(); leaveNet(); S = null; isHost = false; screen = 'home'; view = null; ui.invited = false; ui.code = ''; ui.tryVoice = false; ui.unmute = false; ui.draft = '';
     if (!DISCORD && !LOCAL) history.replaceState(null, '', location.pathname + (QS.get('relay') ? '?relay=' + QS.get('relay') : ''));
     render();
   },
@@ -2908,6 +2952,12 @@ const handlers = {
     if (ui.flip === view.round) { ui.flip = 0; act({ t: 'flip' }); } else { ui.flip = view.round; flipT = setTimeout(() => { ui.flip = 0; render(); }, 6000); }
     render();
   },
+  fix() { // первое нажатие спрашивает, второе исправляет
+    clearTimeout(fixT); const k = fixKey();
+    if (ui.fixQ === k) { ui.fixQ = ''; act({ t: 'fix' }); } else { ui.fixQ = k; fixT = setTimeout(() => { ui.fixQ = ''; render(); }, 6000); }
+    render();
+  },
+  fixOk() { clearTimeout(fixShut); $('#fix').innerHTML = ''; },
   drop() { act({ t: 'drop' }); },
   setOpen() { ui.setOpen = !ui.setOpen; render(); },
   share() { navigator.share({ title: t('title'), text: t('shareText'), url: inviteLink() }).catch(() => {}); },
