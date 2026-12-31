@@ -132,7 +132,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .time.low .trow{background:var(--lie);color:#fff;--fg:#fff}.time.low .timer{animation:beat 1s infinite}.time.low .tline{background:#ffffff40}.time.low .tline i{background:#fff}.time.low .btn{border-color:#fff;color:#fff}
 .time.half:not(.low) .trow{box-shadow:inset 0 0 0 4px var(--lie)}.time.mark .trow{animation:mark .45s 3 ease-in-out}
 @keyframes mark{50%{background:var(--btn);color:var(--btnfg);transform:scale(1.02)}}
-.flip{align-self:stretch;white-space:normal;min-height:58px}.flip small{display:block;font-weight:600;font-size:13px;opacity:.8}.flip.sure{background:var(--lie);border-color:var(--lie);color:#fff}
+.flip{align-self:stretch;white-space:normal;min-height:58px}.flip small{display:block;font-weight:600;font-size:13px;opacity:.8}.flip.sure{background:var(--btn);border-color:var(--btn);color:var(--btnfg)}.kb .sw{display:none}
 .card{border-radius:var(--r);padding:18px 20px;color:#fff;--soft:#ffffffe0;display:grid;gap:4px}
 .card.truth,.vbtn.truth{background:var(--truth)}.card.lie,.vbtn.lie{background:var(--lie)}
 .card b{font-size:34px}.card.slim b{font-size:21px}.card p{font-size:16px}
@@ -923,7 +923,7 @@ const T = {
     setT: 'Настройки', langL: 'Язык', volL: 'Громкость', mute: 'Звук', fullL: 'На весь экран', darkL: 'Тёмный фон', calmL: 'Меньше движения', onL: 'Вкл', offL: 'Выкл', close: 'Готово',
     leave: 'Выйти из комнаты', leaveQ: 'Выйти из комнаты?', leaveHostQ: 'Игра держится на твоей вкладке. Если выйти, остальные останутся ждать, до получаса. Вернуться можно с главного экрана.',
     fbB: 'Сообщить о проблеме или предложить идею', fbT: 'Что поправить или добавить?', fbK: { bug: 'Проблема', idea: 'Идея' }, fbPh: { bug: 'Что случилось и что ты перед этим нажимал', idea: 'Чего не хватает в игре' }, fbSend: 'Отправить', fbWait: 'Отправляем…',
-    fbNote: 'Прочитает только автор игры. Твоё имя и истории мы не прикладываем. Вместе с текстом уйдёт:', fbVer: 'версия', fbHome: 'главный экран', fbPhase: { lobby: 'комната', writing: 'истории', reveal: 'голосование', scores: 'счёт', mvp: 'лучшая история', final: 'финал' }, fbRole: (h, n) => `${h ? 'ведущий' : 'игрок'}, в комнате ${n}`,
+    fbNote: 'Прочитает только автор игры. Твоё имя и истории мы не прикладываем. Вместе с текстом уйдёт:', fbVer: 'версия', fbCards: 'карты', fbHome: 'главный экран', fbPhase: { lobby: 'комната', writing: 'истории', reveal: 'голосование', scores: 'счёт', mvp: 'лучшая история', final: 'финал' }, fbRole: (h, n) => `${h ? 'ведущий' : 'игрок'}, в комнате ${n}`,
     fbOk: 'Спасибо, отправили!', fbOkP: 'Автор прочитает. Ответить здесь он не сможет.', fbE: { empty: 'Напиши хотя бы пару слов.', limit: 'На сегодня отзывов уже много. Напиши завтра.', net: 'Не отправилось. Проверь интернет и нажми ещё раз, текст на месте.' },
     rights: 'Все права защищены.', copyT: 'Это копия игры', copyP: 'Настоящая живёт по другому адресу, там же работают комнаты.', copyB: 'Открыть настоящую игру',
     backing: 'Возвращаем тебя в игру', backT: 'Ты снова в своей партии. Друзья возвращаются сами, счёт на месте.', backOk: 'Играем дальше', fresh: 'Начать новую', freshQ: 'Эта партия остановится, а друзей придётся позвать по новой ссылке. Начать новую игру?',
@@ -942,11 +942,11 @@ const T = {
     round: (r, n) => `Раунд ${r} из ${n}`, story: (i, n) => `История ${i} из ${n}`,
     topicL: 'Тема', customTag: 'Своя тема',
     secret: 'Твоя тайная карта', TRUTH: 'Правда', LIE: 'Враньё', bigTruth: 'Это правда!', bigLie: 'Это ложь!',
-    flipB: 'Нечего рассказать? Сделай враньём', flipN: 'Раз за игру, другие не узнают', flipSure: 'Точно? Назад в правду не вернуть', flipOk: 'Теперь у тебя враньё, придумывай',
+    flipB: 'Поменять карту на враньё', flipN: 'Раз за игру, другие не узнают', flipSure: 'Пока правда. Нажми ещё раз', flipOk: 'Теперь у тебя враньё, придумывай',
     timeB: 'Ещё 30 с', timeAsk: 'Попросить ещё 30 секунд для всех', timeMine: 'Добавили всем 30 секунд', timeOf: n => `${n} просит время: всем ещё 30 секунд`,
     truthEasy: 'Ответь честно и добавь деталь, в которую трудно поверить.', lieEasy: 'Придумай ответ, в который поверят. Продумай детали: будут вопросы.',
     truthHint: 'Вспомни случай из своей жизни. Чем невероятнее, тем лучше.', lieHint: 'Придумай случай, в который поверят. Продумай детали: будут вопросы.',
-    answerPh: 'Одно-три предложения. Подробности расскажешь вслух.', send: 'Отправить', writeSomething: 'Напиши хотя бы пару слов', autoSent: 'Время вышло, отправили то, что было написано',
+    answerPh: 'Одно-три предложения. Подробности расскажешь вслух.', send: 'Отправить', sendT: 'правду', sendL: 'враньё', writeSomething: 'Напиши хотя бы пару слов', autoSent: 'Время вышло, отправили то, что было написано',
     sent: 'История отправлена', edit: 'Исправить', waitOthers: 'Пока остальные пишут, продумай детали. Тебя будут расспрашивать.',
     tryT: 'Проба голосового ввода', tryP: 'Расскажи короткую историю на тему ниже. Её никто не увидит.', tryGo: 'На главную',
     micB: 'Наговорить', micMore: 'Наговорить ещё', micT: 'Выключи микрофон в звонке', micW: 'Иначе друзья услышат историю раньше времени. Сама игра выключить его не может.', micKey: k => `В Discord открой окно и нажми ${k}. В другой программе нажми значок микрофона.`, micTap: 'В Discord и любой другой программе нажми значок микрофона.',
@@ -1016,7 +1016,7 @@ const T = {
     setT: 'Settings', langL: 'Language', volL: 'Volume', mute: 'Sound', fullL: 'Full screen', darkL: 'Dark background', calmL: 'Less motion', onL: 'On', offL: 'Off', close: 'Done',
     leave: 'Leave the room', leaveQ: 'Leave the room?', leaveHostQ: 'The game runs in your tab. If you leave, everyone else will be left waiting, for up to half an hour. You can come back from the home screen.',
     fbB: 'Report a problem or suggest an idea', fbT: 'What should we fix or add?', fbK: { bug: 'Problem', idea: 'Idea' }, fbPh: { bug: 'What happened, and what did you press before that', idea: 'What is the game missing' }, fbSend: 'Send', fbWait: 'Sending…',
-    fbNote: 'Only the author of the game will read this. Your name and stories are not attached. Sent along with your text:', fbVer: 'version', fbHome: 'home screen', fbPhase: { lobby: 'room', writing: 'stories', reveal: 'voting', scores: 'score', mvp: 'best story', final: 'finale' }, fbRole: (h, n) => `${h ? 'host' : 'player'}, ${n} in the room`,
+    fbNote: 'Only the author of the game will read this. Your name and stories are not attached. Sent along with your text:', fbVer: 'version', fbCards: 'cards', fbHome: 'home screen', fbPhase: { lobby: 'room', writing: 'stories', reveal: 'voting', scores: 'score', mvp: 'best story', final: 'finale' }, fbRole: (h, n) => `${h ? 'host' : 'player'}, ${n} in the room`,
     fbOk: 'Thank you, it is sent!', fbOkP: 'The author will read it but cannot reply here.', fbE: { empty: 'Write at least a couple of words.', limit: 'That is a lot of feedback for today. Please try tomorrow.', net: 'It did not go through. Check your internet and press again, your text is still here.' },
     rights: 'All rights reserved.', copyT: 'This is a copy of the game', copyP: 'The real one lives at another address, and that is where the rooms work.', copyB: 'Open the real game',
     backing: 'Taking you back to your game', backT: 'You are back in your game. Friends return on their own, the score is safe.', backOk: 'Keep playing', fresh: 'Start a new one', freshQ: 'This game will stop, and you will need to send your friends a new link. Start a new game?',
@@ -1035,11 +1035,11 @@ const T = {
     round: (r, n) => `Round ${r} of ${n}`, story: (i, n) => `Story ${i} of ${n}`,
     topicL: 'Topic', customTag: 'Your own topic',
     secret: 'Your secret card', TRUTH: 'Truth', LIE: 'Lie', bigTruth: 'It’s true!', bigLie: 'It’s a lie!',
-    flipB: 'No story? Turn it into a lie', flipN: 'Once a game, nobody will know', flipSure: 'Sure? There is no way back', flipOk: 'It is a lie now, make something up',
+    flipB: 'Swap the card for a lie', flipN: 'Once a game, nobody will know', flipSure: 'Still the truth. Tap again', flipOk: 'It is a lie now, make something up',
     timeB: '30 s more', timeAsk: 'Ask for 30 more seconds for everyone', timeMine: 'Everyone gets 30 more seconds', timeOf: n => `${n} asked for time: 30 more seconds for everyone`,
     truthEasy: 'Answer honestly and add a detail that is hard to believe.', lieEasy: 'Make up an answer people will believe. Think of details: they will ask.',
     truthHint: 'Remember something that really happened to you. The wilder, the better.', lieHint: 'Make up something people will believe. Think of details: they will ask.',
-    answerPh: 'One to three sentences. Save the details for telling it out loud.', send: 'Send', writeSomething: 'Write at least a few words', autoSent: 'Time is up, we sent what you had written',
+    answerPh: 'One to three sentences. Save the details for telling it out loud.', send: 'Send', sendT: 'the truth', sendL: 'the lie', writeSomething: 'Write at least a few words', autoSent: 'Time is up, we sent what you had written',
     sent: 'Story sent', edit: 'Edit', waitOthers: 'While the others write, think through the details. They will question you.',
     tryT: 'Voice input test', tryP: 'Tell a short story on the topic below. Nobody else will see it.', tryGo: 'Home',
     micB: 'Say it instead', micMore: 'Say more', micT: 'Mute yourself on the call', micW: 'Otherwise your friends will hear the story too early. The game cannot mute the call for you.', micKey: k => `In Discord, open its window and press ${k}. In any other app, click the microphone icon.`, micTap: 'In Discord or any other app, tap the microphone icon.',
@@ -1452,19 +1452,25 @@ function onMsg(from, m) {
     case 'start':
       if (host && S.phase === 'lobby' && online().length >= 2) {
         for (const id of S.order) { S.players[id].score = 0; S.players[id].delta = 0; }
-        S.round = 0; S.stories = []; S.told = {}; S.lastRoles = {}; S.flips = {}; S.mvp = {}; S.final = null;
+        S.round = 0; S.stories = []; S.told = {}; S.lastRoles = {}; S.flips = {}; S.flipR = {}; S.cards = {}; S.mvp = {}; S.final = null;
         startRound();
       }
       break;
     case 'answer':
       if (S.phase === 'writing' && S.tellers.includes(from)) {
         const x = String(m.text || '').trim().slice(0, STORY);
-        if (x) { S.answers[from] = x; checkWritingDone(); }
+        if (x) { // история написана под ту карту, что была на экране: если она вдруг другая, верим экрану и запоминаем случай
+          const c = ['truth', 'lie'].includes(m.c) ? m.c : S.roles[from], swapped = (S.flipR || {})[from] === S.round;
+          const e = { r: S.round, was: S.roles[from], seen: c, flip: swapped ? 1 : 0 };
+          if (c !== S.roles[from] && !swapped) { S.roles[from] = c; S.lastRoles[from] = (S.lastRoles[from] || '').slice(0, -1) + c[0]; }
+          S.cards = { ...S.cards, [from]: [...((S.cards || {})[from] || []).filter(y => y.r !== S.round), e] };
+          S.answers[from] = x; checkWritingDone();
+        }
       }
       break;
     case 'flip': // правды на эту тему нет: раз за игру карта становится враньём. Знает только сам игрок, остальным ничего не уходит
       if (!canFlip(from)) return;
-      if (S.last) S.last = { ...S.last, flip: 1 }; else S.flips = { ...S.flips, [from]: 1 };
+      if (S.last) S.last = { ...S.last, flip: 1 }; else { S.flips = { ...S.flips, [from]: 1 }; S.flipR = { ...S.flipR, [from]: S.round }; }
       S.roles[from] = 'lie'; S.lastRoles[from] = (S.lastRoles[from] || '').slice(0, -1) + 'l';
       S.now = Date.now(); saveRoom();
       if (from === me.id) { view = viewFor(from); render(); } else sendTo(from, { t: 'state', s: viewFor(from) });
@@ -1921,7 +1927,10 @@ function handleFromHost(m) {
   else if (m.t === 'kicked') { try { sessionStorage.removeItem(AS + 'bs_joined'); } catch (e) {} toast(t('kicked')); leaveNet(); screen = 'home'; view = null; render(); }
 }
 
+// какая карта сейчас нарисована у игрока: уходит вместе с историей, чтобы вскрытие не могло с ней разойтись
+const cardSeen = () => { const c = $('.play .card'); return !c ? null : c.classList.contains('lie') ? 'lie' : c.classList.contains('truth') ? 'truth' : null; };
 function act(m) {
+  if (m.t === 'answer') m.c = cardSeen();
   if (isHost) onMsg(me.id, m);
   else if (view && view.lost && ['answer', 'vote', 'mvp'].includes(m.t)) { later[m.t] = { m, key: laterKey() }; toast(t('later')); }
   else if (clientSend) try { clientSend(m); } catch (e) { toast(t('noHost')); }
@@ -2298,12 +2307,13 @@ function drawPanel() {
    Уходит на сервер игры (/feedback), прочитать его может только автор на странице /inbox.
    Имена и истории не прикладываем, технические данные показываем игроку целиком. */
 const fb = { kind: 'bug', state: '' };
+const cardLog = () => !isHost || !S || ui.tryVoice || S.phase === 'writing' || S.phase === 'reveal' && !S.last ? '' : ((S.cards || {})[me.id] || []).map(e => e.r + ':' + e.was + (e.seen === e.was ? '' : '!' + e.seen) + (e.flip ? '+flip' : '') + '=' + ((S.stories.find(s => s.a === me.id && s.round === e.r) || {}).role || '-')).join(' ');
 function fbInfo() {
   const ua = navigator.userAgent, v = re => (ua.match(re) || [])[1];
   const br = [['Edge', /Edg\/(\d+)/], ['Opera', /OPR\/(\d+)/], ['Yandex', /YaBrowser\/(\d+)/], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+).*Safari/]].find(x => v(x[1]));
   const os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
   const place = screen === 'game' && view && !ui.tryVoice ? t('fbPhase')[view.phase] + ', ' + t('fbRole', isHost, view.players.length) : t('fbHome');
-  return [t('fbVer') + ' ' + VERSION, br ? br[0] + ' ' + v(br[1]) : '', os, innerWidth + '×' + innerHeight, place].filter(Boolean).join(' · ');
+  return [t('fbVer') + ' ' + VERSION, br ? br[0] + ' ' + v(br[1]) : '', os, innerWidth + '×' + innerHeight, place, cardLog() && t('fbCards') + ' ' + cardLog()].filter(Boolean).join(' · ');
 }
 function fbView() {
   const box = x => `<div class="ov" data-act="closePanel"><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('fbT')}" data-act="stay">${x}</div></div>`;
@@ -2421,7 +2431,7 @@ function writingView() {
     const open = !v.myAnswer || ui.edit;
     main = `${topic()}
     <div class="card ${v.myRole}"><span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t((v.myRole === 'truth' ? 'truth' : 'lie') + (v.q.pack === 'easy' ? 'Easy' : 'Hint'))}</p></div>${flipBtn()}`;
-    if (open) { main += storyBox(); d = `<button class="btn main" data-act="send">${t('send')}</button>`; }
+    if (open) { main += storyBox(); d = `<button class="btn main" data-act="send"><span>${t('send')}<span class="sw"> ${t(v.myRole === 'lie' ? 'sendL' : 'sendT')}</span></span></button>`; }
     else main += `<div class="bubble mine"><span class="k">${t('sent')}</span><p>${esc(v.myAnswer)}</p><button class="btn line sm" data-act="edit">${t('edit')}</button></div><p class="note">${t('waitOthers')}</p>${ui.unmute ? `<p class="note hint">${t('micBack2')}</p>` : ''}`;
   } else main = `${topic()}<div class="listen">${big('hm')}<h2 class="disp h3">${t('judge')}</h2><p>${t('judgeHint')}</p></div>`;
   return topBar(t('round', v.round, v.settings.rounds)) + `<div class="play"><main>${timeBar()}${main}${who}${hostRow}${dock(d, !d)}</main>${side()}</div>`;
