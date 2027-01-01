@@ -144,7 +144,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .listen{text-align:center;display:grid;gap:8px;justify-items:center;padding:14px 0}.listen .big{width:210px;margin-bottom:6px}
 .who{display:flex;align-items:center;gap:12px}.who b{display:block;font-weight:800}.who b.disp{font-size:21px;font-weight:400}.who span{color:var(--soft);font-size:15px;font-weight:600}
 .tell .bubble{margin-top:16px}.tell .bubble::before{content:"";position:absolute;left:22px;top:-15px;border:solid transparent;border-width:0 20px 17px 0;border-bottom-color:var(--paper)}
-.ask{display:grid;gap:10px}.ask p{font-weight:700}
+.ask{display:grid;gap:10px}.askb .k{display:inline}.say{box-shadow:0 0 0 3px var(--field)}.say b{overflow-wrap:anywhere}
 .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px 6px}
 .strip li{position:relative;display:grid;justify-items:center;gap:3px;font-size:14px;font-weight:600;line-height:1.2;text-align:center;color:var(--soft)}
 .strip li>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -254,6 +254,7 @@ section .stories,.champ .stories{margin-top:14px}.champ .stories{width:100%;max-
 @keyframes fixin{from{transform:translateY(-100%)}}
 @media(max-height:360px){.fixed>svg.big,.fixed>.big{display:none}}
 @media(max-height:560px){.fixed{gap:6px}.fixed .big{width:110px}.fixed .word{font-size:34px}}
+.q1 .op{display:inline-block;min-width:1.1em;text-align:center;font-family:Dela,Manrope,system-ui;font-weight:400;font-size:1.3em;line-height:1}
 .calm *,.calm *::before{animation:none!important;transition:none!important}.calm .fly{display:none}
 @media(max-width:430px){.more2{display:none}}
 @media(max-height:620px) and (max-width:700px){.vbtn{min-height:60px}.btn.main{min-height:54px}}
@@ -971,7 +972,8 @@ const T = {
     asksEasy: ['Почему именно это?', 'И давно у тебя так?', 'Кто может это подтвердить?', 'Когда это было в последний раз?', 'А если подробнее?', 'Как к этому относятся близкие?', 'С чего это началось?', 'Что ты ответишь, если мы сейчас проверим?', 'Кому ещё ты об этом говоришь?', 'А что на втором месте?', 'Можешь привести пример?', 'Есть фото?'],
     asks: ['Какой там был запах?', 'Сколько это длилось?', 'Кто первым засмеялся?', 'Что ты об этом думаешь сейчас?', 'Кому первому ты об этом рассказываешь?', 'Во что это обошлось?', 'Покажи, как это выглядело!', 'А кто был против?', 'Когда это было?', 'Кто ещё там был?', 'И что ты в ответ?', 'Чем всё закончилось?', 'Где именно это случилось?', 'Сколько тебе было лет?', 'Почему всё так вышло?', 'Кто может это подтвердить?', 'Что было за минуту до этого?', 'Кто ещё знает эту историю?', 'Как тебя туда занесло?', 'А что можно было сделать иначе?', 'Есть фото?', 'Как отреагировали остальные?', 'Что на тебе было надето?', 'Какая тогда была погода?', 'Что было на следующий день?'],
     voteT: 'Было такое?', voteChange: 'Ответ можно менять до вскрытия', truthBtn: 'Правда', lieBtn: 'Враньё', votes: (a, b) => `Проголосовали ${a} из ${b}`,
-    yourCard: 'Твоя карта', holdFace: 'Рассказывай вслух и держи лицо. Вскрывайся, когда все проголосуют.',
+    yourCard: 'Твоя карта', holdFace: 'Рассказывай вслух и держи лицо. Когда все проголосуют, карта вскроется сама.',
+    openIn: n => `Карта вскроется через ${n}`,
     reveal: 'Вскрыть карту', revealEarly: 'Вскрыть, не дожидаясь всех', allVotedT: 'Все проголосовали, вскрывай!', waitReveal: n => `Все проголосовали. Ждём, пока ${n} вскроет карту.`,
     authorAway: n => `${n} не в сети. Можно подождать или пропустить историю.`, dropStory: 'Пропустить историю',
     suspense: 'Итак, это…', rightT: 'Угадали', wrongT: 'Ошиблись', nobody: 'Никто', nobodyVoted: 'Никто не проголосовал',
@@ -1065,7 +1067,8 @@ const T = {
     asksEasy: ['Why this one?', 'How long has it been like that?', 'Who can confirm this?', 'When was the last time?', 'Can you be more specific?', 'What do the people close to you think of it?', 'How did it start?', 'What if we checked right now?', 'Who else have you told?', 'What comes second?', 'Can you give an example?', 'Got any photos?'],
     asks: ['What did it smell like?', 'How long did it last?', 'Who laughed first?', 'What do you think of it now?', 'Who was the first to hear about it?', 'What did it cost you?', 'Show us what it looked like!', 'Was anyone against it?', 'When did this happen?', 'Who else was there?', 'What did you say to that?', 'How did it end?', 'Where exactly was it?', 'How old were you?', 'Why did it turn out that way?', 'Who can confirm this?', 'What happened a minute before that?', 'Who have you told this to?', 'What were you even doing there?', 'What would you do differently?', 'Got any photos?', 'How did the others react?', 'What were you wearing?', 'What was the weather like?', 'What happened the next day?'],
     voteT: 'Did it really happen?', voteChange: 'You can change your answer until the reveal', truthBtn: 'Truth', lieBtn: 'Lie', votes: (a, b) => `${a} of ${b} voted`,
-    yourCard: 'Your card', holdFace: 'Tell it out loud and keep a straight face. Reveal when everyone has voted.',
+    yourCard: 'Your card', holdFace: 'Tell it out loud and keep a straight face. The card opens by itself once everyone has voted.',
+    openIn: n => `The card opens in ${n}`,
     reveal: 'Reveal the card', revealEarly: 'Reveal without waiting', allVotedT: 'Everyone has voted. Reveal it!', waitReveal: n => `Everyone has voted. Waiting for ${n} to reveal the card.`,
     authorAway: n => `${n} is offline. You can wait or skip this story.`, dropStory: 'Skip this story',
     suspense: 'And it is…', rightT: 'Got it right', wrongT: 'Got it wrong', nobody: 'Nobody', nobodyVoted: 'Nobody voted',
@@ -1147,7 +1150,7 @@ const ui = {
 // Новогоднее оформление: до 31 января 2027 включительно по часам игрока, потом исчезает само, ничего убирать не надо
 const WINTER = Date.now() < +new Date(2027, 1, 1);
 const calm = () => lsGet('bs_calm') === '1' || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-const VERSION = '2026.12.31';
+const VERSION = '2027.01.01';
 // игра живёт на этих адресах. На любом другом это чужая копия: показываем ссылку на настоящую игру, а сервер такой странице откажет сам.
 // Подключишь свой домен: впиши его в HOSTS
 const HOSTS = [RELAY_HOST, 'o-rly.pavel-karp2011.workers.dev', 'mess021.github.io', 'localhost', '127.0.0.1', ''];
@@ -1171,11 +1174,15 @@ function showFx(e, name) {
 
 // реплика слушателя поверх истории: видно всем, кто спросил
 let moreUntil = 0, moreRow = 0;
+// вопросы рассказчику: у каждого слушателя свой, после нажатия предлагается следующий
+const askList = () => t(view.q && view.q.pack === 'easy' ? 'asksEasy' : 'asks');
+const askKey = () => [view.code, view.round, view.ri, view.last].join();
+const askNow = () => (hashStr(view.me + view.round + ':' + view.ri) + (ui.askK === askKey() ? ui.askN : 0)) % askList().length;
 function showMore(m) {
   const el = document.createElement('div');
   el.className = 'say';
   el.style.top = 10 + (moreRow++ % 3) * 12 + 'vh';
-  el.innerHTML = `${face('oh', m.color)}<div><small>${esc(m.name)}</small><b class="disp">${t(view && view.resolved ? 'deepB' : view && view.q && view.q.pack === 'easy' ? 'moreEasy' : 'more')}</b></div>`;
+  el.innerHTML = `${face('oh', m.color)}<div><small>${esc(m.name)}</small><b class="disp">${view && view.q && Number.isInteger(m.q) ? esc(askList()[m.q % askList().length]) : t(view && view.resolved ? 'deepB' : view && view.q && view.q.pack === 'easy' ? 'moreEasy' : 'more')}</b></div>`;
   $('#fx').appendChild(el);
   setTimeout(() => el.remove(), 3200);
 }
@@ -1260,7 +1267,7 @@ function sendTo(id, m) { if (id === me.id) return handleFromHost(m); const s = c
 function sendAll(m) { for (const id of S.order) sendTo(id, m); }
 
 function pub() {
-  S.now = Date.now();
+  S.now = Date.now(); armOpen();
   for (const id of S.order) if (id !== me.id && conns[id]) try { conns[id]({ t: 'state', s: viewFor(id) }); } catch (e) {}
   view = viewFor(me.id); clockOffset = 0;
   saveRoom(); holdRoom(S.code); stamp(true);
@@ -1282,7 +1289,7 @@ function viewFor(id) {
   }
   if (S.phase === 'reveal') {
     const a = S.revealOrder[S.ri];
-    Object.assign(v, { q: topicOf(a), missed: S.missed, ri: S.ri, rn: S.revealOrder.length, author: a, text: S.answers[a], resolved: S.resolved, voted: Object.keys(S.votes), myVote: S.votes[id] || null });
+    Object.assign(v, { q: topicOf(a), missed: S.missed, ri: S.ri, rn: S.revealOrder.length, author: a, text: S.answers[a], resolved: S.resolved, openAt: S.openAt || 0, voted: Object.keys(S.votes), myVote: S.votes[id] || null });
     if (S.last) v.last = S.last.tie ? 'tie' : 'top';
     if (id === a) { v.myRole = S.roles[a]; if (S.last) v.canFlip = canFlip(a); }
     if (S.resolved) { v.role = S.roles[a]; v.fixed = !!(S.last ? S.last.fix : (storyNow(a) || {}).fixed); v.votes = S.votes; v.result = S.lastResult; v.revealAt = S.revealAt; v.deep = Object.keys(S.deep || {}).filter(x => S.players[x]); }
@@ -1389,7 +1396,17 @@ function fixCard(id) {
   sendAll({ t: 'fixed', a: id, name: S.players[id].name, color: S.players[id].color, role, up, down, last: !st });
 }
 const topicOf = id => S.qs[id] || S.q; // у рассказчика может быть своя тема, если он сменил общую
-function beginStory() { S.deep = {}; S.votes = {}; S.resolved = false; S.lastResult = null; S.deadline = 0; }
+function beginStory() { S.deep = {}; S.votes = {}; S.resolved = false; S.lastResult = null; S.deadline = 0; S.openAt = 0; }
+
+// все, кто в сети, проголосовали: через OPEN карта вскроется сама, даже если рассказчик ничего не нажал.
+// Кто-то вошёл и ещё не голосовал: отсчёт снимается. Кто-то сменил ответ: отсчёт идёт дальше
+const OPEN = 5000;
+function armOpen() {
+  const q = S.phase === 'reveal' && !S.resolved ? online().filter(id => id !== S.revealOrder[S.ri]) : [];
+  if (!q.length || !q.every(id => S.votes[id])) S.openAt = 0;
+  else if (!S.openAt) S.openAt = Date.now() + OPEN;
+}
+const openDue = () => { armOpen(); return !!S.openAt && Date.now() >= S.openAt; };
 
 function resolve() {
   const a = S.revealOrder[S.ri], role = S.roles[a];
@@ -1402,7 +1419,7 @@ function resolve() {
   }
   if (!S.last) { S.players[a].score += fooled; S.players[a].delta += fooled; }
   res[a] = { d: S.last ? 0 : fooled, fooled, author: true };
-  S.lastResult = res; S.resolved = true; S.deadline = 0;
+  S.lastResult = res; S.resolved = true; S.deadline = 0; S.openAt = 0;
   S.revealAt = Date.now() + 2800; // барабанная дробь у всех одновременно
   if (S.last) { const n = Object.keys(S.votes).length; S.final.last = { name: S.players[a].name, color: S.players[a].color, role, q: S.q.text, n, yes: role === 'lie' ? fooled : n - fooled }; return; }
   S.stories.push({ a, name: S.players[a].name, color: S.players[a].color, text: S.answers[a], role, q: topicOf(a).text, fooled, round: S.round, votes: { ...S.votes } });
@@ -1468,7 +1485,7 @@ function onMsg(from, m) {
       const now = Date.now(), a = asked;
       if (S.phase !== 'reveal' || S.resolved || from === author || !S.players[from] || now - (a[from] || 0) < 5500 || now - (a.all || 0) < 900) return;
       a[from] = a.all = now;
-      sendAll({ t: 'more', name: S.players[from].name, color: S.players[from].color });
+      sendAll({ t: 'more', name: S.players[from].name, color: S.players[from].color, q: Number.isInteger(m.q) && m.q >= 0 && m.q < 99 ? m.q : undefined });
       return;
     }
     case 'deep': // карта вскрыта, а хочется узнать больше: по разу с человека, экран сам дальше не уходит
@@ -1513,6 +1530,10 @@ function onMsg(from, m) {
       break;
     case 'vote':
       if (S.phase === 'reveal' && !S.resolved && from !== author && ['truth', 'lie'].includes(m.g)) S.votes[from] = { g: m.g };
+      break;
+    case 'open':
+      if (!openDue()) return;
+      resolve();
       break;
     case 'reveal':
       if (S.phase === 'reveal' && !S.resolved && (host || from === author)) resolve();
@@ -1576,6 +1597,7 @@ function checkDeadline() {
   if (!S) return;
   stamp();
   if (S.phase === 'writing' && S.deadline && Date.now() > S.deadline) { startReveal(); pub(); }
+  if (S.phase === 'reveal' && S.openAt && openDue()) { resolve(); pub(); }
 }
 setInterval(checkDeadline, 400);
 
@@ -1721,7 +1743,7 @@ function hostCreate(restore) {
   leaveNet();
   const gen = netGen;
   isHost = true; screen = 'connecting'; connectingSub = ''; render();
-  if (restore) { S = Object.assign(newState(restore.code), restore); S.hostId = me.id; S.token = S.token || rid(32); for (const id of S.order) if (id !== me.id) { if (S.players[id].on) back.add(id); S.players[id].on = false; } }
+  if (restore) { S = Object.assign(newState(restore.code), restore); S.openAt = 0; S.hostId = me.id; S.token = S.token || rid(32); for (const id of S.order) if (id !== me.id) { if (S.players[id].on) back.add(id); S.players[id].on = false; } }
   else S = newState(genCode());
   for (const id of Object.keys(conns)) delete conns[id];
   if (!S.players[me.id]) hostAddPlayer(me.id, ui.name, null);
@@ -1937,7 +1959,7 @@ function tidy(s) {
   const hex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#9aa3b8', card = r => r === 'truth' || r === 'lie' ? r : null;
   for (const p of s.players) { p.color = hex(p.color); p.score = +p.score || 0; p.delta = +p.delta || 0; }
   for (const x of s.stories || []) { x.color = hex(x.color); x.role = card(x.role); }
-  s.myRole = card(s.myRole); s.role = card(s.role);
+  s.openAt = +s.openAt || 0; s.myRole = card(s.myRole); s.role = card(s.role);
   return s;
 }
 let fixShut = 0;
@@ -2212,6 +2234,8 @@ let prevView = null, suspenseT = null, lastTickS = -1;
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16]; // каждый новый игрок в комнате — на ступень выше
 const inGame = v => v.players.filter(q => q.on).length;
 const voters = v => v.players.filter(q => q.on && q.id !== v.author);
+const openLeft = () => Math.max(1, Math.min(5, Math.ceil((view.openAt - Date.now() - clockOffset) / 1000)));
+const openLine = () => t('openIn', `<b class="op">${openLeft()}</b>`);
 const allVoted = v => v.phase === 'reveal' && !v.resolved && v.voted.length > 0 && voters(v).every(q => v.voted.includes(q.id));
 function soundsFor(p, v) {
   if (!v || p === v) return;
@@ -2485,7 +2509,7 @@ function revealView() {
   if (v.resolved && inSuspense()) return `${bar}<div class="moment">${big('look')}<p class="disp h2">${t('suspense')}</p></div>`;
   if (v.resolved) return bar + resultView();
   const all = allVoted(v), mv = v.myVote && v.myVote.g, others = v.players.filter(p => p.id !== v.author && p.on), nv = others.filter(p => v.voted.includes(p.id)).length;
-  const easy = v.q.pack === 'easy', asks = t(easy ? 'asksEasy' : 'asks'), ai = hashStr(v.me + v.round + ':' + v.ri) % asks.length;
+  const easy = v.q.pack === 'easy';
   let main = `${v.last ? `<div class="lastw"><h1 class="disp h2">${t('lastT')}</h1><p>${esc(v.last === 'tie' ? t(mine ? 'lastTieMe' : 'lastTie', a.name) : mine ? t('lastMine') : t('lastWho', a.name))} ${t('lastNo')}</p></div>` : ''}${topic(!v.last)}${v.missed && v.missed.length && !v.ri ? `<p class="note">${esc(t('missed', v.missed.join(', ')))}</p>` : ''}
     <div class="tell"><div class="who">${face(a.on === false ? 'off' : 'ha', a.color, 'xl')}<div><b class="disp">${esc(a.name)}</b><span>${a.on === false ? t('away') : t('telling')}</span></div></div>${v.text ? `<div class="bubble${v.text.length > 260 ? ' long' : ''}"><p>${esc(v.text)}</p></div>` : ''}</div>`;
   if (v.last && mine) main = main.replace(/<div class="tell">[^]*$/, ''); // себя рассказчику показывать незачем
@@ -2494,12 +2518,12 @@ function revealView() {
   if (mine && v.last) main += `<div class="card ${v.myRole}"><span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t(easy ? (v.myRole === 'truth' ? 'truthEasy' : 'lieEasy') : v.myRole === 'truth' ? 'truthHint' : 'lieHint')}</p></div>${flipBtn()}<p class="note">${t('holdFace')}</p>`;
   else if (mine) main += `<div class="card slim ${v.myRole}"><span class="k">${t('yourCard')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t('holdFace')}</p></div>`;
   else {
-    main += `<div class="ask"><p><span class="k">${t('askTip')}</span> ${esc(asks[ai])}</p><button class="btn line" data-act="more" ${Date.now() < moreUntil ? 'disabled' : ''}>${t(easy ? 'moreEasy' : 'more')}</button></div>`;
+    main += `<div class="ask"><button class="btn line askb" data-act="more" ${Date.now() < moreUntil ? 'disabled' : ''}><span><span class="k">${t('askTip')}</span> ${esc(askList()[askNow()])}</span></button></div>`;
     d = `<p class="q1">${mv ? t('voteChange') : t(easy ? 'voteEasy' : 'voteT')}</p><div class="vote${mv ? ' done' : ''}">${['truth', 'lie'].map(g => `<button class="vbtn ${g}${mv === g ? ' on' : ''}" aria-pressed="${mv === g}" data-act="vote" data-v="${g}">${mv === g ? ic('check') : ''}${t(g + 'Btn')}</button>`).join('')}</div>`;
   }
   main += `<h3 class="k">${t('votes', nv, others.length)}</h3>${strip(others, p => v.voted.includes(p.id))}`;
-  if (all && !can) main += `<p class="note">${esc(t('waitReveal', a.name))}</p>`;
-  if (can && all) d = `<p class="q1">${t('allVotedT')}</p><button class="btn main" data-act="reveal">${t('reveal')}</button>` + d.replace(/<p class="q1">.*?<\/p>/, '');
+  if (all && !can) { if (v.openAt) d = d.replace(/<p class="q1">.*?<\/p>/, `<p class="q1">${openLine()}</p>`); else main += `<p class="note">${esc(t('waitReveal', a.name))}</p>`; }
+  if (can && all) d = `<p class="q1">${v.openAt ? openLine() : t('allVotedT')}</p><button class="btn main" data-act="reveal">${t('reveal')}</button>` + d.replace(/<p class="q1">.*?<\/p>/, '');
   else if (can) { const b = `<button class="btn ${mine ? 'line' : 'text'}" data-act="reveal">${t('revealEarly')}</button>`; if (mine) d = b; else main += `<div class="hostrow">${b}</div>`; }
   if (v.last && can) main += `<div class="hostrow"><button class="btn text" data-act="lastSkip">${t('lastSkip')}</button></div>`;
   return `${bar}<div class="play"><main>${main}${dock(d)}</main>${side()}</div>`;
@@ -2594,8 +2618,13 @@ document.addEventListener('focusout', () => setTimeout(kbFit, 60));
 // кнопки рядом с полем нажимаются, не пряча клавиатуру раньше времени
 for (const ev of ['pointerdown', 'mousedown']) document.addEventListener(ev, e => { const b = e.target.closest && e.target.closest('button'); if (b && kbWas === 'kb') { if (ev === 'mousedown') e.preventDefault(); } });
 let autoSent = 0, flipT = 0, fixT = 0;
+let nudged = 0;
 const marks = { dl: 0, ms: 0, done: {} }; // отметки «30 секунд» и «15 секунд»
 function tick() {
+  if (view && view.phase === 'reveal' && !view.resolved && view.openAt) {
+    for (const el of document.querySelectorAll('.op')) if (el.textContent !== String(openLeft())) el.textContent = openLeft();
+    if (!isHost && nudged !== view.openAt && Date.now() + clockOffset > view.openAt + 1200) { nudged = view.openAt; act({ t: 'open' }); }
+  }
   for (const el of document.querySelectorAll('.timer')) {
     const ms = +el.dataset.dl - (Date.now() + clockOffset);
     const s = Math.max(0, Math.ceil(ms / 1000));
@@ -2942,7 +2971,7 @@ const handlers = {
   full(v) { const d = document, r = d.documentElement; try { const x = v ? (r.requestFullscreen || r.webkitRequestFullscreen).call(r) : isFull() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : null; if (x && x.catch) x.catch(() => {}); } catch (e) {} },
   leave() { ask(isHost ? t('leaveHostQ') : t('leaveQ'), () => handlers.home(), t('leave')); },
   ownRoom() { ui.invited = false; ui.code = ''; if (!DISCORD) history.replaceState(null, '', location.pathname); if (!lsGet('bs_tut')) ui.tut = 0; render(); },
-  more() { if (Date.now() < moreUntil) return; moreUntil = Date.now() + 6000; act({ t: 'more' }); render(); setTimeout(render, 6050); },
+  more() { if (Date.now() < moreUntil) return; moreUntil = Date.now() + 6000; const q = askNow(), k = askKey(); ui.askN = ui.askK === k ? ui.askN + 1 : 1; ui.askK = k; act({ t: 'more', q }); render(); setTimeout(render, 6050); },
   dark(v) { lsSet('bs_dark', v ? '1' : '0'); render(); drawPanel(); },
   deep() { act({ t: 'deep' }); },
   lastSkip() { act({ t: 'lastSkip' }); },
