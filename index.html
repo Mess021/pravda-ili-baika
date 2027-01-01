@@ -23,16 +23,16 @@
 @font-face{font-family:Dela;font-display:swap;src:url(dela-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122}
 @font-face{font-family:Manrope;font-display:swap;font-weight:200 800;src:url(manrope-cyrillic.woff2) format("woff2");unicode-range:U+400-45F,U+490-491,U+2116}
 @font-face{font-family:Manrope;font-display:swap;font-weight:200 800;src:url(manrope-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
-/* Цвета: жёлтое поле, чёрные чернила, белая бумага. Синий и красный значат только «правда» и «враньё»
-   (их различают и те, кто путает зелёный с красным). Размеры текста: 14, 17, 21, 28 и крупный. */
+/* Цвета: жёлтое поле, чёрные чернила, белая бумага. Зелёный и красный значат только «правда» и «враньё»
+   (зелёный с холодным оттенком, и рядом всегда стоит слово: цвета путают не все, но многие). Размеры текста: 14, 17, 21, 28 и крупный. */
 :root{
   --field:#ffc917;--lid:#f2b200;--fg:#17120b;--soft:#17120bb8;--hair:#17120b2e;--ink:#17120b;--brow:#17120b;
   --paper:#fff;--pfg:#17120b;--psoft:#5d5547;--phair:#e3ddd1;--well:#f5f1e8;
-  --btn:#17120b;--btnfg:#fff;--truth:#1d4ed8;--lie:#d81e3c;--r:22px;color-scheme:light;
+  --btn:#17120b;--btnfg:#fff;--truth:#00804a;--lie:#d81e3c;--r:22px;color-scheme:light;
 }
 .night{--field:#241d2e;--lid:#ffc917;--fg:#fff7e3;--soft:#fff7e3b8;--hair:#fff7e333;--brow:#ffc917;--paper:#352b43;--pfg:#fff7e3;--psoft:#c9bfd4;--phair:#4d4160;--well:#2a2236;--btn:#ffc917;--btnfg:#17120b;color-scheme:dark}
 [data-tone=dark]{--field:#17120b;--lid:#ffc917;--fg:#fff;--soft:#ffffffc4;--hair:#ffffff33;--brow:#ffc917;--btn:#fff;--btnfg:#17120b}
-[data-tone=truth]{--field:#1d4ed8;--lid:#ffc917;--fg:#fff;--soft:#ffffffde;--hair:#ffffff4d;--brow:#fff;--btn:#fff;--btnfg:#17120b}
+[data-tone=truth]{--field:#00804a;--lid:#ffc917;--fg:#fff;--soft:#fffffff0;--hair:#ffffff4d;--brow:#fff;--btn:#fff;--btnfg:#17120b}
 [data-tone=lie]{--field:#d81e3c;--lid:#ffc917;--fg:#fff;--soft:#ffffffe6;--hair:#ffffff4d;--brow:#fff;--btn:#fff;--btnfg:#17120b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
 html,body{margin:0;height:100%}
@@ -249,7 +249,7 @@ section .stories,.champ .stories{margin-top:14px}.champ .stories{width:100%;max-
 .winter .home .hero{padding-top:6px}
 /* автор исправил карту */
 .fixb{justify-self:center;width:auto;font-size:15px}
-.fixed{position:fixed;inset:0;z-index:55;overflow:auto;display:grid;gap:12px;align-content:safe center;justify-items:center;text-align:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));color:#fff;--brow:#fff;--lid:#ffc917;--soft:#ffffffe0;--btn:#fff;--btnfg:#17120b;animation:fixin .5s cubic-bezier(.3,1.4,.5,1)}
+.fixed{position:fixed;inset:0;z-index:55;overflow:auto;display:grid;gap:12px;align-content:safe center;justify-items:center;text-align:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));color:#fff;--brow:#fff;--lid:#ffc917;--soft:#fffffff0;--btn:#fff;--btnfg:#17120b;animation:fixin .5s cubic-bezier(.3,1.4,.5,1)}
 .fixed.truth{background:var(--truth)}.fixed.lie{background:var(--lie)}.fixed .big{width:min(52vw,230px)}.fixed .who{display:flex;align-items:center;gap:10px;font-size:19px}.fixed .who .face{width:40px;height:40px}.fixed .word{margin:0;font-size:clamp(38px,11vw,80px)}.fixed .btn{max-width:360px;margin-top:8px}
 @keyframes fixin{from{transform:translateY(-100%)}}
 @media(max-height:360px){.fixed>svg.big,.fixed>.big{display:none}}
@@ -2268,7 +2268,7 @@ function render() {
   if ((Mic.on || ui.panel === 'mic') && !(screen === 'game' && view && (view.phase === 'writing' || ui.tryVoice))) Mic.cancel(); // раунд ушёл дальше, запись больше не нужна
   const root = document.documentElement;
   root.lang = ui.lang; root.dataset.tone = tone(); root.classList.toggle('night', lsGet('bs_dark') === '1');
-  $('meta[name=theme-color]').content = { base: lsGet('bs_dark') === '1' ? '#241d2e' : '#ffc917', dark: '#17120b', truth: '#1d4ed8', lie: '#d81e3c' }[tone()];
+  $('meta[name=theme-color]').content = { base: lsGet('bs_dark') === '1' ? '#241d2e' : '#ffc917', dark: '#17120b', truth: '#00804a', lie: '#d81e3c' }[tone()];
   document.title = titleNow();
   const app = $('#app');
   const a = document.activeElement, fid = a && a.id, s1 = a && a.selectionStart, s2 = a && a.selectionEnd;
