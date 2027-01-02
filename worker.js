@@ -14,6 +14,7 @@ const IDLE = 2 * 3600 * 1000, ALONE = 3600 * 1000; // столько ничег�
 const FRIENDS = ['https://mess021.github.io'];
 // отзывы: сколько знаков, сколько в сутки с одного адреса и всего, сколько хранить
 const NET_DAYS = 14, NET_KEEP = 400, NET_DAY = 300, NET_ROOM = 60, NET_WAIT = 3 * 60000; // обрывы: сколько дней храним, сколько всего, за сутки и с комнаты, сколько ждём возвращения
+const DAYS = 120, SOLO_IP = 20, SOLO_DAY = 5000; // счётчик партий: сколько дней храним; сколько проб в одиночку считаем с одного адреса и всего за сутки
 const FB_TEXT = 1000, FB_IP = 10, FB_DAY = 300, FB_KEEP = 3000;
 // голосовой ввод: сколько секунд речи распознаём, чтобы бесплатного лимита хватило всем
 const STT_ONE = 46, STT_ROOM = 40 * 60, STT_IP = 40 * 60, STT_DAY = 190 * 60; // одна запись, комната, один адрес в сутки, все вместе в сутки (бесплатно около 214 минут)
@@ -48,13 +49,15 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/stt') return stt(req, env, url);
     if (url.pathname === '/feedback' || url.pathname === '/box') return letters(req, env, url);
+    if (url.pathname === '/status') return status(env);
+    if (url.pathname === '/count') return solo(req, env, url);
     if (url.pathname !== '/ws') return new Response('not found', { status: 404 });
     if (req.headers.get('upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
     if (!ours(req, url)) return new Response('foreign page', { status: 403 });
     if (often(req.headers.get('cf-connecting-ip'))) return new Response('too often', { status: 429 });
     const code = (url.searchParams.get('room') || '').toUpperCase();
     if (!/^[A-Z]{4}$/.test(code)) return new Response('bad room', { status: 400 });
-    return env.ROOM.get(env.ROOM.idFromName(code)).fetch(req);
+    try { return await env.ROOM.get(env.ROOM.idFromName(code)).fetch(req); } catch (e) { return new Response('no rooms', { status: 503 }); }
   },
 };
 
@@ -75,6 +78,24 @@ async function same(a, b) {
   const h = async x => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x))), [x, y] = [await h(a), await h(b)];
   let d = 0; for (let i = 0; i < 32; i++) d |= x[i] ^ y[i]; return d === 0;
 }
+
+// Игра не подключилась и спрашивает, не кончился ли бесплатный лимит Cloudflare на сегодня: тогда комнаты не открываются до полуночи по Гринвичу.
+// Какими словами Cloudflare об этом говорит, в документации не сказано, поэтому узнаём по смыслу, а про другие ошибки не врём
+const SPENT = /free (tier|plan)|exceed|quota|limit/i;
+async function status(env) {
+  const say = o => Response.json(o, { headers: { 'cache-control': 'no-store', 'access-control-allow-origin': '*' } });
+  try { await (await env.ROOM.get(env.ROOM.idFromName('!box')).fetch('https://room/box', { method: 'POST', body: '{"op":"ping"}' })).text(); return say({ ok: true, busy: false }); }
+  catch (e) { return say({ ok: false, busy: SPENT.test(String(e && e.message || e)) }); }
+}
+// проба в одиночку идёт без сервера, сюда приходит только отметка, что её доиграли: язык, метка ссылки и сколько угадано
+async function solo(req, env, url) {
+  if (!ours(req, url) || req.method !== 'POST') return Response.json({ error: 'no' }, { status: 403 });
+  let m; try { m = JSON.parse((await req.text()).slice(0, 300)); } catch (e) {}
+  if (!m || typeof m !== 'object') return Response.json({ error: 'bad' }, { status: 400 });
+  try { return Response.json(await (await env.ROOM.get(env.ROOM.idFromName('!box')).fetch('https://room/box', { method: 'POST', body: JSON.stringify({ op: 'solo', ip: await markOf(req, url), l: label(m.l, 2), f: label(m.f, 12) }) })).json()); }
+  catch (e) { return Response.json({ error: 'off' }, { status: 503 }); }
+}
+const label = (x, n) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, n);
 
 // Отзывы игроков. /feedback принимает их со страницы игры, /box отдаёт только по паролю автора.
 // Пароль лежит в Cloudflare: Workers & Pages > o-rly > Settings > Variables and Secrets, секрет BOX_KEY. Читать отзывы: /inbox
@@ -105,7 +126,7 @@ async function letters(req, env, url) {
   if ((await box({ op: 'tries', ip })).n >= 20) return say({ error: 'wait' }, 429);
   if (!await same(String(m.key || ''), key)) { await box({ op: 'miss', ip }); return say({ error: 'key' }, 403); }
   if (m.op === 'del') return say(await box({ op: 'del', id: String(m.id || '') }));
-  if (m.op === 'net' || m.op === 'netdel') return say(await box({ op: m.op }));
+  if (m.op === 'net' || m.op === 'netdel' || m.op === 'days') return say(await box({ op: m.op }));
   return say(await box({ op: 'list' }));
 }
 
@@ -202,10 +223,27 @@ export class Room {
   }
   take(c, m) {
     if (m.op === 'mic') return this.key(c);
+    if (m.op === 'tally') return this.host === c && this.mark(m);
     if (m.op !== 'm') return;
     this.busyAt = c.seen;
     if (c.role === 'guest') send(this.host, { op: 'm', c: c.cid, d: m.d });
     else if (this.host === c) send(this.guests.get(m.c), { op: 'm', d: m.d });
+  }
+
+  // ---- счётчик партий ---- только числа: сколько комнат, партий, игроков и времени. Копим в комнате и отдаём разом, чтобы не тратить лимит
+  mark(m) { // поле n занято номером сообщения в линии, поэтому игроки идут в p
+    const st = this.st = this.st || {}, add = (k, x) => { st[k] = (st[k] || 0) + x; };
+    if (m.k === 'start') {
+      if ((this.games = (this.games || 0) + 1) > 60) return;
+      add('start', 1); add('ppl', num(m.p, MAX_GUESTS + 1)); st.l = label(m.l, 2); st.f = label(m.f, 12); (st.langs = st.langs || {})[st.l] = (st.langs[st.l] || 0) + 1; if (st.f) (st.from = st.from || {})[st.f] = (st.from[st.f] || 0) + 1;
+    } else if (m.k === 'done' && (this.done = (this.done || 0) + 1) <= (this.games || 0)) { add('done', 1); add('tales', num(m.s, 300)); this.flush(); }
+  }
+  flush() {
+    const now = Date.now(), d = { ...this.st }; this.st = null;
+    if (this.openAt) { d.sec = Math.round((now - this.openAt) / 1000); this.openAt = this.token ? now : 0; }
+    if (!Object.keys(d).length) return;
+    const p = this.env.ROOM.get(this.env.ROOM.idFromName('!box')).fetch('https://room/box', { method: 'POST', body: JSON.stringify({ op: 'tally', d }) }).then(r => r.text()).catch(() => {});
+    if (this.ctx.waitUntil) this.ctx.waitUntil(p);
   }
 
   // ---- линия из нескольких соединений ----
@@ -271,6 +309,7 @@ export class Room {
       if (token.length < 16 || token.length > 64) return this.end(c, 4000, 'bad token');
       if (this.token && this.token !== token) return refuse('taken', 4002);
       const old = this.host;
+      if (!this.token) { this.openAt = Date.now(); (this.st = this.st || {}).rooms = 1; this.lively = false; }
       this.token = token; this.host = c; this.goneAt = 0; this.busyAt = Date.now(); c.role = 'host'; this.met(c, m);
       if (old) { old.role = 'old'; this.end(old, 4001, 'replaced'); } // ведущий открыл комнату в другой вкладке
       this.ready(c, m, { op: 'ok', mic: !!this.env.AI }); this.peek(c);
@@ -280,6 +319,7 @@ export class Room {
       if (this.guests.size >= MAX_GUESTS) return refuse('full', 4004);
       c.role = 'guest'; c.cid = 'c' + (++this.seq); this.met(c, m);
       this.guests.set(c.cid, c);
+      if (!this.lively) { this.lively = true; (this.st = this.st || {}).joined = 1; } // в комнату пришёл хоть кто-то, кроме ведущего
       this.ready(c, m, { op: 'ok', on: !!this.host, mic: !!this.env.AI }); this.peek(c);
     } else this.end(c, 4000, 'bad hello');
   }
@@ -377,6 +417,24 @@ export class Room {
     if (q.op === 'netdel') { for (;;) { const l = [...(await st.list({ prefix: 'n:', limit: 100 })).keys()]; if (!l.length) return { ok: true }; await st.delete(l); } }
     if (q.op === 'list') return { items: [...(await st.list({ prefix: 'f:', reverse: true, limit: 500 })).entries()].map(([id, x]) => ({ id, ...x })), all: await st.get('fcount') || 0 };
     if (q.op === 'del') { if (!/^f:/.test(q.id) || !await st.delete(q.id)) return { ok: false }; await st.put('fcount', Math.max(0, (await st.get('fcount') || 0) - 1)); return { ok: true }; }
+    if (q.op === 'ping') return { ok: true };
+    if (q.op === 'tally' || q.op === 'solo') {
+      const d = q.op === 'tally' ? q.d : { solo: 1, from: q.f ? { [q.f]: 1 } : {}, langs: q.l ? { [q.l]: 1 } : {} };
+      if (q.op === 'solo') {
+        let s = await st.get('sday'); if (!s || s.day !== day) s = { day, all: 0, ip: {} };
+        if (s.all >= SOLO_DAY || (s.ip[q.ip] || 0) >= SOLO_IP) return { ok: false };
+        s.all++; s.ip[q.ip] = (s.ip[q.ip] || 0) + 1; await st.put('sday', s);
+      }
+      const x = await st.get('d:' + day) || { day };
+      for (const k of ['rooms', 'joined', 'start', 'done', 'ppl', 'tales', 'sec', 'solo']) if (d[k]) x[k] = (x[k] || 0) + num(d[k], 1e7);
+      for (const k of ['langs', 'from']) for (const [w, n] of Object.entries(d[k] || {})) { const o = x[k] = x[k] || {}, y = o[w] || Object.keys(o).length < 30 ? w : 'other'; o[y] = (o[y] || 0) + num(n, 1e6); }
+      await st.put('d:' + day, x); return { ok: true };
+    }
+    if (q.op === 'days') {
+      const l = [...(await st.list({ prefix: 'd:', reverse: true, limit: 128 })).entries()];
+      for (const [k] of l.slice(DAYS)) await st.delete(k);
+      return { items: l.slice(0, DAYS).map(x => x[1]) };
+    }
     let m = await st.get('fday'); if (!m || m.day !== day) m = { day, all: 0, ip: {}, miss: {} };
     if (q.op === 'tries') return { n: m.miss[q.ip] || 0 };
     if (q.op === 'miss') { m.miss[q.ip] = (m.miss[q.ip] || 0) + 1; await st.put('fday', m); return { ok: true }; }
@@ -417,6 +475,7 @@ export class Room {
       for (const g of [...this.guests.values()]) this.end(g, 4006, 'room closed');
     }
     this.noteLost(!this.token);
-    if (!this.all.size && !this.token) { clearInterval(this.timer); this.timer = null; }
+    if (this.openAt && now - this.openAt > 30 * 60000) this.flush();
+    if (!this.all.size && !this.token) { clearInterval(this.timer); this.timer = null; this.flush(); }
   }
 }

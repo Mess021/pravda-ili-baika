@@ -5,12 +5,12 @@ LANG("de", {
  "howT": "So geht’s",
  "how": [
   [
-   "Du bekommst ein Thema",
-   "Erzähl eine Geschichte dazu: wahr oder erfunden, das sagt dir das Spiel."
+   "Du bekommst ein Thema und eine geheime Karte",
+   "„Wahrheit“: Erzähl, was dir wirklich passiert ist. „Lüge“: Erfinde etwas, das nie passiert ist. Du darfst alles erfinden."
   ],
   [
-   "Die anderen raten",
-   "Wahrheit oder Lüge?"
+   "Die anderen fragen nach und stimmen ab",
+   "Wahrheit oder Lüge? Du antwortest und verziehst keine Miene."
   ],
   [
    "Punkte zählen",
@@ -165,9 +165,9 @@ LANG("de", {
  "secret": "Deine geheime Karte",
  "TRUTH": "Wahrheit",
  "LIE": "Lüge",
- "bigTruth": "Stimmt!",
+ "bigTruth": "Wahr!",
  "bigLie": "Gelogen!",
- "flipB": "Karte gegen eine Lüge tauschen",
+ "flipB": "Nie passiert? Nimm eine Lüge",
  "flipN": "Einmal pro Spiel, keiner erfährt es",
  "flipSure": "Noch ist es die Wahrheit. Tipp noch mal",
  "flipOk": "Jetzt ist es eine Lüge, denk dir was aus",
@@ -190,10 +190,10 @@ LANG("de", {
  "timeAsk": "30 Sekunden mehr für alle",
  "timeMine": "Alle haben 30 Sekunden mehr",
  "timeOf": "{0} braucht Zeit: 30 Sekunden mehr für alle",
- "truthEasy": "Antworte ehrlich und pack ein Detail dazu, das kaum zu glauben ist.",
- "lieEasy": "Erfinde eine glaubhafte Antwort. Denk an Details: Es kommen Fragen.",
- "truthHint": "Erinnere dich an etwas, das dir wirklich passiert ist. Je irrer, desto besser.",
- "lieHint": "Erfinde etwas Glaubhaftes. Denk an Details: Es kommen Fragen.",
+ "truthEasy": "Antworte ehrlich, ohne etwas zu erfinden. Je seltsamer die Wahrheit, desto besser.",
+ "lieEasy": "Erfinde eine Antwort, die nicht auf dich zutrifft. Alles ist erlaubt, Hauptsache, sie glauben es.",
+ "truthHint": "Erzähl etwas, das dir wirklich passiert ist. Je irrer, desto besser.",
+ "lieHint": "Erfinde etwas, das dir nie passiert ist. Du darfst alles erfinden, echte Details helfen beim Lügen.",
  "answerPh": "Ein bis drei Sätze. Die Details erzählst du laut.",
  "send": "Absenden",
  "sendT": "(wahr)",
@@ -485,7 +485,59 @@ LANG("de", {
   "zef": "Bonbon",
   "night": "Nacht"
  },
- "langFail": "Die Sprache wurde nicht geladen. Versuch es noch mal."
+ "langFail": "Die Sprache wurde nicht geladen. Versuch es noch mal.",
+ "truthNear": "Genau das gab es nicht? Erzähl, was dem am nächsten kommt.",
+ "softL": "Schimpfwörter",
+ "softOn": "Verbergen",
+ "softOff": "Zeigen",
+ "softN": "In Geschichten stehen dann Sternchen. In Namen sind sie immer verborgen.",
+ "about": "etwa {0} Min.",
+ "phoneHost": "Du bist Host: Lass das Spiel offen, solange ihr spielt, sonst bleibt es für alle stehen.",
+ "plT": "Jemanden rauswerfen",
+ "busyT": "Für heute sind keine Räume mehr frei",
+ "busyP": "Heute wurde so viel gespielt, dass der kostenlose Server aufgebraucht ist. Neue Räume gibt es um {0}.",
+ "privB": "Was das Spiel speichert",
+ "solo": {
+  "b": "Gegen die KI spielen",
+  "n": "5 Geschichten: Was ist wahr, was hat die KI erfunden?",
+  "t": "Wahr oder gelogen?",
+  "w": "Ist das wirklich passiert?",
+  "m": "Das hat die KI erfunden.",
+  "r": "{0} von {1} richtig",
+  "win": "KI geschlagen!",
+  "los": "Die KI gewinnt!",
+  "e": [
+   "Dich legt man leicht rein. Das wird deinen Freunden gefallen",
+   "Gutes Gespür, aber man kann dich reinlegen",
+   "Dich legt keiner rein. Jetzt sind deine Freunde dran"
+  ],
+  "f": "Mit Freunden ist es besser: Die Geschichten sind eure eigenen, und ihr dürft nachfragen.",
+  "g": "Jetzt leg deine Freunde rein",
+  "s": [
+   [
+    "Ein Pinguin aus einem Zoo dient in der norwegischen Königsgarde. Er ist Ritter und hat den Rang eines Generals.",
+    "Das ist Sir Nils Olav aus dem Zoo Edinburgh. 2023 wurde er Generalmajor."
+   ],
+   [
+    "Fast zwanzig Jahre lang hatte ein Ort in Alaska einen Kater als Bürgermeister. Einheimische und Touristen besuchten ihn in einem Laden.",
+    "Er hieß Stubbs und war Ehrenbürgermeister."
+   ],
+   [
+    "Bei Olympia lief ein Mann beim Marathon als Erster ins Ziel. Dann kam heraus, dass er einen Teil der Strecke mit dem Auto gefahren war.",
+    "Das war Fred Lorz, St. Louis 1904. Der Sieg zählte nicht."
+   ],
+   [
+    "In einer niederländischen Kleinstadt ging die Turmuhr einen Monat lang 12 Minuten vor, weil eine Taube darin nistete. Niemand beschwerte sich: Endlich waren alle pünktlich."
+   ],
+   [
+    "Bei einem Schachturnier in einem isländischen Dorf fraß ein Schaf den Zettel mit den Zügen. Der Schiedsrichter wertete es als Remis, und das Schaf bekam eine Urkunde."
+   ],
+   [
+    "In einem schottischen Dorf kam zwei Wochen lang Oper statt des Freizeichens aus dem Telefon, weil Kabel vertauscht waren. Nach der Reparatur wollten die Leute die Musik zurück."
+   ]
+  ]
+ },
+ "waitBack": "{0} hat die Verbindung verloren. Wir warten kurz"
 }, {
  "fun": {
   "name": "Lustig",
@@ -784,7 +836,7 @@ LANG("de", {
    "Als du dich für jemanden eingesetzt hast",
    "Ein Geschenk, das du nie vergisst",
    "Eine Reise, die viel verändert hat",
-   "Wie deine Freundschaft mit jemandem hier begann",
+   "Wie deine seltsamste Freundschaft begann",
    "Als es richtig knapp war",
    "Ein Hobby, von dem kaum jemand weiß",
    "Deine ungewöhnlichste Fähigkeit",

@@ -5,12 +5,12 @@ LANG("fr", {
  "howT": "Comment jouer",
  "how": [
   [
-   "Tu reçois un thème",
-   "Raconte une histoire dessus : vraie ou inventée, le jeu te dira laquelle."
+   "Tu reçois un thème et une carte secrète",
+   "« Vérité » : raconte un truc qui t’est vraiment arrivé. « Mensonge » : invente un truc qui n’est jamais arrivé. Tu peux tout inventer."
   ],
   [
-   "Les autres devinent",
-   "Vérité ou mensonge ?"
+   "Les autres te questionnent et votent",
+   "Vérité ou mensonge ? Toi, tu réponds sans te trahir."
   ],
   [
    "On compte les points",
@@ -167,7 +167,7 @@ LANG("fr", {
  "LIE": "Mensonge",
  "bigTruth": "C’est vrai !",
  "bigLie": "C’est faux !",
- "flipB": "Échanger la carte contre un mensonge",
+ "flipB": "Jamais arrivé ? Passe au mensonge",
  "flipN": "Une fois par partie, personne ne le saura",
  "flipSure": "C’est encore la vérité. Appuie encore",
  "flipOk": "C’est un mensonge maintenant, invente",
@@ -190,10 +190,10 @@ LANG("fr", {
  "timeAsk": "Demander 30 secondes de plus pour tous",
  "timeMine": "30 secondes de plus pour tout le monde",
  "timeOf": "{0} demande du temps : 30 secondes de plus pour tous",
- "truthEasy": "Réponds honnêtement et ajoute un détail difficile à croire.",
- "lieEasy": "Invente une réponse crédible. Pense aux détails : on va te questionner.",
- "truthHint": "Repense à un truc qui t’est vraiment arrivé. Plus c’est fou, mieux c’est.",
- "lieHint": "Invente un truc crédible. Pense aux détails : on va te questionner.",
+ "truthEasy": "Réponds honnêtement, sans rien inventer. Plus la vérité est bizarre, mieux c’est.",
+ "lieEasy": "Invente une réponse qui n’est pas la tienne. Tu peux tout inventer, du moment qu’on te croit.",
+ "truthHint": "Raconte un truc qui t’est vraiment arrivé. Plus c’est fou, mieux c’est.",
+ "lieHint": "Invente un truc qui ne t’est jamais arrivé. Tu peux tout inventer, et les vrais détails aident à mentir.",
  "answerPh": "Une à trois phrases. Garde les détails pour l’oral.",
  "send": "Envoyer",
  "sendT": "la vérité",
@@ -485,7 +485,59 @@ LANG("fr", {
   "zef": "Bonbon",
   "night": "Nuit"
  },
- "langFail": "La langue n’a pas pu se charger. Réessaie."
+ "langFail": "La langue n’a pas pu se charger. Réessaie.",
+ "truthNear": "Rien d’exactement pareil ? Raconte ce qui s’en rapproche le plus.",
+ "softL": "Gros mots",
+ "softOn": "Masquer",
+ "softOff": "Afficher",
+ "softN": "Dans les histoires, ils deviennent des astérisques. Dans les noms, ils sont toujours masqués.",
+ "about": "environ {0} min",
+ "phoneHost": "C’est toi l’hôte : garde le jeu ouvert pendant la partie, sinon il s’arrête pour tout le monde.",
+ "plT": "Retirer quelqu’un",
+ "busyT": "Plus de salles pour aujourd’hui",
+ "busyP": "On a tellement joué aujourd’hui que le serveur gratuit est épuisé. De nouvelles salles ouvriront à {0}.",
+ "privB": "Ce que le jeu garde",
+ "solo": {
+  "b": "Jouer contre l’IA",
+  "n": "5 histoires : lesquelles sont vraies, lesquelles l’IA a inventées ?",
+  "t": "Vrai ou faux ?",
+  "w": "C’est vraiment arrivé ?",
+  "m": "Celle-là, l’IA l’a inventée.",
+  "r": "{0} sur {1} trouvées",
+  "win": "L’IA est battue !",
+  "los": "L’IA gagne !",
+  "e": [
+   "On te piège facilement. Tes amis vont adorer",
+   "Tu as du flair, mais on peut te piéger",
+   "Personne ne te piège. Teste ça sur tes amis"
+  ],
+  "f": "Avec des amis, c’est mieux : ce sont vos histoires, et vous pouvez poser des questions.",
+  "g": "Maintenant, piège tes amis",
+  "s": [
+   [
+    "Un manchot d’un zoo sert dans la garde royale norvégienne. Il est chevalier et a le grade de général.",
+    "C’est sir Nils Olav, du zoo d’Édimbourg. Il est devenu général de division en 2023."
+   ],
+   [
+    "Pendant presque vingt ans, un village d’Alaska a eu un chat pour maire. Habitants et touristes lui rendaient visite dans un magasin.",
+    "Il s’appelait Stubbs, et il était maire honoraire."
+   ],
+   [
+    "Aux Jeux olympiques, un coureur a franchi en premier la ligne du marathon. On a ensuite appris qu’il avait fait une partie du trajet en voiture.",
+    "C’était Fred Lorz, à Saint-Louis, en 1904. Sa victoire n’a pas compté."
+   ],
+   [
+    "Dans une petite ville néerlandaise, l’horloge de la tour a avancé de 12 minutes pendant un mois : un pigeon y avait fait son nid. Personne ne s’est plaint, tout le monde arrivait enfin à l’heure."
+   ],
+   [
+    "Lors d’un tournoi d’échecs dans un village islandais, un mouton a mangé la feuille où les coups étaient notés. L’arbitre a déclaré la partie nulle et le mouton a reçu un diplôme."
+   ],
+   [
+    "Dans un village écossais, pendant deux semaines, les téléphones ont joué de l’opéra au lieu de la tonalité : des fils étaient inversés. Après la réparation, les habitants ont réclamé la musique."
+   ]
+  ]
+ },
+ "waitBack": "{0} a perdu la connexion. On attend un peu"
 }, {
  "fun": {
   "name": "Drôle",
@@ -784,7 +836,7 @@ LANG("fr", {
    "La fois où tu as pris la défense de quelqu’un",
    "Un cadeau que tu n’oublieras jamais",
    "Un voyage qui a changé beaucoup de choses",
-   "Le début de ton amitié avec quelqu’un ici",
+   "Le début de ton amitié la plus étrange",
    "La fois où c’est passé tout près",
    "Un loisir que peu de gens te connaissent",
    "Ton talent le plus insolite",

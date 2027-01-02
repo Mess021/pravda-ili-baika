@@ -5,12 +5,12 @@ LANG("tr", {
  "howT": "Nasıl oynanır",
  "how": [
   [
-   "Sana bir konu çıkar",
-   "O konuda bir hikâye anlat: gerçek mi uydurma mı olacağını oyun söyler."
+   "Sana bir konu ve gizli bir kart çıkar",
+   "“Gerçek”: başından gerçekten geçen bir şeyi anlat. “Palavra”: hiç olmamış bir şey uydur. Hepsini uydurabilirsin."
   ],
   [
-   "Arkadaşların tahmin eder",
-   "Gerçek mi, palavra mı?"
+   "Arkadaşların soru sorar ve oy verir",
+   "Gerçek mi, palavra mı? Sen cevap verir, renk vermezsin."
   ],
   [
    "Puanlar sayılır",
@@ -167,7 +167,7 @@ LANG("tr", {
  "LIE": "Palavra",
  "bigTruth": "Gerçek!",
  "bigLie": "Palavra!",
- "flipB": "Kartı palavrayla değiştir",
+ "flipB": "Hiç olmadı mı? Palavraya çevir",
  "flipN": "Oyunda bir kez, kimse bilmez",
  "flipSure": "Şimdilik gerçek. Bir daha bas",
  "flipOk": "Artık palavra, uydur bakalım",
@@ -190,10 +190,10 @@ LANG("tr", {
  "timeAsk": "Herkese 30 saniye daha iste",
  "timeMine": "Herkese 30 saniye eklendi",
  "timeOf": "{0} süre istedi: herkese 30 saniye daha",
- "truthEasy": "Dürüstçe cevap ver ve inanması zor bir ayrıntı ekle.",
- "lieEasy": "İnanılacak bir cevap uydur. Ayrıntıları düşün: soru gelecek.",
- "truthHint": "Başından gerçekten geçen bir şeyi hatırla. Ne kadar inanılmaz, o kadar iyi.",
- "lieHint": "İnanılacak bir şey uydur. Ayrıntıları düşün: soru gelecek.",
+ "truthEasy": "Dürüstçe cevap ver, uydurma yok. Gerçek ne kadar tuhafsa o kadar iyi.",
+ "lieEasy": "Sana uymayan bir cevap uydur. Hepsini uydurabilirsin, yeter ki inansınlar.",
+ "truthHint": "Başından gerçekten geçen bir şeyi anlat. Ne kadar inanılmaz, o kadar iyi.",
+ "lieHint": "Başından hiç geçmemiş bir şey uydur. Hepsini uydurabilirsin, gerçek ayrıntılar palavraya yardım eder.",
  "answerPh": "Bir ile üç cümle arası. Ayrıntıları sesli anlatırsın.",
  "send": "Gönder",
  "sendT": "(gerçek)",
@@ -485,7 +485,59 @@ LANG("tr", {
   "zef": "Şeker",
   "night": "Gece"
  },
- "langFail": "Dil yüklenemedi. Tekrar dene."
+ "langFail": "Dil yüklenemedi. Tekrar dene.",
+ "truthNear": "Tam böylesi olmadı mı? En benzerini anlat.",
+ "softL": "Küfürler",
+ "softOn": "Gizle",
+ "softOff": "Göster",
+ "softN": "Hikâyelerde yerlerine yıldız konur. İsimlerde her zaman gizlidir.",
+ "about": "yaklaşık {0} dk",
+ "phoneHost": "Oda sahibi sensin: oyun sürerken sayfayı kapatma ya da arka plana alma, yoksa herkeste durur.",
+ "plT": "Birini çıkar",
+ "busyT": "Bugünlük oda kalmadı",
+ "busyP": "Bugün o kadar çok oynandı ki ücretsiz sunucu doldu. Yeni odalar saat {0} itibarıyla açılacak.",
+ "privB": "Oyun neyi saklar",
+ "solo": {
+  "b": "Yapay zekâya karşı oyna",
+  "n": "5 hikâye: hangisi gerçek, hangisini yapay zekâ uydurdu?",
+  "t": "Gerçek mi, palavra mı?",
+  "w": "Bu gerçekten oldu mu?",
+  "m": "Bunu yapay zekâ uydurdu.",
+  "r": "{1} hikâyeden {0} doğru",
+  "win": "Yapay zekâyı yendin!",
+  "los": "Yapay zekâ kazandı!",
+  "e": [
+   "Seni kandırmak kolay. Arkadaşların bayılacak",
+   "Sezgin iyi ama kandırılabilirsin",
+   "Seni kimse kandıramaz. Şimdi arkadaşlarını dene"
+  ],
+  "f": "Arkadaşlarla daha iyi: hikâyeler sizin ve anlatana soru sorabilirsiniz.",
+  "g": "Şimdi arkadaşlarını kandır",
+  "s": [
+   [
+    "Bir hayvanat bahçesi pengueni Norveç Kraliyet Muhafızları’nda görevli. Şövalye unvanı ve general rütbesi var.",
+    "Edinburgh Hayvanat Bahçesi’nden Sir Nils Olav. 2023’te tümgeneral oldu."
+   ],
+   [
+    "Alaska’da bir köyün belediye başkanı neredeyse yirmi yıl boyunca bir kediydi. Köylüler ve turistler onu bir dükkânda ziyaret ederdi.",
+    "Adı Stubbs’tı ve fahri başkandı."
+   ],
+   [
+    "Olimpiyatlarda bir koşucu maratonu ilk sırada bitirdi. Sonra yolun bir kısmını arabayla gittiği anlaşıldı.",
+    "Fred Lorz, St. Louis, 1904. Birinciliği sayılmadı."
+   ],
+   [
+    "Küçük bir Hollanda kasabasında kule saati bir ay boyunca 12 dakika ileri gitti, çünkü içine bir güvercin yuva yapmıştı. Kimse şikâyet etmedi: herkes sonunda zamanında geliyordu."
+   ],
+   [
+    "İzlanda’da bir köydeki satranç turnuvasında bir koyun hamlelerin yazıldığı kâğıdı yedi. Hakem beraberlik verdi, koyuna da katılım belgesi verildi."
+   ],
+   [
+    "Bir İskoç köyünde iki hafta boyunca telefonlarda çevir sesi yerine opera çaldı, çünkü kablolar karışmıştı. Onarılınca köylüler müziği geri istedi."
+   ]
+  ]
+ },
+ "waitBack": "{0} bağlantısını kaybetti. Biraz bekliyoruz"
 }, {
  "fun": {
   "name": "Komik",
@@ -784,7 +836,7 @@ LANG("tr", {
    "Birini savunduğun an",
    "Hep hatırlayacağın bir hediye",
    "Çok şeyi değiştiren bir yolculuk",
-   "Buradaki biriyle arkadaşlığın nasıl başladı",
+   "En tuhaf arkadaşlığın nasıl başladı",
    "Kıl payı kurtulduğun an",
    "Az kişinin bildiği bir hobin",
    "En sıra dışı yeteneğin",

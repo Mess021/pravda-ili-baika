@@ -5,12 +5,12 @@ LANG("pt", {
  "howT": "Como jogar",
  "how": [
   [
-   "Você recebe um tema",
-   "Conte uma história sobre ele: real ou inventada, o jogo diz qual."
+   "Você recebe um tema e uma carta secreta",
+   "“Verdade”: conte algo que aconteceu mesmo com você. “Mentira”: invente algo que não aconteceu. Pode inventar tudo."
   ],
   [
-   "A galera adivinha",
-   "É verdade ou é mentira?"
+   "A galera pergunta e vota",
+   "É verdade ou é mentira? Você responde e mantém a cara séria."
   ],
   [
    "Hora dos pontos",
@@ -167,7 +167,7 @@ LANG("pt", {
  "LIE": "Mentira",
  "bigTruth": "É verdade!",
  "bigLie": "É mentira!",
- "flipB": "Trocar a carta por mentira",
+ "flipB": "Nunca aconteceu? Troque por mentira",
  "flipN": "Uma vez por jogo, ninguém vai saber",
  "flipSure": "Ainda é verdade. Aperte de novo",
  "flipOk": "Agora é mentira, pode inventar",
@@ -190,10 +190,10 @@ LANG("pt", {
  "timeAsk": "Pedir mais 30 segundos para todo mundo",
  "timeMine": "Mais 30 segundos para todo mundo",
  "timeOf": "{0} pediu tempo: mais 30 segundos para todo mundo",
- "truthEasy": "Responda com sinceridade e inclua um detalhe difícil de acreditar.",
- "lieEasy": "Invente uma resposta que convença. Pense nos detalhes: vão perguntar.",
- "truthHint": "Lembre de algo que aconteceu com você. Quanto mais absurdo, melhor.",
- "lieHint": "Invente algo que convença. Pense nos detalhes: vão perguntar.",
+ "truthEasy": "Responda com sinceridade, sem inventar. Quanto mais estranha a verdade, melhor.",
+ "lieEasy": "Invente uma resposta que não seja a sua. Pode inventar tudo, desde que acreditem.",
+ "truthHint": "Conte algo que aconteceu mesmo com você. Quanto mais absurdo, melhor.",
+ "lieHint": "Invente algo que nunca aconteceu com você. Pode inventar tudo, e detalhes reais ajudam a mentir.",
  "answerPh": "De uma a três frases. Os detalhes você conta em voz alta.",
  "send": "Enviar",
  "sendT": "a verdade",
@@ -485,7 +485,59 @@ LANG("pt", {
   "zef": "Chiclete",
   "night": "Noite"
  },
- "langFail": "Não deu para carregar o idioma. Tente de novo."
+ "langFail": "Não deu para carregar o idioma. Tente de novo.",
+ "truthNear": "Nada exatamente assim? Conte o caso mais parecido.",
+ "softL": "Palavrões",
+ "softOn": "Esconder",
+ "softOff": "Mostrar",
+ "softN": "Nas histórias aparecem asteriscos no lugar. Nos nomes ficam sempre escondidos.",
+ "about": "uns {0} min",
+ "phoneHost": "Você é o anfitrião: não minimize o jogo durante a partida, senão ele para para todo mundo.",
+ "plT": "Tirar alguém",
+ "busyT": "Acabaram as salas de hoje",
+ "busyP": "Jogaram tanto hoje que o servidor gratuito acabou. Novas salas abrem às {0}.",
+ "privB": "O que o jogo guarda",
+ "solo": {
+  "b": "Jogar contra a IA",
+  "n": "5 histórias: quais são verdade e quais a IA inventou?",
+  "t": "Verdade ou mentira?",
+  "w": "Aconteceu mesmo?",
+  "m": "Essa a IA inventou.",
+  "r": "{0} de {1} acertos",
+  "win": "Você venceu a IA!",
+  "los": "A IA venceu!",
+  "e": [
+   "É fácil enganar você. A galera vai adorar",
+   "Você tem faro, mas dá para enganar",
+   "Ninguém engana você. Agora teste com a galera"
+  ],
+  "f": "Com a galera é melhor: as histórias são de vocês e dá para fazer perguntas.",
+  "g": "Agora engane a galera",
+  "s": [
+   [
+    "Um pinguim de zoológico serve na Guarda Real da Noruega. Ele tem título de cavaleiro e patente de general.",
+    "É o sir Nils Olav, do zoológico de Edimburgo. Em 2023 ele virou major-general."
+   ],
+   [
+    "Por quase vinte anos, um vilarejo no Alasca teve um gato como prefeito. Moradores e turistas o visitavam numa loja.",
+    "Ele se chamava Stubbs e era prefeito honorário."
+   ],
+   [
+    "Numa Olimpíada, um corredor cruzou primeiro a chegada da maratona. Depois descobriram que ele tinha feito parte do caminho de carro.",
+    "Foi Fred Lorz, em St. Louis, 1904. A vitória não valeu."
+   ],
+   [
+    "Numa cidadezinha holandesa, o relógio da torre ficou um mês adiantado 12 minutos porque um pombo fez ninho nele. Ninguém reclamou: enfim todos chegavam na hora."
+   ],
+   [
+    "Num torneio de xadrez numa vila da Islândia, uma ovelha comeu a folha com os lances. O juiz declarou empate e deu um diploma à ovelha."
+   ],
+   [
+    "Numa vila escocesa, por duas semanas os telefones tocaram ópera em vez do sinal de linha: trocaram os fios. Quando consertaram, os moradores pediram a música de volta."
+   ]
+  ]
+ },
+ "waitBack": "{0} perdeu a conexão. Vamos esperar um pouco"
 }, {
  "fun": {
   "name": "Engraçados",
@@ -784,7 +836,7 @@ LANG("pt", {
    "A vez em que você defendeu alguém",
    "Um presente para lembrar a vida toda",
    "Uma viagem que mudou muita coisa",
-   "Como começou a sua amizade com alguém daqui",
+   "Como começou a sua amizade mais estranha",
    "Uma vez em que você escapou por pouco",
    "Um hobby que pouca gente conhece",
    "Sua habilidade mais inusitada",

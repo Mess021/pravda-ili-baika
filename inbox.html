@@ -32,7 +32,7 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}label.k{font-size:15px;displa
 <label class="k"><input type="checkbox" id="keep"> Запомнить на этом устройстве</label><p class="err" id="err" role="alert" hidden></p><button>Открыть</button></form>
 <div class="card" id="setup" hidden><p><b>Пароль ещё не задан.</b> Отзывы уже собираются, но открыть их пока нельзя. Один раз сделай так:</p>
 <ol><li>Открой Cloudflare, раздел <b>Workers &amp; Pages</b>, проект <b>o-rly</b>.</li><li>Вкладка <b>Settings</b>, блок <b>Variables and Secrets</b>, кнопка <b>Add</b>.</li><li>Тип <b>Secret</b>, имя <b>BOX_KEY</b>, значение: твой новый пароль, от 12 знаков.</li><li>Нажми <b>Deploy</b>, подожди минуту и обнови эту страницу.</li></ol></div>
-<div class="row" id="bar" hidden><button data-f="">Все</button><button data-f="bug" class="off">Проблемы</button><button data-f="idea" class="off">Идеи</button><button id="net" class="off">Связь</button><button class="line" id="copy">Скопировать всё</button><button class="line" id="out">Выйти</button></div>
+<div class="row" id="bar" hidden><button data-f="">Все</button><button data-f="bug" class="off">Проблемы</button><button data-f="idea" class="off">Идеи</button><button id="net" class="off">Связь</button><button id="days" class="off">Партии</button><button class="line" id="copy">Скопировать всё</button><button class="line" id="out">Выйти</button></div>
 <p id="sum" hidden></p><div id="list" style="display:grid;gap:14px"></div>
 </main>
 <script>
@@ -64,6 +64,21 @@ async function openNet() {
   $('#list').replaceChildren(...l.map(x => { const c = el('article', 'card', ''), r = el('div', 'row', ''); r.append(el('span', 'tag ' + (x.end === 'reload' || x.end === 'swap' ? 'idea' : ''), END[x.end] || 'Обрыв'), el('b', '', x.who || 'Без имени'), el('span', 'info', (x.role === 'host' ? 'ведущий, ' : '') + 'комната ' + x.room + ', ' + when(x.at))); c.append(r, el('p', 'text', netLine(x))); return c; }), ...(l.length ? [top] : []));
   shownNet = l;
 }
+// счётчик партий: только числа, без имён и адресов. Сутки по Гринвичу, как и бесплатный лимит Cloudflare
+const FREE = 13000 / .128 / 3600, top3 = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => k + ' ' + n).join(', ');
+async function openDays() {
+  let o; try { o = await ask({ op: 'days' }); } catch (e) { o = {}; }
+  for (const b of document.querySelectorAll('[data-f]')) b.className = 'off'; $('#net').className = 'off'; $('#days').className = ''; shownNet = null;
+  const l = o.items || [], sum = k => l.slice(0, 7).reduce((n, x) => n + (x[k] || 0), 0);
+  $('#sum').textContent = !o.items ? 'Сервер не ответил. Попробуй ещё раз.' : !l.length ? 'Партий пока не было.' : `За последние ${Math.min(7, l.length)} дн. с играми: партий начали ${sum('start')}, доиграли ${sum('done')}, проб в одиночку ${sum('solo')}.`;
+  $('#list').replaceChildren(...l.map(x => {
+    const c = el('article', 'card', ''), h = (x.sec || 0) / 3600, r = el('div', 'row', ''), one = (x.start || 0) ? ((x.ppl || 0) / x.start).toFixed(1).replace('.', ',') : '0';
+    r.append(el('span', 'tag idea', new Date(x.day + 'T12:00Z').toLocaleDateString('ru', { day: 'numeric', month: 'long' })), el('b', '', `Начали ${x.start || 0}, доиграли ${x.done || 0}`));
+    c.append(r, el('p', 'text', `Комнат открыли ${x.rooms || 0}, гости пришли в ${x.joined || 0}. В партии в среднем ${one} игрока, историй ${x.tales || 0}. Проб в одиночку: ${x.solo || 0}.`),
+      el('p', 'info', `Сервер: ${h.toFixed(1).replace('.', ',')} ч из ${FREE.toFixed(0)} бесплатных (${Math.round(h / FREE * 100)} %)` + (x.from ? '. Откуда: ' + top3(x.from) : '') + (x.langs ? '. Языки: ' + top3(x.langs) : '')));
+    return c;
+  }));
+}
 let shownNet = null;
 const shown = () => items.filter(x => !f || x.kind === f);
 async function open() {
@@ -86,7 +101,7 @@ function draw() {
   }));
 }
 $('#login').onsubmit = async e => { e.preventDefault(); key = $('#key').value; await open(); if ($('#login').hidden && !$('#bar').hidden) { put($('#keep').checked ? localStorage : sessionStorage, key); $('#key').value = ''; } };
-$('#bar').onclick = e => { if (e.target.id === 'net') return openNet(); if (e.target.dataset.f !== undefined) { f = e.target.dataset.f; shownNet = null; $('#net').className = 'off'; draw(); } };
+$('#bar').onclick = e => { if (e.target.id === 'net') { $('#days').className = 'off'; return openNet(); } if (e.target.id === 'days') return openDays(); if (e.target.dataset.f !== undefined) { f = e.target.dataset.f; shownNet = null; $('#net').className = $('#days').className = 'off'; draw(); } };
 $('#copy').onclick = async e => { const x = shownNet ? shownNet.map(x => `[${END[x.end]}, ${when(x.at)}, ${x.room}] ${x.who}: ${netLine(x)}`).join('\n') : shown().map(x => `[${kind(x)}, ${when(x.at)}] ${x.text}\n(${x.info})`).join('\n\n'); try { await navigator.clipboard.writeText(x); e.target.textContent = 'Скопировано'; } catch (y) { e.target.textContent = 'Не вышло'; } setTimeout(() => { e.target.textContent = 'Скопировать всё'; }, 2000); };
 $('#out').onclick = () => { key = ''; put(localStorage, ''); put(sessionStorage, ''); location.reload(); };
 key = get(sessionStorage) || get(localStorage); open();

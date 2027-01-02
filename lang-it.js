@@ -5,12 +5,12 @@ LANG("it", {
  "howT": "Come si gioca",
  "how": [
   [
-   "Ricevi un tema",
-   "Racconta una storia su quel tema: vera o inventata, te lo dice il gioco."
+   "Ricevi un tema e una carta segreta",
+   "«Verità»: racconta qualcosa che ti è successo davvero. «Bugia»: inventa qualcosa che non è mai successo. Puoi inventare tutto."
   ],
   [
-   "Gli altri indovinano",
-   "È la verità o è una bugia?"
+   "Gli altri fanno domande e votano",
+   "È la verità o è una bugia? Tu rispondi e resti impassibile."
   ],
   [
    "Si contano i punti",
@@ -167,7 +167,7 @@ LANG("it", {
  "LIE": "Bugia",
  "bigTruth": "È vero!",
  "bigLie": "È una bugia!",
- "flipB": "Cambia la carta con una bugia",
+ "flipB": "Mai successo? Passa alla bugia",
  "flipN": "Una volta a partita, nessuno lo saprà",
  "flipSure": "È ancora la verità. Premi di nuovo",
  "flipOk": "Adesso è una bugia, inventa qualcosa",
@@ -190,10 +190,10 @@ LANG("it", {
  "timeAsk": "Chiedi 30 secondi in più per tutti",
  "timeMine": "30 secondi in più per tutti",
  "timeOf": "{0} chiede tempo: 30 secondi in più per tutti",
- "truthEasy": "Rispondi con sincerità e aggiungi un dettaglio difficile da credere.",
- "lieEasy": "Inventa una risposta credibile. Pensa ai dettagli: ti faranno domande.",
- "truthHint": "Ricorda qualcosa che ti è successo davvero. Più è incredibile, meglio è.",
- "lieHint": "Inventa qualcosa di credibile. Pensa ai dettagli: ti faranno domande.",
+ "truthEasy": "Rispondi con sincerità, senza inventare. Più la verità è strana, meglio è.",
+ "lieEasy": "Inventa una risposta che non è la tua. Puoi inventare tutto, basta che ci credano.",
+ "truthHint": "Racconta qualcosa che ti è successo davvero. Più è incredibile, meglio è.",
+ "lieHint": "Inventa qualcosa che non ti è mai successo. Puoi inventare tutto, e i dettagli veri aiutano a mentire.",
  "answerPh": "Da una a tre frasi. I dettagli li racconti a voce.",
  "send": "Invia",
  "sendT": "la verità",
@@ -485,7 +485,59 @@ LANG("it", {
   "zef": "Zucchero",
   "night": "Notte"
  },
- "langFail": "La lingua non si è caricata. Riprova."
+ "langFail": "La lingua non si è caricata. Riprova.",
+ "truthNear": "Niente di identico? Racconta la cosa più simile.",
+ "softL": "Parolacce",
+ "softOn": "Nascondi",
+ "softOff": "Mostra",
+ "softN": "Nelle storie compaiono asterischi. Nei nomi sono sempre nascoste.",
+ "about": "circa {0} min",
+ "phoneHost": "Fai tu da host: tieni aperto il gioco durante la partita, altrimenti si ferma per tutti.",
+ "plT": "Togli qualcuno",
+ "busyT": "Per oggi le stanze sono finite",
+ "busyP": "Oggi si è giocato così tanto che il server gratuito si è esaurito. Le nuove stanze aprono alle {0}.",
+ "privB": "Cosa conserva il gioco",
+ "solo": {
+  "b": "Gioca contro l’IA",
+  "n": "5 storie: quali sono vere e quali le ha inventate l’IA?",
+  "t": "Verità o bugia?",
+  "w": "È successo davvero?",
+  "m": "Questa l’ha inventata l’IA.",
+  "r": "{0} su {1} indovinate",
+  "win": "Hai battuto l’IA!",
+  "los": "Vince l’IA!",
+  "e": [
+   "È facile fregarti. I tuoi amici saranno contenti",
+   "Hai fiuto, ma ti si può fregare",
+   "Nessuno ti frega. Ora prova con gli amici"
+  ],
+  "f": "Con gli amici è meglio: le storie sono vostre e potete fare domande.",
+  "g": "Ora frega i tuoi amici",
+  "s": [
+   [
+    "Un pinguino di uno zoo presta servizio nella Guardia reale norvegese. Ha il titolo di cavaliere e il grado di generale.",
+    "È sir Nils Olav, dello zoo di Edimburgo. Nel 2023 è diventato maggior generale."
+   ],
+   [
+    "Per quasi vent’anni un paesino dell’Alaska ha avuto un gatto come sindaco. Abitanti e turisti andavano a trovarlo in un negozio.",
+    "Si chiamava Stubbs ed era sindaco onorario."
+   ],
+   [
+    "Alle Olimpiadi un corridore tagliò per primo il traguardo della maratona. Poi si scoprì che aveva fatto parte del percorso in auto.",
+    "Era Fred Lorz, a St. Louis, nel 1904. La vittoria non fu valida."
+   ],
+   [
+    "In una cittadina olandese l’orologio della torre andò avanti di 12 minuti per un mese: un piccione ci aveva fatto il nido. Nessuno protestò: finalmente erano tutti puntuali."
+   ],
+   [
+    "A un torneo di scacchi in un villaggio islandese una pecora mangiò il foglio con le mosse. L’arbitro dichiarò patta e alla pecora diedero un diploma."
+   ],
+   [
+    "In un villaggio scozzese, per due settimane, i telefoni suonarono l’opera invece del segnale di linea: fili scambiati. Dopo la riparazione gli abitanti rivollero la musica."
+   ]
+  ]
+ },
+ "waitBack": "{0} ha perso la connessione. Aspettiamo un attimo"
 }, {
  "fun": {
   "name": "Divertenti",
@@ -784,7 +836,7 @@ LANG("it", {
    "Quella volta che hai difeso qualcuno",
    "Un regalo che ricorderai sempre",
    "Un viaggio che ha cambiato tante cose",
-   "Com’è nata la tua amicizia con qualcuno qui",
+   "Com’è nata la tua amicizia più strana",
    "Quella volta che ci è mancato un pelo",
    "Un hobby che pochi ti conoscono",
    "La tua abilità più insolita",

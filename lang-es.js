@@ -5,12 +5,12 @@ LANG("es", {
  "howT": "Cómo se juega",
  "how": [
   [
-   "Te toca un tema",
-   "Cuenta una historia sobre él: real o inventada, el juego te dirá cuál."
+   "Te toca un tema y una carta secreta",
+   "«Verdad»: cuenta algo que te pasó de verdad. «Mentira»: inventa algo que no te pasó. Puedes inventarlo todo."
   ],
   [
-   "El resto adivina",
-   "¿Es verdad o es mentira?"
+   "El resto pregunta y vota",
+   "¿Es verdad o es mentira? Tú respondes y pones cara de póker."
   ],
   [
    "Se cuentan los puntos",
@@ -167,7 +167,7 @@ LANG("es", {
  "LIE": "Mentira",
  "bigTruth": "¡Es verdad!",
  "bigLie": "¡Es mentira!",
- "flipB": "Cambiar la carta por una mentira",
+ "flipB": "¿No te pasó? Cámbiala por mentira",
  "flipN": "Una vez por partida, nadie se enterará",
  "flipSure": "Aún es verdad. Pulsa otra vez",
  "flipOk": "Ahora te toca mentir, inventa algo",
@@ -190,10 +190,10 @@ LANG("es", {
  "timeAsk": "Pedir 30 segundos más para todos",
  "timeMine": "30 segundos más para todos",
  "timeOf": "{0} pide tiempo: 30 segundos más para todos",
- "truthEasy": "Responde con sinceridad y añade un detalle difícil de creer.",
- "lieEasy": "Inventa una respuesta creíble. Piensa los detalles: habrá preguntas.",
- "truthHint": "Recuerda algo que te pasó de verdad. Cuanto más increíble, mejor.",
- "lieHint": "Inventa algo que se puedan creer. Piensa los detalles: habrá preguntas.",
+ "truthEasy": "Responde con sinceridad, sin inventar. Cuanto más rara la verdad, mejor.",
+ "lieEasy": "Inventa una respuesta que no sea la tuya. Puedes inventarlo todo, con tal de que se lo crean.",
+ "truthHint": "Cuenta algo que te pasó de verdad. Cuanto más increíble, mejor.",
+ "lieHint": "Inventa algo que nunca te pasó. Puedes inventarlo todo, y los detalles reales ayudan a mentir.",
  "answerPh": "De una a tres frases. Los detalles, mejor en voz alta.",
  "send": "Enviar",
  "sendT": "la verdad",
@@ -485,7 +485,59 @@ LANG("es", {
   "zef": "Caramelo",
   "night": "Noche"
  },
- "langFail": "No se pudo cargar el idioma. Inténtalo de nuevo."
+ "langFail": "No se pudo cargar el idioma. Inténtalo de nuevo.",
+ "truthNear": "¿Nada exactamente así? Cuenta lo más parecido que te pasó.",
+ "softL": "Palabrotas",
+ "softOn": "Ocultar",
+ "softOff": "Mostrar",
+ "softN": "En las historias saldrán asteriscos. En los nombres siempre se ocultan.",
+ "about": "unos {0} min",
+ "phoneHost": "Eres anfitrión: no cierres ni minimices el juego durante la partida o se parará para todo el mundo.",
+ "plT": "Sacar a alguien",
+ "busyT": "Hoy ya no quedan salas",
+ "busyP": "Hoy se ha jugado tanto que el servidor gratuito se ha agotado. Habrá salas nuevas a las {0}.",
+ "privB": "Qué guarda el juego",
+ "solo": {
+  "b": "Jugar contra la IA",
+  "n": "5 historias: ¿cuáles son verdad y cuáles inventó la IA?",
+  "t": "¿Verdad o mentira?",
+  "w": "¿Pasó de verdad?",
+  "m": "Esta la inventó la IA.",
+  "r": "{0} de {1} aciertos",
+  "win": "¡Has ganado a la IA!",
+  "los": "¡Gana la IA!",
+  "e": [
+   "Es fácil engañarte. A tus amigos les va a encantar",
+   "Tienes olfato, pero se te puede engañar",
+   "A ti no hay quien te engañe. Ahora prueba con tus amigos"
+  ],
+  "f": "Con amigos es mejor: las historias son vuestras y podéis hacer preguntas.",
+  "g": "Ahora engaña a tus amigos",
+  "s": [
+   [
+    "Un pingüino de un zoo sirve en la Guardia Real noruega. Tiene título de caballero y rango de general.",
+    "Es sir Nils Olav, del zoo de Edimburgo. En 2023 ascendió a general de división."
+   ],
+   [
+    "Durante casi veinte años, un pueblo de Alaska tuvo a un gato como alcalde. Vecinos y turistas lo visitaban en una tienda.",
+    "Se llamaba Stubbs y era alcalde honorario."
+   ],
+   [
+    "En unos Juegos Olímpicos, un corredor cruzó primero la meta del maratón. Luego se supo que había hecho parte del camino en coche.",
+    "Fue Fred Lorz, en San Luis, 1904. Su victoria no valió."
+   ],
+   [
+    "En un pueblo holandés, el reloj de la torre adelantó 12 minutos durante un mes porque una paloma había anidado dentro. Nadie se quejó: por fin todos llegaban a tiempo."
+   ],
+   [
+    "En un torneo de ajedrez en una aldea islandesa, una oveja se comió la hoja con las jugadas. El árbitro declaró tablas y le dio un diploma a la oveja."
+   ],
+   [
+    "En un pueblo escocés, durante dos semanas los teléfonos sonaban a ópera en vez de dar tono: habían cruzado los cables. Al arreglarlo, los vecinos pidieron que volviera la música."
+   ]
+  ]
+ },
+ "waitBack": "{0} ha perdido la conexión. Esperamos un poco"
 }, {
  "fun": {
   "name": "Divertidos",
@@ -784,7 +836,7 @@ LANG("es", {
    "Cuando diste la cara por alguien",
    "Un regalo que nunca olvidarás",
    "Un viaje que cambió muchas cosas",
-   "Cómo empezó tu amistad con alguien de aquí",
+   "Cómo empezó tu amistad más rara",
    "Una vez que te libraste por poco",
    "Una afición que pocos conocen",
    "Tu habilidad más curiosa",

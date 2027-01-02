@@ -5,12 +5,12 @@ LANG("pl", {
  "howT": "Jak grać",
  "how": [
   [
-   "Dostajesz temat",
-   "Opowiedz o nim historię: prawdziwą albo zmyśloną, gra podpowie którą."
+   "Dostajesz temat i tajną kartę",
+   "„Prawda”: opowiedz coś, co naprawdę cię spotkało. „Ściema”: wymyśl coś, co się nie zdarzyło. Możesz zmyślić wszystko."
   ],
   [
-   "Reszta zgaduje",
-   "Prawda czy ściema?"
+   "Reszta wypytuje i głosuje",
+   "Prawda czy ściema? A ty odpowiadasz z kamienną twarzą."
   ],
   [
    "Liczymy punkty",
@@ -167,7 +167,7 @@ LANG("pl", {
  "LIE": "Ściema",
  "bigTruth": "To prawda!",
  "bigLie": "To ściema!",
- "flipB": "Zamień kartę na ściemę",
+ "flipB": "Nic takiego nie było? Zmień na ściemę",
  "flipN": "Raz na grę, nikt się nie dowie",
  "flipSure": "Na razie prawda. Kliknij jeszcze raz",
  "flipOk": "Teraz to ściema, wymyśl coś",
@@ -190,10 +190,10 @@ LANG("pl", {
  "timeAsk": "Poproś o 30 sekund więcej dla wszystkich",
  "timeMine": "Wszyscy mają 30 sekund więcej",
  "timeOf": "{0} prosi o czas: 30 sekund więcej dla wszystkich",
- "truthEasy": "Odpowiedz szczerze i dorzuć szczegół, w który trudno uwierzyć.",
- "lieEasy": "Wymyśl odpowiedź, w którą uwierzą. Przemyśl szczegóły: będą pytania.",
- "truthHint": "Przypomnij sobie coś, co naprawdę cię spotkało. Im dziwniejsze, tym lepsze.",
- "lieHint": "Wymyśl coś, w co uwierzą. Przemyśl szczegóły: będą pytania.",
+ "truthEasy": "Odpowiedz szczerze, bez zmyślania. Im dziwniejsza prawda, tym lepiej.",
+ "lieEasy": "Wymyśl odpowiedź, która nie jest o tobie. Możesz zmyślić wszystko, byle uwierzyli.",
+ "truthHint": "Opowiedz coś, co naprawdę cię spotkało. Im dziwniejsze, tym lepsze.",
+ "lieHint": "Wymyśl coś, co cię nigdy nie spotkało. Możesz zmyślić wszystko, a prawdziwe szczegóły pomogą ściemniać.",
  "answerPh": "Jedno do trzech zdań. Szczegóły zostaw na opowiadanie.",
  "send": "Wyślij",
  "sendT": "prawdę",
@@ -485,7 +485,59 @@ LANG("pl", {
   "zef": "Cukierek",
   "night": "Noc"
  },
- "langFail": "Nie udało się wczytać języka. Spróbuj ponownie."
+ "langFail": "Nie udało się wczytać języka. Spróbuj ponownie.",
+ "truthNear": "Dokładnie tak nie było? Opowiedz coś najbardziej podobnego.",
+ "softL": "Wulgaryzmy",
+ "softOn": "Ukrywaj",
+ "softOff": "Pokazuj",
+ "softN": "W historiach zamiast nich będą gwiazdki. W imionach są zawsze ukryte.",
+ "about": "około {0} min",
+ "phoneHost": "Prowadzisz grę: nie minimalizuj jej w trakcie, bo zatrzyma się wszystkim.",
+ "plT": "Usuń kogoś",
+ "busyT": "Na dziś skończyły się pokoje",
+ "busyP": "Dziś grano tak dużo, że darmowy serwer się wyczerpał. Nowe pokoje otworzą się o {0}.",
+ "privB": "Co gra zapisuje",
+ "solo": {
+  "b": "Zagraj przeciwko AI",
+  "n": "5 historii: które są prawdziwe, a które zmyśliła AI?",
+  "t": "Prawda czy ściema?",
+  "w": "Czy to się naprawdę zdarzyło?",
+  "m": "To zmyśliła AI.",
+  "r": "Trafione: {0} z {1}",
+  "win": "AI pokonana!",
+  "los": "AI wygrywa!",
+  "e": [
+   "Łatwo cię nabrać. Znajomi będą zachwyceni",
+   "Masz nosa, ale da się ciebie nabrać",
+   "Ciebie nikt nie nabierze. Sprawdź to na znajomych"
+  ],
+  "f": "Ze znajomymi jest lepiej: historie są wasze, a opowiadającego można wypytać.",
+  "g": "Teraz nabierz znajomych",
+  "s": [
+   [
+    "Pewien pingwin z zoo służy w norweskiej Gwardii Królewskiej. Ma tytuł szlachecki i stopień generała.",
+    "To sir Nils Olav z zoo w Edynburgu. W 2023 roku został generałem majorem."
+   ],
+   [
+    "W osadzie na Alasce przez prawie dwadzieścia lat burmistrzem był kot. Mieszkańcy i turyści odwiedzali go w sklepie.",
+    "Nazywał się Stubbs i był burmistrzem honorowym."
+   ],
+   [
+    "Na olimpiadzie biegacz jako pierwszy przekroczył metę maratonu. Potem wyszło na jaw, że część trasy przejechał samochodem.",
+    "To Fred Lorz, St. Louis, 1904 rok. Zwycięstwa mu nie uznano."
+   ],
+   [
+    "W holenderskim miasteczku zegar na wieży przez miesiąc spieszył się o 12 minut, bo gołąb uwił w nim gniazdo. Nikt nie narzekał: wszyscy wreszcie przychodzili na czas."
+   ],
+   [
+    "Na turnieju szachowym w islandzkiej wsi owca zjadła kartkę z zapisem partii. Sędzia ogłosił remis, a owca dostała dyplom."
+   ],
+   [
+    "W szkockiej wsi przez dwa tygodnie zamiast sygnału w telefonach grała opera, bo pomylono kable. Gdy to naprawiono, mieszkańcy chcieli muzykę z powrotem."
+   ]
+  ]
+ },
+ "waitBack": "{0}: utracono połączenie. Chwilę czekamy"
 }, {
  "fun": {
   "name": "Śmieszne",
@@ -784,7 +836,7 @@ LANG("pl", {
    "Jak trzeba było stanąć w czyjejś obronie",
    "Prezent, który pamięta się na zawsze",
    "Podróż, która dużo zmieniła",
-   "Jak zaczęła się twoja przyjaźń z kimś stąd",
+   "Jak zaczęła się twoja najdziwniejsza przyjaźń",
    "Było o włos",
    "Hobby, o którym mało kto wie",
    "Twoja najbardziej nietypowa umiejętność",
