@@ -32,7 +32,7 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}label.k{font-size:15px;displa
 <label class="k"><input type="checkbox" id="keep"> Запомнить на этом устройстве</label><p class="err" id="err" role="alert" hidden></p><button>Открыть</button></form>
 <div class="card" id="setup" hidden><p><b>Пароль ещё не задан.</b> Отзывы уже собираются, но открыть их пока нельзя. Один раз сделай так:</p>
 <ol><li>Открой Cloudflare, раздел <b>Workers &amp; Pages</b>, проект <b>o-rly</b>.</li><li>Вкладка <b>Settings</b>, блок <b>Variables and Secrets</b>, кнопка <b>Add</b>.</li><li>Тип <b>Secret</b>, имя <b>BOX_KEY</b>, значение: твой новый пароль, от 12 знаков.</li><li>Нажми <b>Deploy</b>, подожди минуту и обнови эту страницу.</li></ol></div>
-<div class="row" id="bar" hidden><button data-f="">Все</button><button data-f="bug" class="off">Проблемы</button><button data-f="idea" class="off">Идеи</button><button class="line" id="copy">Скопировать всё</button><button class="line" id="out">Выйти</button></div>
+<div class="row" id="bar" hidden><button data-f="">Все</button><button data-f="bug" class="off">Проблемы</button><button data-f="idea" class="off">Идеи</button><button id="net" class="off">Связь</button><button class="line" id="copy">Скопировать всё</button><button class="line" id="out">Выйти</button></div>
 <p id="sum" hidden></p><div id="list" style="display:grid;gap:14px"></div>
 </main>
 <script>
@@ -43,6 +43,28 @@ const ask = async o => { const r = await fetch('/box', { method: 'POST', headers
 const ERR = { key: 'Пароль не подошёл.', wait: 'Слишком много неверных попыток. Попробуй завтра или из другой сети.', weak: 'Пароль в Cloudflare короче 12 знаков. Задай там подлиннее, иначе его могут подобрать.' };
 const when = t => new Date(t).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const kind = x => x.kind === 'idea' ? 'Идея' : 'Проблема';
+// журнал связи: кто пропадал, на сколько и сколько успело прийти по соединению
+const KB = b => (b / 1024).toFixed(1).replace('.', ',') + ' КБ', sec = ms => ms < 60000 ? Math.round(ms / 1000) + ' с' : Math.round(ms / 60000) + ' мин', mid = l => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
+const END = { back: 'Обрыв', gone: 'Не вернулся', reload: 'Обновил страницу' };
+function netLine(x) {
+  const a = [];
+  a.push(x.end === 'gone' ? 'пропал и за 3 минуты не вернулся' : 'его не было ' + sec(x.away + x.quiet));
+  if (x.code === 4011 || x.code === 4007) a.push('связь замерла, ' + sec(x.quiet) + ' тишины'); else a.push('соединение закрылось, код ' + x.code);
+  a.push('до этого прожило ' + sec(x.sec * 1000) + ', пришло ' + KB(x.b) + ' (' + x.n + ' сообщ.)');
+  if (x.tries) a.push('попыток вернуться: ' + (x.tries + 1)); if (x.hid) a.push('вкладка была свёрнута');
+  return a.join('; ');
+}
+async function openNet() {
+  let o; try { o = await ask({ op: 'net' }); } catch (e) { o = {}; }
+  for (const b of document.querySelectorAll('[data-f]')) b.className = 'off'; $('#net').className = '';
+  const l = o.items || [], cut = l.filter(x => x.end !== 'reload' && !x.hid);
+  $('#sum').textContent = !o.items ? 'Сервер не ответил. Попробуй ещё раз.' : !l.length ? 'Обрывов не было.' : `Обрывов: ${cut.length}. ` + (cut.length > 2 ? `Обычно связь пропадает через ${sec(mid(cut.map(x => x.sec)) * 1000)}, когда пришло ${KB(mid(cut.map(x => x.b)))}. ` : '') + `Записи хранятся ${o.days} дней.`;
+  const top = el('div', 'row', ''), d = el('button', 'line', 'Удалить журнал'); top.append(d);
+  d.onclick = async () => { if (d.textContent !== 'Точно удалить?') { d.textContent = 'Точно удалить?'; setTimeout(() => { d.textContent = 'Удалить журнал'; }, 4000); return; } await ask({ op: 'netdel' }).catch(() => ({})); openNet(); };
+  $('#list').replaceChildren(...l.map(x => { const c = el('article', 'card', ''), r = el('div', 'row', ''); r.append(el('span', 'tag ' + (x.end === 'reload' ? 'idea' : ''), END[x.end] || 'Обрыв'), el('b', '', x.who || 'Без имени'), el('span', 'info', (x.role === 'host' ? 'ведущий, ' : '') + 'комната ' + x.room + ', ' + when(x.at))); c.append(r, el('p', 'text', netLine(x))); return c; }), ...(l.length ? [top] : []));
+  shownNet = l;
+}
+let shownNet = null;
 const shown = () => items.filter(x => !f || x.kind === f);
 async function open() {
   let o; try { o = await ask({ op: 'list' }); } catch (e) { o = { error: 'net' }; }
@@ -64,8 +86,8 @@ function draw() {
   }));
 }
 $('#login').onsubmit = async e => { e.preventDefault(); key = $('#key').value; await open(); if ($('#login').hidden && !$('#bar').hidden) { put($('#keep').checked ? localStorage : sessionStorage, key); $('#key').value = ''; } };
-$('#bar').onclick = e => { if (e.target.dataset.f !== undefined) { f = e.target.dataset.f; draw(); } };
-$('#copy').onclick = async e => { const x = shown().map(x => `[${kind(x)}, ${when(x.at)}] ${x.text}\n(${x.info})`).join('\n\n'); try { await navigator.clipboard.writeText(x); e.target.textContent = 'Скопировано'; } catch (y) { e.target.textContent = 'Не вышло'; } setTimeout(() => { e.target.textContent = 'Скопировать всё'; }, 2000); };
+$('#bar').onclick = e => { if (e.target.id === 'net') return openNet(); if (e.target.dataset.f !== undefined) { f = e.target.dataset.f; shownNet = null; $('#net').className = 'off'; draw(); } };
+$('#copy').onclick = async e => { const x = shownNet ? shownNet.map(x => `[${END[x.end]}, ${when(x.at)}, ${x.room}] ${x.who}: ${netLine(x)}`).join('\n') : shown().map(x => `[${kind(x)}, ${when(x.at)}] ${x.text}\n(${x.info})`).join('\n\n'); try { await navigator.clipboard.writeText(x); e.target.textContent = 'Скопировано'; } catch (y) { e.target.textContent = 'Не вышло'; } setTimeout(() => { e.target.textContent = 'Скопировать всё'; }, 2000); };
 $('#out').onclick = () => { key = ''; put(localStorage, ''); put(sessionStorage, ''); location.reload(); };
 key = get(sessionStorage) || get(localStorage); open();
 </script>

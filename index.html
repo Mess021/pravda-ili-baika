@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>O RLY?! — Да Ладно?!</title>
 <meta name="description" content="Пати-игра для голосового чата: один рассказывает историю, остальные решают, правда это или враньё. Party game for voice chat: one player tells a story, everyone else decides if it really happened.">
-<meta name="theme-color" content="#ffc917">
+<meta name="theme-color" content="#ffd02e">
 <meta property="og:type" content="website">
 <meta property="og:title" content="O RLY?! — Да Ладно?!">
 <meta property="og:description" content="Правда или враньё? Игра для компании в голосовом чате. True story or bluff? A party game for your voice chat.">
@@ -23,17 +23,19 @@
 @font-face{font-family:Dela;font-display:swap;src:url(dela-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122}
 @font-face{font-family:Manrope;font-display:swap;font-weight:200 800;src:url(manrope-cyrillic.woff2) format("woff2");unicode-range:U+400-45F,U+490-491,U+2116}
 @font-face{font-family:Manrope;font-display:swap;font-weight:200 800;src:url(manrope-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
-/* Цвета: жёлтое поле, чёрные чернила, белая бумага. Зелёный и красный значат только «правда» и «враньё»
-   (зелёный с холодным оттенком, и рядом всегда стоит слово: цвета путают не все, но многие). Размеры текста: 14, 17, 21, 28 и крупный. */
-:root{
-  --field:#ffc917;--lid:#f2b200;--fg:#17120b;--soft:#17120bb8;--hair:#17120b2e;--ink:#17120b;--brow:#17120b;
-  --paper:#fff;--pfg:#17120b;--psoft:#5d5547;--phair:#e3ddd1;--well:#f5f1e8;
-  --btn:#17120b;--btnfg:#fff;--truth:#00804a;--lie:#d81e3c;--r:22px;color-scheme:light;
-}
-.night{--field:#241d2e;--lid:#ffc917;--fg:#fff7e3;--soft:#fff7e3b8;--hair:#fff7e333;--brow:#ffc917;--paper:#352b43;--pfg:#fff7e3;--psoft:#c9bfd4;--phair:#4d4160;--well:#2a2236;--btn:#ffc917;--btnfg:#17120b;color-scheme:dark}
-[data-tone=dark]{--field:#17120b;--lid:#ffc917;--fg:#fff;--soft:#ffffffc4;--hair:#ffffff33;--brow:#ffc917;--btn:#fff;--btnfg:#17120b}
-[data-tone=truth]{--field:#00804a;--lid:#ffc917;--fg:#fff;--soft:#fffffff0;--hair:#ffffff4d;--brow:#fff;--btn:#fff;--btnfg:#17120b}
-[data-tone=lie]{--field:#d81e3c;--lid:#ffc917;--fg:#fff;--soft:#ffffffe6;--hair:#ffffff4d;--brow:#fff;--btn:#fff;--btnfg:#17120b}
+/* Цвета: у каждой темы один и тот же набор имён, всё остальное берёт цвета только отсюда.
+   Зелёный и красный значат только «правда» и «враньё», рядом всегда стоят слово и лицо (цвета путают не все, но многие).
+   field поле, lid веко, paper белая бумага, btn главная кнопка, topic карточка темы, alarm мало времени, stage темнота перед ответом, flake снег.
+   Новая тема: блок здесь, имя в THEMES и слово в themes (ru, en). Размеры текста: 14, 17, 21, 28 и крупный. */
+:root,[data-look=sun]{--field:#ffd02e;--lid:#ff9f1c;--fg:#1a130c;--soft:#1a130cb8;--hair:#1a130c2e;--ink:#1a130c;--brow:#1a130c;--paper:#ffffff;--pfg:#1a130c;--psoft:#5f5545;--phair:#eadfc6;--well:#f8f2e3;--btn:#1a130c;--btnfg:#ffffff;--topic:#1a130c;--topicfg:#ffffff;--truth:#007a54;--lie:#d01f48;--trutht:#007a54;--liet:#d01f48;--pop:#ffd02e;--stage:#1a130c;--shade:#1a130cb3;--alarm:#ff8a1f;--flake:#ffffff;--sep:#0000;color-scheme:light}
+[data-look=lav]{--field:#c9b8ff;--lid:#ffd02e;--fg:#22123f;--soft:#22123fb8;--hair:#22123f2e;--ink:#22123f;--brow:#22123f;--paper:#ffffff;--pfg:#22123f;--psoft:#5f5477;--phair:#e2daf6;--well:#f3effd;--btn:#35206b;--btnfg:#ffffff;--topic:#35206b;--topicfg:#ffffff;--truth:#007a54;--lie:#d01f48;--trutht:#007a54;--liet:#d01f48;--pop:#ffd02e;--stage:#22123f;--shade:#22123fb3;--alarm:#ffd02e;--flake:#ffffff;--sep:#0000;color-scheme:light}
+[data-look=sky]{--field:#9ddcff;--lid:#ffd02e;--fg:#0d2341;--soft:#0d2341b8;--hair:#0d23412e;--ink:#0d2341;--brow:#0d2341;--paper:#ffffff;--pfg:#0d2341;--psoft:#4b5f79;--phair:#d5e6f3;--well:#ecf6fd;--btn:#123a6b;--btnfg:#ffffff;--topic:#123a6b;--topicfg:#ffffff;--truth:#007a54;--lie:#d01f48;--trutht:#007a54;--liet:#d01f48;--pop:#ffd02e;--stage:#0d2341;--shade:#0d2341b3;--alarm:#ffd02e;--flake:#ffffff;--sep:#0000;color-scheme:light}
+[data-look=zef]{--field:#ffc4dc;--lid:#ffd02e;--fg:#3a0f2b;--soft:#3a0f2bb8;--hair:#3a0f2b2e;--ink:#3a0f2b;--brow:#3a0f2b;--paper:#ffffff;--pfg:#3a0f2b;--psoft:#75546a;--phair:#f3dbe7;--well:#fdf0f6;--btn:#4f1a3d;--btnfg:#ffffff;--topic:#4f1a3d;--topicfg:#ffffff;--truth:#007a54;--lie:#c9153f;--trutht:#007a54;--liet:#c9153f;--pop:#ffd02e;--stage:#3a0f2b;--shade:#3a0f2bb3;--alarm:#ffd02e;--flake:#ffffff;--sep:#0000;color-scheme:light}
+[data-look=night]{--field:#15162e;--lid:#ffd02e;--fg:#f5f2ff;--soft:#f5f2ffb8;--hair:#f5f2ff40;--ink:#0e0f21;--brow:#ffd02e;--paper:#24264c;--pfg:#f5f2ff;--psoft:#b9bade;--phair:#41447a;--well:#191a38;--btn:#ffd02e;--btnfg:#15162e;--topic:#3b3f86;--topicfg:#ffffff;--truth:#00815f;--lie:#d8284f;--trutht:#5fe3ae;--liet:#ff93a8;--pop:#ffd02e;--stage:#090a18;--shade:#090a18d0;--alarm:#ffa030;--flake:#ffffff;--sep:#ffffff66;color-scheme:dark}
+:root{--r:22px;--sheet:var(--paper);--sheetfg:var(--pfg)}
+[data-tone=dark]{--field:var(--stage);--lid:var(--pop);--fg:#fff;--soft:#ffffffc4;--hair:#ffffff33;--brow:var(--pop);--btn:#fff;--btnfg:#17120b}
+[data-tone=truth]{--field:var(--truth);--lid:var(--pop);--fg:#fff;--soft:#fffffff0;--hair:#ffffff4d;--brow:#fff;--btn:#fff;--btnfg:#17120b}
+[data-tone=lie]{--field:var(--lie);--lid:var(--pop);--fg:#fff;--soft:#ffffffe6;--hair:#ffffff4d;--brow:#fff;--btn:#fff;--btnfg:#17120b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--field);color:var(--fg);font:500 17px/1.45 Manrope,system-ui,sans-serif;overflow-x:hidden;overflow-wrap:break-word}
@@ -90,9 +92,11 @@ textarea{resize:none;display:block;line-height:1.4}
 .seg button{min-height:44px;min-width:48px;padding:6px 14px;border-radius:13px;background:var(--well);font-weight:700;font-size:15px}
 .seg .on{background:var(--btn);color:var(--btnfg)}
 .set{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;font-weight:700}
+.ths{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%}.th{display:grid;gap:5px;justify-items:center;font-size:13px;font-weight:700;line-height:1.2;border-radius:16px}
+.th span{display:grid;place-items:center;width:100%;height:54px;border-radius:16px;background:var(--field);border:3px solid var(--sep)}.th svg{display:block;width:72%;height:auto}.th.on span{box-shadow:0 0 0 3px var(--sheet),0 0 0 6px var(--sheetfg)}.th.on{font-weight:800}.th i{font-style:normal;color:var(--sheetfg)}
 .vol{display:flex;align-items:center;flex:1;max-width:220px}
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);height:44px;-webkit-appearance:auto;appearance:auto}
-.ov{position:fixed;inset:0;overflow:auto;background:#17120bb3;z-index:50;display:grid;place-items:center;padding:16px}
+.ov{position:fixed;inset:0;overflow:auto;background:var(--shade);z-index:50;display:grid;place-items:center;padding:16px}
 .sheet{width:100%;max-width:460px;background:var(--paper);color:var(--pfg);--soft:var(--psoft);--hair:var(--phair);border-radius:28px;padding:24px;display:grid;gap:16px;animation:up .25s ease-out;text-align:left}
 .sheet .q{white-space:pre-wrap;font-size:18px;font-weight:600}.sheet .tip{padding:0}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
@@ -104,7 +108,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .form{display:grid;gap:16px}
 .codein{display:flex;gap:10px}.codein input{flex:1;text-align:center;font-size:21px;letter-spacing:.16em;text-transform:uppercase;padding-inline:8px}.codein .btn{width:auto;flex:none}
 .rules{padding:34px 0 0;display:grid;gap:16px}
-.how{display:grid;gap:14px}.how li{display:flex;gap:12px;align-items:flex-start}.howc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.howc .card{padding:16px 12px 17px;text-align:center}.howc .card b{font-size:clamp(20px,5.6vw,26px)}.rules .howc{max-width:520px}.tut .btn.main{position:sticky;bottom:0;box-shadow:0 10px 0 8px var(--paper)}@media(max-width:480px){.sheet.tut{padding:18px;gap:12px;border-radius:24px}.tut .how{gap:10px}.tut .how div span{font-size:15px;line-height:1.3}.tut .howc .card{padding:14px 10px 15px}.tut .tip{font-size:14px;line-height:1.35}}.how .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--btn);color:var(--btnfg);display:grid;place-items:center;font-size:16px;line-height:1}.how b{display:block;font-weight:800}.how div span{color:var(--soft);font-size:16px;display:block;line-height:1.35}
+.how{display:grid;gap:14px}.how li{display:flex;gap:12px;align-items:flex-start}.howc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.howc .card{text-align:center}.howc .card b{font-size:clamp(20px,5.6vw,26px)}.rules .howc{max-width:520px}.tut .btn.main{position:sticky;bottom:0;box-shadow:0 10px 0 8px var(--paper)}@media(max-width:480px){.sheet.tut{padding:18px;gap:12px;border-radius:24px}.tut .how{gap:10px}.tut .how div span{font-size:15px;line-height:1.3}.tut .tip{font-size:14px;line-height:1.35}}.how .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--btn);color:var(--btnfg);display:grid;place-items:center;font-size:16px;line-height:1}.how b{display:block;font-weight:800}.how div span{color:var(--soft);font-size:16px;display:block;line-height:1.35}
 .mid{flex:1;display:grid;gap:18px;align-content:center;justify-items:center;text-align:center;max-width:460px;width:100%;margin:0 auto;padding-bottom:40px}
 .dots{display:grid;gap:8px;margin-top:10px}.dots li{padding-left:20px;position:relative}.dots li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:50%;background:currentColor}
 /* комната */
@@ -118,23 +122,26 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .lob{grid-template-rows:auto auto 1fr}.left{display:contents}.left .dock{order:3;align-self:end}.lob .opts{order:2}.lob.open .dock{position:static}
 .off .face{opacity:.55}
 .kick{position:absolute;top:-10px;left:50%;margin-left:16px;width:44px;height:44px;display:grid;place-items:center}.kick .i{width:26px;height:26px;padding:5px;border-radius:50%;background:var(--btn);color:var(--btnfg);stroke-width:3.5}
-.opts{display:grid;gap:16px;align-self:start}.head{display:flex;gap:12px;align-items:flex-start}.head .btn{flex:none}.head p{color:var(--soft);font-size:15px;margin-top:4px}.head .hot{color:var(--lie);font-weight:800}.night .head .hot{color:#ff8a9b}
+.opts{display:grid;gap:16px;align-self:start}.head{display:flex;gap:12px;align-items:flex-start}.head .btn{flex:none}.head p{color:var(--soft);font-size:15px;margin-top:4px}.head .hot{color:var(--liet);font-weight:800}
 .opt{display:grid;gap:8px}.opt>span,.opt>label{font-weight:700}.opt small{color:var(--soft);font-size:14px}
 /* игра */
 .play{flex:1;display:grid;gap:22px}.play main{display:flex;flex-direction:column;gap:16px;width:100%;max-width:680px;margin:0 auto}
 .side{display:none}
-.topic{display:grid;gap:8px;background:var(--btn);color:var(--btnfg);border-radius:var(--r);padding:18px 20px 20px}.topic .k{color:inherit;opacity:.78}.topic p{font-size:clamp(25px,6.6vw,38px);text-wrap:balance}.topic.s{padding:14px 18px 16px;gap:4px}.topic.s p{font-size:clamp(20px,5.4vw,27px);line-height:1.18}
+.topic{display:grid;gap:8px;background:var(--topic);color:var(--topicfg);border-radius:var(--r);padding:18px 20px 20px}.topic .k{color:inherit;opacity:.78}.topic p{font-size:clamp(25px,6.6vw,38px);text-wrap:balance}.topic.s{padding:14px 18px 16px;gap:4px}.topic.s p{font-size:clamp(20px,5.4vw,27px);line-height:1.18}
 /* время: крупные цифры и убывающая полоса, всегда у верхнего края */
 .time{position:sticky;top:0;z-index:5;margin:0 -6px;padding:6px;background:var(--field);display:grid;gap:6px}
 .trow{display:flex;align-items:center;gap:12px;background:var(--paper);color:var(--pfg);--soft:var(--psoft);--fg:var(--pfg);border-radius:18px;padding:6px 8px 6px 16px;min-height:58px}
 .trow .timer{white-space:nowrap;font-size:32px;line-height:1;font-weight:400;font-variant-numeric:tabular-nums;min-width:2.35em}.trow .btn{flex:none}
 .tline{flex:1;height:14px;border-radius:7px;background:var(--well);overflow:hidden}.tline i{display:block;height:100%;border-radius:7px;background:var(--pfg);transform-origin:0 50%;transform:scaleX(var(--left,1));transition:transform .25s linear}
-.time.low .trow{background:var(--lie);color:#fff;--fg:#fff}.time.low .timer{animation:beat 1s infinite}.time.low .tline{background:#ffffff40}.time.low .tline i{background:#fff}.time.low .btn{border-color:#fff;color:#fff}
-.time.half:not(.low) .trow{box-shadow:inset 0 0 0 4px var(--lie)}.time.mark .trow{animation:mark .45s 3 ease-in-out}
+.time.low .trow{background:var(--alarm);color:#15120c;--fg:#15120c;box-shadow:inset 0 0 0 3px #15120c}.time.low .timer{animation:beat 1s infinite}.time.low .tline{background:#15120c33}.time.low .tline i{background:#15120c}.time.low .btn{border-color:#15120c;color:#15120c}
+.time.half:not(.low) .trow{box-shadow:inset 0 0 0 4px var(--alarm)}.time.mark .trow{animation:mark .45s 3 ease-in-out}
 @keyframes mark{50%{background:var(--btn);color:var(--btnfg);transform:scale(1.02)}}
 .flip{align-self:stretch;white-space:normal;min-height:58px}.flip small{display:block;font-weight:600;font-size:13px;opacity:.8}.flip.sure{background:var(--btn);border-color:var(--btn);color:var(--btnfg)}.kb .sw{display:none}
 .card{border-radius:var(--r);padding:18px 20px;color:#fff;--soft:#ffffffe0;display:grid;gap:4px}
 .card.truth,.vbtn.truth{background:var(--truth)}.card.lie,.vbtn.lie{background:var(--lie)}
+/* белый кант, как у игральной карты: отделяет зелёный и красный от цвета поля */
+.card,.vbtn{border:4px solid #fff}.card{position:relative}.card .face{position:absolute;right:14px;top:14px;width:64px;height:64px}.card>.k,.card>b{padding-right:74px}.card.slim .face{width:44px;height:44px}.card.slim>.k,.card.slim>b{padding-right:54px}
+.howc .card>b{padding:0}.howc .card .face{position:static;width:36px;height:36px;margin:0 auto}.howc .card{padding:10px 10px 12px}@media(max-height:620px){.howc .card .face{display:none}}.vbtn .face{width:32px;height:32px}@media(max-width:380px){.vbtn{gap:5px}.vbtn .face{width:26px;height:26px}}@media(max-width:340px){.vbtn .face{display:none}}
 .card b{font-size:34px}.card.slim b{font-size:21px}.card p{font-size:16px}
 .write{position:relative}.write textarea{background:var(--paper);padding:16px 18px 34px;border-radius:var(--r);font-size:18px}
 .write textarea:focus{border-color:var(--fg)}
@@ -156,7 +163,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .dock>p{text-align:center;font-weight:600;color:var(--soft);font-size:15px}.dock>.q1{color:var(--fg);font-weight:800;font-size:17px}
 .vote{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .vbtn{min-height:76px;border-radius:20px;color:#fff;font:400 21px/1 Dela;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,opacity .2s}
-.vote.done .vbtn:not(.on){opacity:.42}.vbtn.on{box-shadow:0 0 0 3px var(--field),0 0 0 7px var(--fg)}
+.vote.done .vbtn:not(.on){background:var(--paper);border-color:var(--hair)}.vote.done .vbtn.truth:not(.on){color:var(--trutht)}.vote.done .vbtn.lie:not(.on){color:var(--liet)}.vote.done .vbtn:not(.on) .face{opacity:.55}.vbtn.on{box-shadow:0 0 0 4px var(--fg)}
 .reacts{display:flex;justify-content:center;gap:clamp(4px,2vw,12px)}.reacts button{width:52px;height:52px;display:grid;place-items:center;transition:transform .12s}.reacts button:active{transform:scale(.8)}.reacts .face{width:42px;height:42px}
 @media(hover:hover){.reacts button:hover{transform:translateY(-4px) rotate(-6deg)}}
 /* ответ */
@@ -168,7 +175,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .grps{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:2px solid var(--hair);padding-top:14px}.grp{display:grid;gap:10px;align-content:start}
 .flood{position:fixed;inset:0;background:var(--field);z-index:0}
 .enter .flood{animation:flood .55s cubic-bezier(.3,0,.2,1)}
-[data-tone=truth] body,[data-tone=lie] body{animation:hold .5s}@keyframes hold{0%,99%{background:#17120b}}
+[data-tone=truth] body,[data-tone=lie] body{animation:hold .5s}@keyframes hold{0%,99%{background:var(--stage)}}
 [data-tone=truth] .enter .dock,[data-tone=lie] .enter .dock{animation:up .3s .55s backwards}
 @keyframes flood{from{clip-path:circle(0 at 50% 34%);box-shadow:none}to{clip-path:circle(120vmax at 50% 34%)}}
 .enter .res .big{animation:pop .5s .1s cubic-bezier(.2,1.7,.4,1) backwards}.enter .word{animation:slam .45s .22s cubic-bezier(.2,1.5,.4,1) backwards}.enter .say1,.enter .quip{animation:up .35s .6s backwards}.enter .after{animation:up .4s .8s backwards}
@@ -180,11 +187,11 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .solo{display:block!important}.solo main{max-width:680px!important;padding:14px 0 30px;min-height:0!important}
 .microw{display:flex}.hint{font-weight:800;color:var(--fg);background:var(--hair);border-radius:14px;padding:10px 14px}
 .bubble.long p{font-size:17px!important}
-.rec{display:grid;gap:14px;justify-items:center;text-align:center}.rec .big{width:220px;--lid:#f2b200;--brow:var(--pfg)}.rec .t{font-size:28px;font-variant-numeric:tabular-nums}
+.rec{display:grid;gap:14px;justify-items:center;text-align:center}.rec .big{width:220px;--brow:var(--pfg)}.rec .t{font-size:28px;font-variant-numeric:tabular-nums}
 .meter{width:100%;height:16px;border-radius:8px;background:var(--well);overflow:hidden}.meter i{display:block;height:100%;width:0;border-radius:8px;background:var(--lie);transition:width .08s linear}
 .mics{display:grid;gap:6px}.mics label{font-size:14px;font-weight:700;color:var(--psoft)}
 .mics select{width:100%;min-height:48px;padding:0 40px 0 14px;border:0;border-radius:13px;font:inherit;font-weight:700;color:var(--pfg);text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background:var(--well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/12px}
-.heard{min-height:22px;font-weight:700;font-size:15px;margin-top:-8px}.heard[data-s=dead]{color:var(--lie)}.recbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.recbar b{font-size:22px;font-variant-numeric:tabular-nums}
+.heard{min-height:22px;font-weight:700;font-size:15px;margin-top:-8px}.heard[data-s=dead]{color:var(--liet)}.recbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.recbar b{font-size:22px;font-variant-numeric:tabular-nums}
 .said{min-height:112px;max-height:30vh;overflow:auto;background:var(--well);border-radius:16px;padding:14px;font-size:18px;font-weight:600;line-height:1.4}.said.empty{color:var(--psoft)}
 .sheet .tip a{color:inherit;font:inherit;font-weight:700;text-decoration:underline;padding:4px 0;min-height:0}.fbt{width:100%;resize:vertical;min-height:120px;border:0;border-radius:16px;background:var(--well);color:var(--pfg);padding:14px;font:inherit;font-size:17px;line-height:1.4}.fbs{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .foot{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between;padding:4px 0 24px;color:var(--soft);font-size:14px}.foot .btn{width:auto;padding-left:0;padding-right:0}
@@ -199,7 +206,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pfg);hei
 .pts{font-size:28px;min-width:1.4em;text-align:right}.delta{font-weight:800;color:var(--soft)}
 .stories{display:grid;gap:12px}
 .st{background:var(--paper);color:var(--pfg);--soft:var(--psoft);border-radius:var(--r);padding:16px 18px;text-align:left;display:grid;gap:8px;align-content:start;border:4px solid transparent;width:100%}
-.st .who{gap:10px}.st .who b{font-size:17px;color:var(--pfg);flex:1}.st .tx{font-weight:600;white-space:pre-wrap}.st.on{border-color:var(--ink)}.night .st.on{border-color:#ffc917}.st[disabled]{opacity:.6;cursor:default}
+.st .who{gap:10px}.st .who b{font-size:17px;color:var(--pfg);flex:1}.st .tx{font-weight:600;white-space:pre-wrap}.st.on{border-color:var(--btn)}.st[disabled]{background:none;color:var(--fg);--soft:inherit;border:3px dashed var(--hair);cursor:default}.st[disabled] .who b{color:inherit}.st[disabled] .k{color:inherit;opacity:.8}
 .st .who .tag,.tag{font-size:14px;font-weight:800;padding:3px 10px;border-radius:9px;color:#fff;flex:none}.tag.truth{background:var(--truth)}.tag.lie{background:var(--lie)}
 .fin{gap:34px;padding-bottom:16px}.champ{text-align:center;display:grid;gap:6px;justify-items:center}.heads{display:flex;justify-content:center}.heads .face{width:150px;height:150px}.heads.n2 .face{width:120px;height:120px}.heads.n3 .face,.heads.n4 .face{width:88px;height:88px}.heads .face+.face{margin-left:-14px}
 .enter .heads .face{animation:pop .6s .2s cubic-bezier(.2,1.7,.4,1) backwards}
@@ -211,9 +218,9 @@ section .stories,.champ .stories{margin-top:14px}.champ .stories{width:100%;max-
 /* летящие реакции и реплики */
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
 .fly{position:absolute;bottom:90px;display:grid;justify-items:center;gap:4px;font-size:40px;animation:fly 2.5s ease-out forwards}.fly .face{width:64px;height:64px}
-.fly small{font:800 14px/1.2 Manrope;background:#17120b;color:#fff;padding:3px 9px;border-radius:9px}
+.fly small{font:800 14px/1.2 Manrope;background:var(--stage);color:#fff;padding:3px 9px;border-radius:9px}
 @keyframes fly{0%{transform:scale(.4);opacity:0}12%{opacity:1;transform:translateY(-40px) scale(1.15) rotate(-6deg)}60%{opacity:1}100%{transform:translateY(-62vh) rotate(8deg);opacity:0}}
-.say{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#17120b;color:#fff;border-radius:24px;padding:10px 22px 10px 12px;width:max-content;max-width:92vw;animation:say 3.2s ease-out forwards}.say .face{width:52px;height:52px}
+.say{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--stage);color:#fff;border-radius:24px;padding:10px 22px 10px 12px;width:max-content;max-width:92vw;animation:say 3.2s ease-out forwards}.say .face{width:52px;height:52px}
 .say small{display:block;font-size:14px;font-weight:700;opacity:.8}.say b{font-size:19px}
 @keyframes say{0%{opacity:0;transform:translate(-50%,24px) scale(.7)}8%{opacity:1;transform:translate(-50%,0) scale(1.06)}14%{transform:translate(-50%,0) scale(1)}86%{opacity:1}100%{opacity:0}}
 .cf{position:absolute;top:-20px;width:11px;height:17px;border-radius:3px;animation:cf 3s linear backwards}@keyframes cf{from{transform:translate(0,-30px)}to{transform:translate(var(--x),108vh) rotate(var(--r))}}
@@ -225,31 +232,31 @@ section .stories,.champ .stories{margin-top:14px}.champ .stories{width:100%;max-
 .kb .play main>*{display:none;animation:none!important}
 .kb .play .time{display:grid;grid-area:t;position:static;margin:0;padding:0}.kb .trow{min-height:46px;padding:3px 5px 3px 14px;border-radius:14px}.kb .trow .timer{font-size:27px}.kb .trow .btn{min-height:40px;padding-block:4px}
 .kb .play .topic{display:block;grid-area:q;padding:8px 14px 9px;border-radius:14px}.kb .topic .k{display:none}.kb .play .topic p{font:800 17px/1.25 Manrope,sans-serif;letter-spacing:0;max-height:5em;overflow:auto;scrollbar-width:none;text-wrap:pretty}
-.kb .play .card{display:flex;grid-area:c;align-items:center;gap:7px;padding:0 13px;border-radius:14px}.kb .card p,.kb .card .k{display:none}.kb .card b{font-size:17px;white-space:nowrap}
+.kb .play .card{display:flex;grid-area:c;align-items:center;gap:7px;padding:0 13px;border-radius:14px}.kb .card{border-width:2px}.kb .card p,.kb .card .k,.kb .play .card .face{display:none}.kb .play .card b{padding:0}.kb .card b{font-size:17px;white-space:nowrap}
 .kb .play .write{display:flex;grid-area:w;min-height:0}.kb .write textarea{height:100%;min-height:0;resize:none;padding:10px 14px 24px;border-radius:14px;font-size:17px;line-height:1.35}.kb .cnt{right:12px;bottom:6px;font-size:12px}
 .kb .play .dock{display:block;grid-area:s;position:static;margin:0;padding:0;background:none;max-width:none}.kb .dock .btn{min-height:46px;padding-block:6px;font-size:17px}
 .kb .play.solo main{grid-template:"q" auto "w" minmax(0,1fr)/minmax(0,1fr)}
 .kb .warn{position:fixed;z-index:21;top:calc(var(--vt) + 6px);left:10px;right:10px;max-height:54px;overflow:hidden;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.35}.kb .warn .btn{display:none}.kb .warn~.play main{padding-top:66px}
 .kbs .play main{gap:5px;padding-top:5px;padding-bottom:5px}.kbs .trow{min-height:38px}.kbs .trow .timer{font-size:23px}.kbs .trow .btn{min-height:34px}.kbs .play .topic{padding:6px 12px}.kbs .play .topic p{font-size:15px;line-height:1.2;max-height:3.6em}.kbs .dock .btn{min-height:40px}.kbs .write textarea{padding:7px 12px 7px;font-size:16px}.kbs .cnt{display:none}.kbs .warn{max-height:36px}.kbs .warn~.play main{padding-top:46px}
 .kbm .play main{gap:5px 6px;grid-template:"t c b" auto "q q q" auto "w w s" minmax(0,1fr)/auto minmax(0,1fr) auto}.kbm .play .card{justify-content:center;border-radius:10px;min-height:34px}
-.kbx .play main{gap:4px 6px;grid-template:"t q q b" auto "c w w s" minmax(0,1fr)/auto minmax(0,1fr) auto auto}.kbm .play .time,.kbm .trow,.kbx .play .time,.kbx .trow{display:contents}.kbm .tline,.kbx .tline{display:none}:is(.kbm,.kbx) .trow .timer{grid-area:t;align-self:center;justify-self:center;min-width:0;padding:3px 8px;border-radius:9px;font-size:20px;background:var(--paper);color:var(--pfg)}:is(.kbm,.kbx) .time.half .timer{background:var(--lie);color:#fff}:is(.kbm,.kbx) .time.mark .timer{animation:mark .45s 3 ease-in-out}
+.kbx .play main{gap:4px 6px;grid-template:"t q q b" auto "c w w s" minmax(0,1fr)/auto minmax(0,1fr) auto auto}.kbm .play .time,.kbm .trow,.kbx .play .time,.kbx .trow{display:contents}.kbm .tline,.kbx .tline{display:none}:is(.kbm,.kbx) .trow .timer{grid-area:t;align-self:center;justify-self:center;min-width:0;padding:3px 8px;border-radius:9px;font-size:20px;background:var(--paper);color:var(--pfg)}:is(.kbm,.kbx) .time.half .timer{background:var(--alarm);color:#15120c}:is(.kbm,.kbx) .time.mark .timer{animation:mark .45s 3 ease-in-out}
 :is(.kbm,.kbx) .trow .btn{grid-area:b;min-height:34px;font-size:14px;padding:2px 10px;color:var(--fg);border-color:currentColor}:is(.kbm,.kbx) .card b{font-size:15px}:is(.kbm,.kbx) .write textarea{padding:5px 10px;line-height:1.25}:is(.kbm,.kbx) .play .dock{display:grid}:is(.kbm,.kbx) .dock .btn{height:100%;min-height:34px;font-size:15px;padding:4px 12px}
 .kbx .play .topic{padding:4px 10px;border-radius:10px;align-self:center}.kbx .play .topic p{font-size:14px;line-height:1.15;max-height:2.35em}.kbx .play .card{padding:0 10px}
 .kbm .play.solo main,.kbx .play.solo main{grid-template:"q" auto "w" minmax(0,1fr)/minmax(0,1fr)}
-#toast{position:fixed;left:50%;top:calc(14px + var(--vt,0px));transform:translate(-50%,-20px);background:#17120b;color:#fff;padding:13px 20px;border-radius:16px;font-weight:700;z-index:60;opacity:0;transition:.2s;pointer-events:none;width:max-content;max-width:92vw;text-align:center}
+#toast{position:fixed;left:50%;top:calc(14px + var(--vt,0px));transform:translate(-50%,-20px);background:var(--stage);color:#fff;padding:13px 20px;border-radius:16px;font-weight:700;z-index:60;opacity:0;transition:.2s;pointer-events:none;width:max-content;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .night #toast,.night .say,[data-tone=dark] .say,[data-tone=dark] #toast{background:#fff;color:#17120b}
 /* новый год */
 #snow{display:none}
 .winter #snow{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;opacity:.9}
-.winter[data-tone=dark] #snow,.winter.night #snow{opacity:.35}
-#snow i{position:absolute;top:0;display:block;animation:snow linear infinite}#snow .dot{background:#fff;border-radius:50%}#snow svg{display:block;width:100%;height:100%}
+.winter[data-tone=dark] #snow,.winter.night #snow{opacity:.3}
+#snow i{position:absolute;top:0;display:block;animation:snow linear infinite}#snow .dot{background:var(--flake);border-radius:50%}#snow svg{display:block;width:100%;height:100%}
 @keyframes snow{from{transform:translate3d(0,-40px,0)}50%{transform:translate3d(var(--dx),50vh,0) rotate(calc(var(--rt)/2))}to{transform:translate3d(0,calc(100vh + 20px),0) rotate(var(--rt))}}
 .calm #snow,.kbo #snow{display:none}
 .winter .home .hero{padding-top:6px}
 /* автор исправил карту */
 .fixb{justify-self:center;width:auto;font-size:15px}
-.fixed{position:fixed;inset:0;z-index:55;overflow:auto;display:grid;gap:12px;align-content:safe center;justify-items:center;text-align:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));color:#fff;--brow:#fff;--lid:#ffc917;--soft:#fffffff0;--btn:#fff;--btnfg:#17120b;animation:fixin .5s cubic-bezier(.3,1.4,.5,1)}
+.fixed{position:fixed;inset:0;z-index:55;overflow:auto;display:grid;gap:12px;align-content:safe center;justify-items:center;text-align:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));color:#fff;--brow:#fff;--lid:var(--pop);--soft:#fffffff0;--btn:#fff;--btnfg:#17120b;animation:fixin .5s cubic-bezier(.3,1.4,.5,1)}
 .fixed.truth{background:var(--truth)}.fixed.lie{background:var(--lie)}.fixed .big{width:min(52vw,230px)}.fixed .who{display:flex;align-items:center;gap:10px;font-size:19px}.fixed .who .face{width:40px;height:40px}.fixed .word{margin:0;font-size:clamp(38px,11vw,80px)}.fixed .btn{max-width:360px;margin-top:8px}
 @keyframes fixin{from{transform:translateY(-100%)}}
 @media(max-height:360px){.fixed>svg.big,.fixed>.big{display:none}}
@@ -273,6 +280,34 @@ section .stories,.champ .stories{margin-top:14px}.champ .stories{width:100%;max-
   .fin{grid-template-columns:1fr 1fr;gap:40px 56px;align-items:start}.fin .champ{grid-column:1/-1}
 }
 @media(min-width:1000px) and (min-height:900px){.after{margin-top:18px}}
+/* языки: выбор из списка и буквы, которых нет в Dela и Manrope */
+@font-face{font-family:Dela;font-display:swap;src:url(dela-ext.woff2) format("woff2");unicode-range:U+104-107,U+118-119,U+11E-11F,U+130,U+141-144,U+15A-15B,U+15E-15F,U+179-17C}
+@font-face{font-family:Manrope;font-display:swap;font-weight:200 800;src:url(manrope-ext.woff2) format("woff2");unicode-range:U+104-107,U+118-119,U+11E-11F,U+130,U+141-144,U+15A-15B,U+15E-15F,U+179-17C}
+@font-face{font-family:DispJa;font-display:swap;src:url(disp-ja.woff2) format("woff2")}
+@font-face{font-family:DispZh;font-display:swap;src:url(disp-zh.woff2) format("woff2")}
+@font-face{font-family:DispKo;font-display:swap;src:url(disp-ko.woff2) format("woff2")}
+@font-face{font-family:DispTh;font-display:swap;src:url(disp-th.woff2) format("woff2")}
+:lang(ja){--df:DispJa;--tf:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,"Noto Sans JP","Noto Sans CJK JP"}
+:lang(zh){--df:DispZh;--tf:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC"}
+:lang(ko){--df:DispKo;--tf:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR"}
+:lang(th){--df:DispTh;--tf:"Sukhumvit Set","Leelawadee UI","Noto Sans Thai",Tahoma}
+body{font-family:Manrope,var(--tf,system-ui),system-ui,sans-serif}
+.disp,.vbtn{font-family:Dela,var(--df,Manrope),Manrope,var(--tf,sans-serif),sans-serif;font-synthesis:none}
+:is(:lang(ja),:lang(zh),:lang(ko),:lang(th)) .disp:not(.logo,.timer){letter-spacing:0;font-weight:700}
+:lang(ja){line-break:strict}:lang(ja) :is(.disp,p,.btn,small){word-break:auto-phrase}:lang(ko){word-break:keep-all}
+:lang(th) .disp:not(.logo,.timer,.num,.pos,.pts){line-height:1.42}:lang(th) .disp.word{line-height:1.3}:lang(th) .vbtn{line-height:1.4}
+.lsel{max-width:100%;min-height:44px;padding:0 34px 0 14px;border:0;border-radius:13px;font:inherit;font-weight:700;font-size:15px;color:var(--pfg);text-overflow:ellipsis;appearance:none;-webkit-appearance:none;cursor:pointer;background:var(--well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/12px}
+.lsel option{color:#17120b;background:#fff}
+.bar .langs{position:relative;display:flex;align-items:center}.bar .langs .i{position:absolute;left:11px;pointer-events:none}
+.bar .lsel{padding-left:41px;color:var(--fg);background-color:transparent;border:2.5px solid var(--hair);font-weight:800}
+.seg button,.btn,.strip li,.tag{hyphens:manual}
+/* длинные «Wahrheit» и «Mensonge»: слово на карте не рвётся, а становится чуть мельче (--wl: букв в самом длинном) */
+:where(.play) .card:where(:not(.slim)) b{font-size:min(34px,calc((100vw - 152px)/(var(--wl,6)*.8)))}
+.howc .card{container-type:inline-size}.howc .card b{font-size:min(clamp(20px,5.6vw,26px),calc(100cqi/(var(--wl,6)*.76)))}
+.th i{font-size:clamp(10.5px,3.1vw,13px)}
+@media(max-width:999px){.vbtn{font-size:min(21px,calc((50vw - 86px)/(var(--wl,6)*.76)))}}
+@media(max-width:340px){.vbtn{font-size:min(21px,calc((50vw - 56px)/(var(--wl,6)*.78)))}}
+@media(max-width:380px){.opts .head h2{font-size:17px}.th i{font-size:9.5px}}
 </style>
 </head>
 
@@ -929,7 +964,7 @@ const T = {
     invitedTo: c => `Тебя зовут в комнату ${c}`, joinRoom: 'Войти в игру', ownRoom: 'Создать свою комнату',
     connecting: 'Подключаемся…', connectingSub: 'Пара секунд', reaching: 'Ищем путь до сервера…', direct: 'Пробуем соединиться напрямую…', hostAway: 'Ведущий сейчас без связи, ждём его…',
     needName: 'Сначала напиши имя', codeLen: 'В коде 4 буквы', roomNotFound: c => `Комната ${c} не найдена`,
-    setT: 'Настройки', langL: 'Язык', volL: 'Громкость', mute: 'Звук', fullL: 'На весь экран', darkL: 'Тёмный фон', calmL: 'Меньше движения', onL: 'Вкл', offL: 'Выкл', close: 'Готово',
+    setT: 'Настройки', langL: 'Язык', volL: 'Громкость', mute: 'Звук', fullL: 'На весь экран', themeL: 'Цвета', themes: { sun: 'Солнце', lav: 'Лаванда', sky: 'Небо', zef: 'Зефир', night: 'Ночь' }, calmL: 'Меньше движения', onL: 'Вкл', offL: 'Выкл', close: 'Готово',
     leave: 'Выйти из комнаты', leaveQ: 'Выйти из комнаты?', leaveHostQ: 'Игра держится на твоей вкладке. Если выйти, остальные останутся ждать, до получаса. Вернуться можно с главного экрана.',
     fbB: 'Сообщить о проблеме или предложить идею', fbT: 'Что поправить или добавить?', fbK: { bug: 'Проблема', idea: 'Идея' }, fbPh: { bug: 'Что случилось и что ты перед этим нажимал', idea: 'Чего не хватает в игре' }, fbSend: 'Отправить', fbWait: 'Отправляем…',
     fbNote: 'Прочитает только автор игры. Твоё имя и истории мы не прикладываем. Вместе с текстом уйдёт:', fbVer: 'версия', fbCards: 'карты', fbHome: 'главный экран', fbPhase: { lobby: 'комната', writing: 'истории', reveal: 'голосование', scores: 'счёт', mvp: 'лучшая история', final: 'финал' }, fbRole: (h, n) => `${h ? 'ведущий' : 'игрок'}, в комнате ${n}`,
@@ -973,6 +1008,7 @@ const T = {
     asks: ['Какой там был запах?', 'Сколько это длилось?', 'Кто первым засмеялся?', 'Что ты об этом думаешь сейчас?', 'Кому первому ты об этом рассказываешь?', 'Во что это обошлось?', 'Покажи, как это выглядело!', 'А кто был против?', 'Когда это было?', 'Кто ещё там был?', 'И что ты в ответ?', 'Чем всё закончилось?', 'Где именно это случилось?', 'Сколько тебе было лет?', 'Почему всё так вышло?', 'Кто может это подтвердить?', 'Что было за минуту до этого?', 'Кто ещё знает эту историю?', 'Как тебя туда занесло?', 'А что можно было сделать иначе?', 'Есть фото?', 'Как отреагировали остальные?', 'Что на тебе было надето?', 'Какая тогда была погода?', 'Что было на следующий день?'],
     voteT: 'Было такое?', voteChange: 'Ответ можно менять до вскрытия', truthBtn: 'Правда', lieBtn: 'Враньё', votes: (a, b) => `Проголосовали ${a} из ${b}`,
     yourCard: 'Твоя карта', holdFace: 'Рассказывай вслух и держи лицо. Когда все проголосуют, карта вскроется сама.',
+    waitBack: n => `У игрока ${n} пропала связь. Ждём немного`,
     openIn: n => `Карта вскроется через ${n}`,
     reveal: 'Вскрыть карту', revealEarly: 'Вскрыть, не дожидаясь всех', allVotedT: 'Все проголосовали, вскрывай!', waitReveal: n => `Все проголосовали. Ждём, пока ${n} вскроет карту.`,
     authorAway: n => `${n} не в сети. Можно подождать или пропустить историю.`, dropStory: 'Пропустить историю',
@@ -1024,7 +1060,7 @@ const T = {
     invitedTo: c => `You are invited to room ${c}`, joinRoom: 'Join the game', ownRoom: 'Create my own room',
     connecting: 'Connecting…', connectingSub: 'Just a couple of seconds', reaching: 'Finding a way to the server…', direct: 'Trying a direct connection…', hostAway: 'The host is offline right now, waiting…',
     needName: 'Enter your name first', codeLen: 'The code has 4 letters', roomNotFound: c => `Room ${c} not found`,
-    setT: 'Settings', langL: 'Language', volL: 'Volume', mute: 'Sound', fullL: 'Full screen', darkL: 'Dark background', calmL: 'Less motion', onL: 'On', offL: 'Off', close: 'Done',
+    setT: 'Settings', langL: 'Language', volL: 'Volume', mute: 'Sound', fullL: 'Full screen', themeL: 'Colors', themes: { sun: 'Sun', lav: 'Lavender', sky: 'Sky', zef: 'Candy', night: 'Night' }, calmL: 'Less motion', onL: 'On', offL: 'Off', close: 'Done',
     leave: 'Leave the room', leaveQ: 'Leave the room?', leaveHostQ: 'The game runs in your tab. If you leave, everyone else will be left waiting, for up to half an hour. You can come back from the home screen.',
     fbB: 'Report a problem or suggest an idea', fbT: 'What should we fix or add?', fbK: { bug: 'Problem', idea: 'Idea' }, fbPh: { bug: 'What happened, and what did you press before that', idea: 'What is the game missing' }, fbSend: 'Send', fbWait: 'Sending…',
     fbNote: 'Only the author of the game will read this. Your name and stories are not attached. Sent along with your text:', fbVer: 'version', fbCards: 'cards', fbHome: 'home screen', fbPhase: { lobby: 'room', writing: 'stories', reveal: 'voting', scores: 'score', mvp: 'best story', final: 'finale' }, fbRole: (h, n) => `${h ? 'host' : 'player'}, ${n} in the room`,
@@ -1068,6 +1104,7 @@ const T = {
     asks: ['What did it smell like?', 'How long did it last?', 'Who laughed first?', 'What do you think of it now?', 'Who was the first to hear about it?', 'What did it cost you?', 'Show us what it looked like!', 'Was anyone against it?', 'When did this happen?', 'Who else was there?', 'What did you say to that?', 'How did it end?', 'Where exactly was it?', 'How old were you?', 'Why did it turn out that way?', 'Who can confirm this?', 'What happened a minute before that?', 'Who have you told this to?', 'What were you even doing there?', 'What would you do differently?', 'Got any photos?', 'How did the others react?', 'What were you wearing?', 'What was the weather like?', 'What happened the next day?'],
     voteT: 'Did it really happen?', voteChange: 'You can change your answer until the reveal', truthBtn: 'Truth', lieBtn: 'Lie', votes: (a, b) => `${a} of ${b} voted`,
     yourCard: 'Your card', holdFace: 'Tell it out loud and keep a straight face. The card opens by itself once everyone has voted.',
+    waitBack: n => `${n} lost the connection. Waiting a bit`,
     openIn: n => `The card opens in ${n}`,
     reveal: 'Reveal the card', revealEarly: 'Reveal without waiting', allVotedT: 'Everyone has voted. Reveal it!', waitReveal: n => `Everyone has voted. Waiting for ${n} to reveal the card.`,
     authorAway: n => `${n} is offline. You can wait or skip this story.`, dropStory: 'Skip this story',
@@ -1109,7 +1146,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid = (n = 10) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const COLORS = ['#ff8a1f','#2fbf71','#56ccf2','#ff8ac4','#a06bff','#ffffff','#7ef0cf','#b8734a','#c3e83a','#9aa3b8'];
+const COLORS = ['#ff8a1f','#5b8cff','#56dcf2','#ff8ac4','#a06bff','#ffffff','#7ef0cf','#b8734a','#c3e83a','#9aa3b8'];
 // коды из латиницы без похожих букв — одинаково набираются в любой раскладке
 const CODE_CHARS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
 const PREFIX = 'pravda-ili-baika-v2-';
@@ -1137,9 +1174,55 @@ const RELAY = (() => {
   return { host, ws: (secure ? 'wss://' : 'ws://') + host + '/ws', page: (secure ? 'https://' : 'http://') + host + '/' };
 })();
 
-if (['ru', 'en'].includes(QS.get('lang'))) lsSet('bs_lang', QS.get('lang')); // ссылка может сразу задать язык
+/* ============================== языки ==============================
+   Русский и английский лежат здесь, остальные в файлах lang-XX.js рядом с игрой: грузится только тот, который нужен игроку.
+   Порядок тем одинаков во всех языках: по сети идёт номер темы, и каждый видит её на своём языке. Поэтому новые темы
+   дописывай в КОНЕЦ каждого списка, во все языки сразу. Чего в языке нет, показывается по-английски.
+   Новый язык: файл lang-XX.js по образцу и строчка в LANGS. */
+const LANGS = { ru: 'Русский', en: 'English', uk: 'Українська', es: 'Español', pt: 'Português', de: 'Deutsch', fr: 'Français', it: 'Italiano', pl: 'Polski', tr: 'Türkçe', zh: '简体中文', ja: '日本語', ko: '한국어', th: 'ไทย' };
+const TAGS = { ru: 'ru-RU', en: 'en-US', uk: 'uk-UA', es: 'es-ES', pt: 'pt-BR', de: 'de-DE', fr: 'fr-FR', it: 'it-IT', pl: 'pl-PL', tr: 'tr-TR', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR', th: 'th-TH' };
+Object.assign(T.ru, { qlangOwn: 'Каждому на своём', sayL: 'Язык рассказа', langFail: 'Язык не загрузился. Попробуй ещё раз.' });
+Object.assign(T.en, { qlangOwn: 'Each in their own', sayL: 'Spoken language', langFail: 'The language did not load. Try again.' });
+// подстановки в строках: {0} значение, {0|рубль|рубля|рублей} форма по числу, {0?да:нет}
+function fillText(s, a, pl) {
+  return s.replace(/\{(\d)(?:([|?])([^}]*))?\}/g, (m, i, k, x) => {
+    if (!k) return a[i];
+    if (k === '?') return x.split(':')[a[i] ? 0 : 1];
+    const f = x.split('|'), c = pl.select(+a[i]); return c === 'one' ? f[0] : c === 'few' && f.length > 2 ? f[1] : f[f.length - 1];
+  });
+}
+// так файл языка отдаёт свои строки
+window.LANG = (id, o, packs) => {
+  if (!LANGS[id] || !o || !packs) return;
+  const pl = new Intl.PluralRules(id), go = x => typeof x === 'string' ? (/\{\d/.test(x) ? (...a) => fillText(x, a, pl) : x) : Array.isArray(x) ? x.map(go) : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, go(v)]));
+  T[id] = { title: 'O RLY?!', logo: 'O RLY?!', ...go(o) }; QBANK[id] = packs;
+};
+const langJobs = {};
+function loadLang(id) {
+  if (T[id] && QBANK[id]) return Promise.resolve(true);
+  if (!LANGS[id]) return Promise.resolve(false);
+  return langJobs[id] = langJobs[id] || new Promise(res => {
+    const s = document.createElement('script'), end = ok => { if (!ok) { delete langJobs[id]; s.remove(); } res(ok); };
+    s.src = 'lang-' + id + '.js'; s.onload = () => end(!!T[id]); s.onerror = () => end(false); document.head.appendChild(s);
+  });
+}
+// язык: из ссылки (?lang=), выбранный раньше или первый знакомый из языков браузера
+function pickLang() {
+  const q = QS.get('lang'); if (LANGS[q]) lsSet('bs_lang', q); // ссылка может сразу задать язык
+  const s = lsGet('bs_lang'); if (LANGS[s]) return s;
+  const l = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'ru']).map(x => String(x).toLowerCase().split('-')[0]);
+  return l.find(x => LANGS[x]) || 'en';
+}
+const LANG0 = pickLang();
+const num = x => new Intl.NumberFormat(TAGS[ui.lang]).format(x);
+const dot = () => ({ zh: '。', ja: '。', th: ' ' })[ui.lang] || '. ';
+// тема на языке игрока: по номеру, а если номера нет (своя тема, выбранный язык комнаты), то как прислал ведущий
+const qText = q => { if (!q) return ''; const b = Number.isInteger(q.i) && QBANK[ui.lang], x = b && b[q.pack] && b[q.pack].list[q.i]; return typeof x === 'string' ? x : q.text; };
+const langOpts = on => Object.keys(LANGS).map(l => `<option value="${l}" lang="${l}"${l === on ? ' selected' : ''}>${LANGS[l]}</option>`).join('');
+const langSel = (id, pick, on, first = '') => `<select id="${id}" class="lsel" data-pick="${pick}" aria-label="${t(pick === 'lang' ? 'langL' : pick === 'say' ? 'sayL' : 'qlang')}">${first}${langOpts(on)}</select>`;
+
 const ui = {
-  lang: lsGet('bs_lang') || ((navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en'),
+  lang: T[LANG0] ? LANG0 : 'en',
   name: lsGet('bs_name') || '',
   code: normCode(QS.get('room') || ''),
   draft: '', fbText: '', custom: null, edit: false, setOpen: false,
@@ -1149,6 +1232,9 @@ const ui = {
 };
 // Новогоднее оформление: до 31 января 2027 включительно по часам игрока, потом исчезает само, ничего убирать не надо
 const WINTER = Date.now() < +new Date(2027, 1, 1);
+// цветовая тема: своя на каждом устройстве, другим игрокам не передаётся. Раньше был только тёмный фон (bs_dark), его выбор сохраняется
+const THEMES = ['sun', 'lav', 'sky', 'zef', 'night'];
+const theme = () => { const v = lsGet('bs_theme'); return THEMES.includes(v) ? v : lsGet('bs_dark') === '1' ? 'night' : THEMES[0]; };
 const calm = () => lsGet('bs_calm') === '1' || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const VERSION = '2027.01.01';
 // игра живёт на этих адресах. На любом другом это чужая копия: показываем ссылку на настоящую игру, а сервер такой странице откажет сам.
@@ -1156,12 +1242,12 @@ const VERSION = '2027.01.01';
 const HOSTS = [RELAY_HOST, 'o-rly.pavel-karp2011.workers.dev', 'mess021.github.io', 'localhost', '127.0.0.1', ''];
 const GENUINE = HOSTS.includes(location.hostname) || /\.discordsays\.com$/.test(location.hostname);
 const DISCORD = /\.discordsays\.com$/.test(location.hostname); // на будущее: активность Discord ходит через его прокси, прямой связи там нет
-const t = (k, ...a) => { const v = T[ui.lang][k] ?? T.ru[k]; return typeof v === 'function' ? v(...a) : v; };
+const t = (k, ...a) => { const v = T[ui.lang][k] ?? T.en[k] ?? T.ru[k]; return typeof v === 'function' ? v(...a) : v; };
 
 let toastT;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2800); }
 
-const RF = { ha: '#ff8ac4', oh: '#56ccf2', hm: '#ff8a1f', nose: '#2fbf71', wow: '#a06bff' };
+const RF = { ha: '#ff8ac4', oh: '#56ccf2', hm: '#ff8a1f', nose: '#ffd9a8', wow: '#a06bff' };
 const RFACE = k => face(k, RF[k]);
 function showFx(e, name) {
   const el = document.createElement('div');
@@ -1212,7 +1298,7 @@ function newState(code) {
   return {
     code, token: rid(32), // token — ключ ведущего от комнаты, игрокам не отправляется
     hostId: me.id, phase: 'lobby', players: {}, order: [],
-    settings: { rounds: 3, packs: ['fun', 'easy', 'kid', 'trip', 'work', 'deep'], qlang: ui.lang, tellers: 'all', writeTime: 90, custom: '' },
+    settings: { rounds: 3, packs: ['fun', 'easy', 'kid', 'trip', 'work', 'deep'], qlang: ui.lang, own: true, tellers: 'all', writeTime: 90, custom: '' },
     round: 0, q: null, qs: {}, flips: {}, tellers: [], roles: {}, lastRoles: {}, answers: {}, missed: [], told: {}, used: loadUsed(),
     revealOrder: [], ri: 0, votes: {}, resolved: false, lastResult: null,
     stories: [], mvp: {}, final: null, deadline: 0,
@@ -1233,7 +1319,7 @@ function hostAddPlayer(id, name, send) {
     p = S.players[id] = { name: n, score: 0, delta: 0, color: COLORS.find(c => !used.includes(c)) || COLORS[S.order.length % COLORS.length], on: true };
     S.order.push(id);
   }
-  p.on = true; back.delete(id);
+  p.on = true; back.delete(id); delete gone[id];
   if (send) conns[id] = send;
   return id;
 }
@@ -1244,6 +1330,7 @@ function makeLink(send) { return { pid: null, send }; }
 function linkData(link, m) {
   if (!m || typeof m !== 'object') return;
   if (m.t === 'hello') {
+    link.send.diff = m.v >= 2; packed.delete(link.send);
     link.pid = hostAddPlayer(String(m.id || rid()), m.name, link.send);
     seen[link.pid] = Date.now();
     link.send({ t: 'you', id: link.pid });
@@ -1252,12 +1339,25 @@ function linkData(link, m) {
   if (!link.pid || !S.players[link.pid]) return;
   seen[link.pid] = Date.now();
   if (!conns[link.pid]) { conns[link.pid] = link.send; S.players[link.pid].on = true; pub(); }
+  if (m.t === 'bye') return linkClose(link, true); // вышел сам, ждать не нужно
   onMsg(link.pid, m);
 }
-function linkClose(link) {
+// связь пропала не по своей воле: HUSH никому не показываем, AWAY не начинаем и не вскрываем без него
+const HUSH = 2500, AWAY = 12000, gone = {};
+function checkGone() {
+  let ch = false;
+  for (const id in gone) {
+    const g = gone[id], ms = Date.now() - g.at;
+    if (!S.players[id] || S.players[id].on) { delete gone[id]; continue; }
+    if (ms > HUSH && !g.shown) g.shown = ch = true;
+    if (ms > AWAY) { delete gone[id]; back.delete(id); ch = true; }
+  }
+  if (ch) { checkWritingDone(); checkMvp(); pub(); }
+}
+function linkClose(link, bye) {
   if (link.pid && conns[link.pid] === link.send) {
     delete conns[link.pid];
-    const p = S.players[link.pid]; if (p) p.on = false;
+    const p = S.players[link.pid]; if (p) { p.on = false; if (!bye && S.phase !== 'lobby') { back.add(link.pid); gone[link.pid] = { at: Date.now() }; } }
     checkWritingDone(); checkMvp();
     pub();
   }
@@ -1266,9 +1366,17 @@ function linkClose(link) {
 function sendTo(id, m) { if (id === me.id) return handleFromHost(m); const s = conns[id]; if (s) try { s(m); } catch (e) {} }
 function sendAll(m) { for (const id of S.order) sendTo(id, m); }
 
+const packed = new WeakMap(); // соединение -> что по нему уже отправлено
+function sendState(id) {
+  const c = conns[id]; if (!c) return;
+  const s = viewFor(id), was = packed.get(c), is = {}, out = {};
+  for (const k in s) { const j = JSON.stringify(s[k]); if (j === undefined) continue; is[k] = j; if (!was || was[k] !== j) out[k] = s[k]; }
+  out.now = s.now;
+  try { c(was ? { t: 'diff', s: out, x: Object.keys(was).filter(k => !(k in is)) } : { t: 'state', s }); if (c.diff) packed.set(c, is); } catch (e) { packed.delete(c); }
+}
 function pub() {
-  S.now = Date.now(); armOpen();
-  for (const id of S.order) if (id !== me.id && conns[id]) try { conns[id]({ t: 'state', s: viewFor(id) }); } catch (e) {}
+  S.now = Date.now(); armOpen(); if (!S.settings.own && !QBANK[S.settings.qlang]) loadLang(S.settings.qlang);
+  for (const id of S.order) if (id !== me.id) sendState(id);
   view = viewFor(me.id); clockOffset = 0;
   saveRoom(); holdRoom(S.code); stamp(true);
   render();
@@ -1278,7 +1386,7 @@ function viewFor(id) {
   const v = {
     phase: S.phase, code: S.code, hostId: S.hostId, me: id, now: S.now, deadline: S.deadline,
     round: S.round, settings: S.settings, q: S.q, base: S.q && S.q.text, tellers: S.tellers,
-    players: S.order.map(pid => { const p = S.players[pid]; return { id: pid, name: p.name, score: p.score, delta: p.delta, color: p.color, on: p.on }; }),
+    players: S.order.map(pid => { const p = S.players[pid]; return { id: pid, name: p.name, score: p.score, delta: p.delta, color: p.color, on: p.on || !!gone[pid] && !gone[pid].shown, wait: !!gone[pid] && !!gone[pid].shown || undefined }; }),
   };
   if (S.phase === 'writing') {
     v.answered = S.tellers.filter(x => S.answers[x]);
@@ -1306,7 +1414,7 @@ function cleanSettings(s) {
   if ('rounds' in s) o.rounds = Math.max(1, Math.min(10, parseInt(s.rounds) || 3));
   if ('tellers' in s && ['auto', 'all', '2', '3', '4'].includes(String(s.tellers))) o.tellers = String(s.tellers);
   if ('writeTime' in s && [45, 60, 90, 120, 180].includes(+s.writeTime)) o.writeTime = +s.writeTime;
-  if ('qlang' in s && QBANK[s.qlang]) o.qlang = s.qlang;
+  if (s.qlang === 'own') { o.own = true; if (QBANK[ui.lang]) o.qlang = ui.lang; } else if ('qlang' in s && QBANK[s.qlang]) { o.qlang = s.qlang; o.own = false; }
   if ('packs' in s && Array.isArray(s.packs)) o.packs = s.packs.filter(p => PACKS[p]);
   if ('custom' in s) o.custom = String(s.custom).slice(0, 8000);
   return o;
@@ -1315,11 +1423,11 @@ function cleanSettings(s) {
 function customList() { return S.settings.custom.split('\n').map(x => x.trim()).filter(Boolean); }
 
 function pickQ() {
-  const bank = QBANK[S.settings.qlang] || PACKS, fresh = l => l.filter(q => !S.used[q.text]);
+  const own1 = S.settings.own, bank = QBANK[own1 ? ui.lang : S.settings.qlang] || PACKS, at = i => own1 ? { i } : {}, fresh = l => l.filter(q => !S.used[q.text]);
   let pool = [];
-  for (const p of S.settings.packs) for (const x of bank[p].list) pool.push({ text: x, pack: p });
+  for (const p of S.settings.packs) bank[p].list.forEach((x, i) => pool.push({ text: x, pack: p, ...at(i) }));
   const own = customList().map(x => ({ text: x, pack: 'custom' }));
-  if (!pool.length && !own.length) pool = bank.fun.list.map(x => ({ text: x, pack: 'fun' }));
+  if (!pool.length && !own.length) pool = bank.fun.list.map((x, i) => ({ text: x, pack: 'fun', ...at(i) }));
   // свои темы не должны тонуть в большой колоде: пока они есть, выпадают примерно в двух случаях из трёх
   const f = fresh(own); let from = f.length && (!pool.length || Math.random() < .65) ? f : fresh(pool);
   if (!from.length) { from = pool.length ? pool : own; for (const q of from) delete S.used[q.text]; }
@@ -1421,8 +1529,8 @@ function resolve() {
   res[a] = { d: S.last ? 0 : fooled, fooled, author: true };
   S.lastResult = res; S.resolved = true; S.deadline = 0; S.openAt = 0;
   S.revealAt = Date.now() + 2800; // барабанная дробь у всех одновременно
-  if (S.last) { const n = Object.keys(S.votes).length; S.final.last = { name: S.players[a].name, color: S.players[a].color, role, q: S.q.text, n, yes: role === 'lie' ? fooled : n - fooled }; return; }
-  S.stories.push({ a, name: S.players[a].name, color: S.players[a].color, text: S.answers[a], role, q: topicOf(a).text, fooled, round: S.round, votes: { ...S.votes } });
+  if (S.last) { const n = Object.keys(S.votes).length; S.final.last = { name: S.players[a].name, color: S.players[a].color, role, q: S.q.text, qp: S.q, n, yes: role === 'lie' ? fooled : n - fooled }; return; }
+  S.stories.push({ a, name: S.players[a].name, color: S.players[a].color, text: S.answers[a], role, q: topicOf(a).text, qp: topicOf(a), fooled, round: S.round, votes: { ...S.votes } });
 }
 
 function nextStory() { S.ri++; if (S.ri < S.revealOrder.length) beginStory(); else endRound(); }
@@ -1519,7 +1627,7 @@ function onMsg(from, m) {
       if (S.last) S.last = { ...S.last, flip: 1 }; else { S.flips = { ...S.flips, [from]: 1 }; S.flipR = { ...S.flipR, [from]: S.round }; }
       S.roles[from] = 'lie'; S.lastRoles[from] = (S.lastRoles[from] || '').slice(0, -1) + 'l';
       S.now = Date.now(); saveRoom();
-      if (from === me.id) { view = viewFor(from); render(); } else sendTo(from, { t: 'state', s: viewFor(from) });
+      if (from === me.id) { view = viewFor(from); render(); } else sendState(from);
       return;
     case 'time': // пишущий просит ещё времени
       if (S.phase !== 'writing' || !S.deadline || Date.now() > S.deadline || !S.tellers.includes(from) || S.answers[from] || (S.extra || {})[from]) return;
@@ -1595,7 +1703,7 @@ setInterval(() => {
 
 function checkDeadline() {
   if (!S) return;
-  stamp();
+  stamp(); checkGone();
   if (S.phase === 'writing' && S.deadline && Date.now() > S.deadline) { startReveal(); pub(); }
   if (S.phase === 'reveal' && S.openAt && openDue()) { resolve(); pub(); }
 }
@@ -1679,8 +1787,8 @@ function saveDraft() { if (view && view.phase === 'writing' && !ui.tryVoice) lsS
 function loadDraft() { const d = parse(lsGet('bs_draft')); return Array.isArray(d) && d[0] === draftKey() ? String(d[1]) : ''; }
 
 function leaveNet() {
-  netGen++; freeRoom(); back.clear();
-  clientSend = null; hostDown = false;
+  netGen++; freeRoom(); back.clear(); for (const id in gone) delete gone[id];
+  clientSend = null; hostDown = false; drop = null; raw = null;
   const w = relayWs, p = peer; relayWs = null; peer = null;
   try { w && w.close(); } catch (e) {}
   try { p && p.destroy(); } catch (e) {}
@@ -1691,37 +1799,43 @@ const nap = ms => new Promise(res => { const done = () => { clearTimeout(tm); wa
 function wakeNet() { for (const f of [...wakers]) f(); }
 function netBack() {
   if (document.visibilityState === 'hidden') return;
-  if (relayWs && relayWs.readyState === 1 && Date.now() - relayLast > 12000) try { relayWs.close(); relayWs.onclose && relayWs.onclose({ code: 0 }); } catch (e) {}
+  if (relayWs && relayWs.readyState === 1 && Date.now() - relayLast > 5000) try { relayWs.close(4011); relayWs.onclose && relayWs.onclose({ code: 4011 }); } catch (e) {}
   wakeNet();
 }
 document.addEventListener('visibilitychange', netBack);
 addEventListener('pointerdown', () => { if (hostDown) wakeNet(); }); // комната уснула от тишины: тронул вкладку, и она просыпается
 addEventListener('online', netBack);
 
+const QUIET = 6500; // пульс приходит каждые 2 секунды: столько тишины значит, что связь замерла
+// журнал связи: что случилось с прошлым соединением. Уходит на сервер вместе с возвращением, историй и голосов в нём нет
+const tag = ssGet('bs_tag') || rid(10); ssSet('bs_tag', tag);
+let drop = null;
+const size = x => new Blob([x]).size;
 const REFUSED = { taken: 4002, full: 4004, noroom: 4005 }; // отказы сервера
 // один сеанс связи с сервером; промис завершается, когда сеанс кончился: { ok, code }
 function relayOnce(first, onOk, onMsg) {
   return new Promise(res => {
-    let ws, ok = false, done = false;
+    let ws, ok = false, done = false, kb = 0, n = 0, t0 = 0;
     const end = code => {
       if (done) return; done = true;
+      if (ok) drop = { at: Date.now(), code, quiet: Date.now() - relayLast, sec: Math.round((Date.now() - t0) / 1000), b: kb, n, hid: document.visibilityState === 'hidden' ? 1 : 0, tries: 0 }; else if (drop) drop.tries++;
       clearTimeout(openT); clearInterval(watch);
       if (relayWs === ws) relayWs = null;
-      try { ws.onmessage = ws.onclose = null; ws.close(); } catch (e) {}
+      try { ws.onmessage = ws.onclose = null; code === 4011 ? ws.close(4011) : ws.close(); } catch (e) {}
       res({ ok, code });
     };
-    const openT = setTimeout(() => { if (!ok) end(0); }, 10000);
-    const watch = setInterval(() => { if (ok && Date.now() - relayLast > 12000) end(0); }, 1500);
+    const openT = setTimeout(() => { if (!ok) end(0); }, first.back ? 5000 : 10000);
+    const quiet = first.op === 'join' ? QUIET : 12000, watch = setInterval(() => { if (ok && Date.now() - relayLast > quiet) end(4011); }, 500);
     try { ws = relayWs = new WebSocket(RELAY.ws + '?room=' + first.room); } catch (e) { return end(0); }
-    ws.onopen = () => ws.send(JSON.stringify(first));
+    ws.onopen = () => ws.send(JSON.stringify({ ...first, name: ui.name, tag, back: drop ? { ...drop, at: undefined, away: Date.now() - drop.at } : undefined }));
     ws.onclose = e => end(e.code || 0);
     ws.onmessage = ev => {
-      relayLast = Date.now();
+      relayLast = Date.now(); kb += size(ev.data); n++;
       let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.op === 'hb') try { ws.send('{"op":"p"}'); } catch (e) {} // отвечаем на пульс: сервер видит, что вкладка жива
       if (m.op === 'mic') return Mic.gotKey(m.key);
       if (m.op === 'full') return Mic.spend();
-      if (m.op === 'ok') { ok = true; Mic.srv = !!m.mic; onOk(m, o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); else throw new Error('offline'); }); }
+      if (m.op === 'ok') { ok = true; t0 = Date.now(); drop = null; Mic.srv = !!m.mic; onOk(m, o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); else throw new Error('offline'); }); }
       else if (REFUSED[m.op]) end(REFUSED[m.op]);
       else onMsg(m);
     };
@@ -1879,9 +1993,10 @@ function clientJoin(code, wasClosed) {
       if (r === 'full') { leaveNet(); toast(t('roomFull')); screen = 'home'; view = null; return render(); }
       const closed = () => { leaveNet(); failInfo = { host: false, closed: true, code, again: () => clientJoin(code, true) }; screen = 'failed'; render(); };
       if (r === 'closed') return closed();
-      if (r === 'joined') { joined = true; misses = 0; downAt = Date.now(); lostBanner(); await nap(300); continue; }
+      if (r === 'joined') { joined = true; misses = 0; downAt = Date.now(); recheck = true; setTimeout(() => { if (alive() && !clientSend) lostBanner(); }, 1500); await nap(100); continue; }
       if (r === 'noroom' && (route === 'relay' || !RELAY)) noRoom = true; // если до сервера не дошли, «комнаты нет» говорить рано
       i++; misses++;
+      if (joined && route === 'relay' && r === 'fail' && misses < 4) { i--; await nap(400 * misses); continue; } // путь рабочий, запасной медленнее
       if (!joined && misses < routes.length) continue;
       // всё отказало мгновенно (моргнула сеть, ведущий ещё подключается) — ещё пара кругов, прежде чем сдаться
       if (!joined && !noRoom && Date.now() - t0 < 8000) { await nap(1500); continue; }
@@ -1896,17 +2011,23 @@ function clientJoin(code, wasClosed) {
     }
   })();
 }
-const hello = () => ({ t: 'hello', id: me.id, name: ui.name });
+const hello = () => ({ t: 'hello', v: 2, id: me.id, name: ui.name });
 // ведущего нет: время на историю не идёт, счёт и черновик на месте
 function lostBanner(why = 'net') { if (screen === 'game' && view && view.lost !== why) { view.lost = why; view.deadline = 0; render(); } }
 // ответ или голос, отданные без ведущего, отправим, когда он вернётся
 const later = {}, laterKey = () => [!!view.last, view.phase, view.round, view.base, view.ri].join('|');
+const sent = {}; let recheck = false;
+function checkSent() {
+  if (!recheck) return; recheck = false;
+  const got = { vote: m => view.resolved || view.myVote && view.myVote.g === m.g, answer: m => view.myAnswer === String(m.text || '').trim().slice(0, STORY), mvp: m => view.myMvp === parseInt(m.i) };
+  for (const k in sent) { const x = sent[k]; if (!later[k] && x.key === laterKey() && Date.now() - x.at < 60000 && !got[k](x.m)) later[k] = x; }
+}
 function sendLater() { for (const k in later) { const x = later[k]; delete later[k]; if (x.key === laterKey() && clientSend) try { clientSend(x.m); } catch (e) {} } }
 
 // обе функции возвращают, чем кончилась попытка: 'joined' (были в игре, связь пропала) | 'noroom' | 'full' | 'fail'
 async function joinRelay(code, alive) {
   let got = false;
-  const r = await relayOnce({ op: 'join', room: code }, (m, send) => {
+  const r = await relayOnce({ op: 'join', room: code, back: !!drop }, (m, send) => {
     if (!alive()) return;
     clientSend = msg => send({ op: 'm', d: msg });
     if (m.on) clientSend(hello()); else if (screen === 'connecting') { connectingSub = t('hostAway'); render(); } else lostBanner('host');
@@ -1970,11 +2091,17 @@ function showFixed(m) {
   $('#fix').innerHTML = `<div class="fixed ${m.role}" role="alert" data-act="fixOk">${big('oh')}<h1 class="disp h1">${t('fixT')}</h1><p class="who">${face('oh', color)}<b>${esc(String(m.name || '').slice(0, 20))}</b></p><p>${t('fixWas')}</p><b class="disp word">${t(m.role === 'lie' ? 'LIE' : 'TRUTH')}</b><p class="say1">${t(mine)}</p><button class="btn main" data-act="fixOk">${t('fixOk')}</button></div>`;
   snd.play(m.role); clearTimeout(fixShut); fixShut = setTimeout(() => handlers.fixOk(), 7000);
 }
+let raw = null; // последнее состояние от ведущего целиком: к нему прикладываем изменения
 function handleFromHost(m) {
   if (!m) return;
+  if (m.t === 'diff') {
+    if (!raw) { if (clientSend) clientSend(hello()); return; }
+    Object.assign(raw, m.s); for (const k of m.x || []) delete raw[k];
+    m = { t: 'state', s: raw };
+  }
   if (m.t === 'state') {
-    view = tidy(m.s); clockOffset = m.s.now - Date.now();
-    sendLater();
+    raw = m.s; view = tidy(JSON.parse(JSON.stringify(raw))); clockOffset = m.s.now - Date.now();
+    checkSent(); sendLater();
     if (screen !== 'game') {
       screen = 'game'; { const s = savedRoom(); if (s && s.S.code !== view.code) markLeft(); } // играет у друга: свою старую партию сам не открываем
       if (!DISCORD) history.replaceState(null, '', '?room=' + view.code + linkExtra());
@@ -1996,7 +2123,7 @@ const cardSeen = () => { const c = $('.play .card'); return !c ? null : c.classL
 function act(m) {
   if (m.t === 'answer') m.c = cardSeen();
   if (isHost) onMsg(me.id, m);
-  else if (view && view.lost && ['answer', 'vote', 'mvp'].includes(m.t)) { later[m.t] = { m, key: laterKey() }; toast(t('later')); }
+  else if (view && ['answer', 'vote', 'mvp'].includes(m.t) && (sent[m.t] = { m, key: laterKey(), at: Date.now() }) && (view.lost || !clientSend)) { later[m.t] = { m, key: laterKey() }; toast(t('later')); }
   else if (clientSend) try { clientSend(m); } catch (e) { toast(t('noHost')); }
   else toast(t('noHost'));
 }
@@ -2046,11 +2173,11 @@ const face = (mood, color, cls = '') => `<svg class="face ${cls}" viewBox="0 0 1
 const big = (mood, cls = '') => `<svg class="big ${mood} ${cls}" viewBox="0 ${cls === 'xmas' ? '-64 300 236' : '0 300 172'}" aria-hidden="true">${eyesSvg(mood, 82, 218, 110, 50, 55, 8, 19, 'var(--lid)')}${cls === 'xmas' ? HAT : ''}</svg>`;
 
 // колпак сидит на глазу под прищуренной бровью
-const HAT = '<svg overflow="visible" stroke="#17120b" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M34 34Q46 -36 112 -46Q92 -30 96 -14Q116 -2 124 18Z" fill="#d81e3c"/><rect x="20" y="16" width="118" height="30" rx="15" fill="#fff" transform="rotate(-6 79 31)"/><circle cx="116" cy="-44" r="15" fill="#fff"/></svg>';
+const HAT = '<svg overflow="visible" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M34 34Q46 -36 112 -46Q92 -30 96 -14Q116 -2 124 18Z" fill="#d81e3c"/><rect x="20" y="16" width="118" height="30" rx="15" fill="#fff" transform="rotate(-6 79 31)"/><circle cx="116" cy="-44" r="15" fill="#fff"/></svg>';
 function snowfall() {
   const el = $('#snow'); if (!WINTER || !el) return;
   document.documentElement.classList.add('winter');
-  const n = Math.min(innerWidth, screen_.width || innerWidth) < 700 ? 16 : 28, star = '<svg viewBox="0 0 24 24"><path d="M12 2.500v19M3.800 7.250l16.400 9.500M20.200 7.250l-16.400 9.500M9.300 4.400L12 7l2.700-2.600M9.300 19.600L12 17l2.700 2.600" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const n = Math.min(innerWidth, screen_.width || innerWidth) < 700 ? 16 : 28, star = '<svg viewBox="0 0 24 24"><path d="M12 2.500v19M3.800 7.250l16.400 9.500M20.200 7.250l-16.400 9.500M9.300 4.400L12 7l2.700-2.600M9.300 19.600L12 17l2.700 2.600" fill="none" stroke="var(--flake)" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   // место, размер и скорость у каждой снежинки свои, но без случайности: снег ложится ровно и не сбивается в кучу
   el.innerHTML = Array.from({ length: n }, (_, i) => {
     const r = k => ((i + 1) * k) % 1, big = i % 3 === 0, s = big ? 18 + 12 * r(.37) : 6 + 6 * r(.71), d = 13 + 10 * r(.53) - (big ? 2 : 0);
@@ -2071,11 +2198,14 @@ const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="non
 const amHost = () => view && view.hostId === view.me;
 // время раунда: полоса прилипает к верху, на телефоне с открытой клавиатурой в ней видна и тема
 const timeBar = () => view.deadline ? `<div class="time"><div class="trow"><b class="timer disp" data-dl="${view.deadline}" role="timer">…</b><span class="tline"><i></i></span>${view.canTime ? `<button class="btn line sm" data-act="moreTime" aria-label="${t('timeAsk')}">${t('timeB')}</button>` : ''}</div></div>` : '';
+// лицо карты: честная улыбка или длинный нос. Второй признак для тех, кто плохо различает зелёный и красный
+const roleFace = r => face(r === 'truth' ? 'wow' : 'nose', '#ffffff');
 const roleWord = r => r === 'truth' ? t('TRUTH') : t('LIE');
 const roleTag = r => `<span class="tag ${r}">${r === 'truth' ? t('tTruth') : t('tLie')}</span>`;
-const langSw = () => `<div class="bar"><div class="lang" role="group" aria-label="${t('langL')}">${['ru', 'en'].map(l => `<button class="${ui.lang === l ? 'on' : ''}" aria-pressed="${ui.lang === l}" data-act="lang" data-v="${l}">${l.toUpperCase()}</button>`).join('')}</div><span class="grow"></span>${tools()}</div>`;
+IC.globe = '<circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c3.4 3.3 3.4 13.9 0 17.200M12 3.400c-3.400 3.300-3.400 13.900 0 17.200"/>';
+const langSw = () => `<div class="bar"><span class="langs">${ic('globe')}${langSel('lang1', 'lang', ui.lang)}</span><span class="grow"></span>${tools()}</div>`;
 const packTitle = q => q.pack === 'custom' ? t('customTag') : ((QBANK[ui.lang] || PACKS)[q.pack] || { name: '' }).name;
-const topic = small => `<div class="topic${small ? ' s' : ''}"><span class="k">${t('topicL')} · ${esc(packTitle(view.q))}</span><p class="disp">${esc(view.q.text)}</p></div>`;
+const topic = small => `<div class="topic${small ? ' s' : ''}"><span class="k">${t('topicL')} · ${esc(packTitle(view.q))}</span><p class="disp">${esc(qText(view.q))}</p></div>`;
 // кто уже готов: лица с именами
 const strip = (ps, done) => `<ul class="strip">${ps.map(p => { const ok = done(p); return `<li class="${p.on === false ? 'off' : ok ? 'ok' : ''}">${face(p.on === false ? 'off' : ok ? 'ok' : 'wr', p.color)}${ok ? `<b class="badge">${ic('check')}</b>` : ''}<span>${esc(p.name)}</span></li>`; }).join('')}</ul>`;
 
@@ -2291,8 +2421,8 @@ function render() {
   }
   if ((Mic.on || ui.panel === 'mic') && !(screen === 'game' && view && (view.phase === 'writing' || ui.tryVoice))) Mic.cancel(); // раунд ушёл дальше, запись больше не нужна
   const root = document.documentElement;
-  root.lang = ui.lang; root.dataset.tone = tone(); root.classList.toggle('night', lsGet('bs_dark') === '1');
-  $('meta[name=theme-color]').content = { base: lsGet('bs_dark') === '1' ? '#241d2e' : '#ffc917', dark: '#17120b', truth: '#00804a', lie: '#d81e3c' }[tone()];
+  root.lang = ui.lang; root.style.setProperty('--wl', ui.lang === 'th' ? 6 : Math.max(t('TRUTH').length, t('LIE').length)); root.dataset.tone = tone(); root.dataset.look = theme(); root.classList.toggle('night', theme() === 'night');
+  $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--field').trim() || '#ffd02e';
   document.title = titleNow();
   const app = $('#app');
   const a = document.activeElement, fid = a && a.id, s1 = a && a.selectionStart, s2 = a && a.selectionEnd;
@@ -2359,9 +2489,9 @@ function drawPanel() {
   const sysCalm = lsGet('bs_calm') !== '1' && calm();
   el.innerHTML = `<div class="ov" data-act="closePanel"><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('setT')}" data-act="stay">
     <h2 class="disp h3">${t('setT')}</h2>
-    <div class="set"><span>${t('langL')}</span>${seg('lang', [['ru', 'Русский', ui.lang === 'ru'], ['en', 'English', ui.lang === 'en']])}</div>
+    <div class="set"><span>${t('langL')}</span>${langSel('lang2', 'lang', ui.lang)}</div>
     <div class="set"><label for="vol">${t('volL')}</label><div class="vol"><button class="ic" data-act="snd" aria-label="${t('mute')}">${sndIcon()}</button><input id="vol" type="range" min="0" max="100" value="${snd.on ? snd.vol : 0}"></div></div>
-    <div class="set"><span>${t('darkL')}</span>${onoff('dark', lsGet('bs_dark') === '1')}</div>
+    <div class="set"><span id="thl">${t('themeL')}</span><div class="ths" role="group" aria-labelledby="thl">${THEMES.map(k => `<button class="th${k === theme() ? ' on' : ''}" data-act="theme" data-v="${k}" data-look="${k}" aria-pressed="${k === theme()}"><span><svg viewBox="22 14 256 156" aria-hidden="true">${eyesSvg('hm', 82, 218, 110, 50, 55, 10, 21, 'var(--lid)')}</svg></span><i>${t('themes')[k]}</i></button>`).join('')}</div></div>
     ${canFull() ? `<div class="set"><span>${t('fullL')}</span>${onoff('full', isFull())}</div>` : ''}
     ${sysCalm ? '' : `<div class="set"><span>${t('calmL')}</span>${onoff('calm', calm())}</div>`}
     <button class="btn text" data-act="fbOpen">${t('fbB')}</button>
@@ -2375,11 +2505,12 @@ function drawPanel() {
 const fb = { kind: 'bug', state: '' };
 const cardLog = () => !isHost || !S || ui.tryVoice || S.phase === 'writing' || S.phase === 'reveal' && !S.last ? '' : ((S.cards || {})[me.id] || []).map(e => e.r + ':' + e.was + (e.seen === e.was ? '' : '!' + e.seen) + (e.flip ? '+flip' : '') + (e.fix ? '+fix' : '') + '=' + ((S.stories.find(s => s.a === me.id && s.round === e.r) || {}).role || '-')).join(' ');
 function fbInfo() {
+  const tt = (k, ...a) => { const v = T[ui.lang === 'ru' ? 'ru' : 'en'][k]; return typeof v === 'function' ? v(...a) : v; };
   const ua = navigator.userAgent, v = re => (ua.match(re) || [])[1];
   const br = [['Edge', /Edg\/(\d+)/], ['Opera', /OPR\/(\d+)/], ['Yandex', /YaBrowser\/(\d+)/], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+).*Safari/]].find(x => v(x[1]));
   const os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
-  const place = screen === 'game' && view && !ui.tryVoice ? t('fbPhase')[view.phase] + ', ' + t('fbRole', isHost, view.players.length) : t('fbHome');
-  return [t('fbVer') + ' ' + VERSION, br ? br[0] + ' ' + v(br[1]) : '', os, innerWidth + '×' + innerHeight, place, cardLog() && t('fbCards') + ' ' + cardLog()].filter(Boolean).join(' · ');
+  const place = screen === 'game' && view && !ui.tryVoice ? tt('fbPhase')[view.phase] + ', ' + tt('fbRole', isHost, view.players.length) : tt('fbHome');
+  return [tt('fbVer') + ' ' + VERSION, br ? br[0] + ' ' + v(br[1]) : '', os, innerWidth + '×' + innerHeight, place, cardLog() && tt('fbCards') + ' ' + cardLog(), LANGS[ui.lang]].filter(Boolean).join(' · ');
 }
 function fbView() {
   const box = x => `<div class="ov" data-act="closePanel"><div class="sheet" role="dialog" aria-modal="true" aria-label="${t('fbT')}" data-act="stay">${x}</div></div>`;
@@ -2395,7 +2526,7 @@ const ask = (text, run, yes) => { ui.panel = { text, run, yes }; drawPanel(); };
 for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { if (ui.panel === 'settings') drawPanel(); });
 
 // правила целиком: сначала две карты, как они выглядят в игре, потом четыре шага по порядку
-const howList = () => `<div class="howc">${['truth', 'lie'].map(k => `<div class="card ${k}"><b class="disp">${roleWord(k)}</b></div>`).join('')}</div><ol class="how">${t('how').map(([h, p], i) => `<li><span class="num disp" aria-hidden="true">${i + 1}</span><div><b>${h}</b><span>${p}</span></div></li>`).join('')}</ol>`;
+const howList = () => `<div class="howc">${['truth', 'lie'].map(k => `<div class="card ${k}">${roleFace(k)}<b class="disp">${roleWord(k)}</b></div>`).join('')}</div><ol class="how">${t('how').map(([h, p], i) => `<li><span class="num disp" aria-hidden="true">${i + 1}</span><div><b>${h}</b><span>${p}</span></div></li>`).join('')}</ol>`;
 function tutView() {
   return `<div class="ov"><div class="sheet tut" role="dialog" aria-modal="true" aria-label="${t('howT')}"><h2 class="disp h3">${t('howT')}</h2>${howList()}<p class="tip">${t('voiceTip')}</p><button class="btn main" data-act="tutSkip">${t('gotIt')}</button></div></div>`;
 }
@@ -2449,11 +2580,11 @@ function inviteLink() {
 function lobbyView() {
   const v = view, s = v.settings, host = amHost();
   if (ui.custom === null) ui.custom = s.custom;
-  const n = v.players.filter(p => p.on).length, bank = QBANK[s.qlang], minutes = x => x < 60 ? x + ' ' + t('sec') : String(x / 60).replace('.', ui.lang === 'ru' ? ',' : '.') + ' ' + t('min');
+  const n = v.players.filter(p => p.on).length, bank = QBANK[ui.lang], minutes = x => x < 60 ? x + ' ' + t('sec') : num(x / 60) + ' ' + t('min');
   const ch = (k, val, label) => `<button class="${String(s[k]) === String(val) ? 'on' : ''}" aria-pressed="${String(s[k]) === String(val)}" data-act="set" data-k="${k}" data-v="${val}">${label}</button>`;
   const customN = s.custom.split('\n').filter(x => x.trim()).length;
   const pk = s.packs.filter(k => bank[k]);
-  const sum = [pk.length > 3 ? t('packsN', pk.length) : pk.map(k => bank[k].name).join(', '), customN ? t('customN', customN) : '', t('roundsN', s.rounds), minutes(s.writeTime), s.qlang === ui.lang ? '' : bank === PACKS ? 'Русский' : 'English'].filter(Boolean).join(' · ');
+  const sum = [pk.length > 3 ? t('packsN', pk.length) : pk.map(k => bank[k].name).join(', '), customN ? t('customN', customN) : '', t('roundsN', s.rounds), minutes(s.writeTime), s.own || s.qlang === ui.lang ? '' : LANGS[s.qlang]].filter(Boolean).join(' · ');
   const linkable = location.protocol.startsWith('http') && !DISCORD, canShare = navigator.share && window.matchMedia && matchMedia('(pointer: coarse)').matches;
   const inv = main => !linkable ? '' : canShare ? `<button class="btn ${main ? 'main' : 'line'}" data-act="share">${t('share')}</button>` : `<button class="btn ${main ? 'main' : 'line'}" data-act="copy">${ic('link')}${t('invite')}</button>`;
   const alone = host && n < 2;
@@ -2474,7 +2605,7 @@ function lobbyView() {
     <div class="opt"><span>${t('rounds')}</span><div class="seg">${[2, 3, 4, 5, 6].map(x => ch('rounds', x, x)).join('')}</div></div>
     <div class="opt"><span>${t('writeTime')}</span><div class="seg">${[45, 60, 90, 120, 180].map(x => ch('writeTime', x, minutes(x))).join('')}</div></div>
     <div class="opt"><span>${t('tellers')}</span><div class="seg">${ch('tellers', 'auto', t('auto'))}${ch('tellers', '2', '2')}${ch('tellers', '3', '3')}${ch('tellers', '4', '4')}${ch('tellers', 'all', t('all'))}</div><small>${t('tellersNote')}</small></div>
-    <div class="opt"><span>${t('qlang')}</span><div class="seg">${ch('qlang', 'ru', 'Русский')}${ch('qlang', 'en', 'English')}</div></div>
+    <div class="opt"><span>${t('qlang')}</span>${langSel('qlang', 'qlang', s.own ? '' : s.qlang, `<option value="own"${s.own ? ' selected' : ''}>${t('qlangOwn')}</option>`)}</div>
     <div class="opt"><label for="custom">${t('custom')}</label><textarea id="custom" data-bind="custom" data-commit="custom" rows="3" placeholder="${esc(t('customPh'))}">${esc(ui.custom)}</textarea><small>${t('customNote')}</small></div>` : ''}
     <button class="btn text" data-act="tutOpen">${t('howT')}</button>
   </div></div>`;
@@ -2496,7 +2627,7 @@ function writingView() {
   if (teller) {
     const open = !v.myAnswer || ui.edit;
     main = `${topic()}
-    <div class="card ${v.myRole}"><span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t((v.myRole === 'truth' ? 'truth' : 'lie') + (v.q.pack === 'easy' ? 'Easy' : 'Hint'))}</p></div>${flipBtn()}`;
+    <div class="card ${v.myRole}">${roleFace(v.myRole)}<span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t((v.myRole === 'truth' ? 'truth' : 'lie') + (v.q.pack === 'easy' ? 'Easy' : 'Hint'))}</p></div>${flipBtn()}`;
     if (open) { main += storyBox(); d = `<button class="btn main" data-act="send"><span>${t('send')}<span class="sw"> ${t(v.myRole === 'lie' ? 'sendL' : 'sendT')}</span></span></button>`; }
     else main += `<div class="bubble mine"><span class="k">${t('sent')}</span><p>${esc(v.myAnswer)}</p><button class="btn line sm" data-act="edit">${t('edit')}</button></div><p class="note">${t('waitOthers')}</p>${ui.unmute ? `<p class="note hint">${t('micBack2')}</p>` : ''}`;
   } else main = `${topic()}<div class="listen">${big('hm')}<h2 class="disp h3">${t('judge')}</h2><p>${t('judgeHint')}</p></div>`;
@@ -2515,15 +2646,16 @@ function revealView() {
   if (v.last && mine) main = main.replace(/<div class="tell">[^]*$/, ''); // себя рассказчику показывать незачем
   let d = '';
   if (a.on === false && !mine) main += `<div class="warn">${esc(t('authorAway', a.name))}${host ? `<button class="btn line sm" data-act="drop">${t('dropStory')}</button>` : ''}</div>`;
-  if (mine && v.last) main += `<div class="card ${v.myRole}"><span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t(easy ? (v.myRole === 'truth' ? 'truthEasy' : 'lieEasy') : v.myRole === 'truth' ? 'truthHint' : 'lieHint')}</p></div>${flipBtn()}<p class="note">${t('holdFace')}</p>`;
-  else if (mine) main += `<div class="card slim ${v.myRole}"><span class="k">${t('yourCard')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t('holdFace')}</p></div>`;
+  if (mine && v.last) main += `<div class="card ${v.myRole}">${roleFace(v.myRole)}<span class="k">${t('secret')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t(easy ? (v.myRole === 'truth' ? 'truthEasy' : 'lieEasy') : v.myRole === 'truth' ? 'truthHint' : 'lieHint')}</p></div>${flipBtn()}<p class="note">${t('holdFace')}</p>`;
+  else if (mine) main += `<div class="card slim ${v.myRole}">${roleFace(v.myRole)}<span class="k">${t('yourCard')}</span><b class="disp">${roleWord(v.myRole)}</b><p>${t('holdFace')}</p></div>`;
   else {
     main += `<div class="ask"><button class="btn line askb" data-act="more" ${Date.now() < moreUntil ? 'disabled' : ''}><span><span class="k">${t('askTip')}</span> ${esc(askList()[askNow()])}</span></button></div>`;
-    d = `<p class="q1">${mv ? t('voteChange') : t(easy ? 'voteEasy' : 'voteT')}</p><div class="vote${mv ? ' done' : ''}">${['truth', 'lie'].map(g => `<button class="vbtn ${g}${mv === g ? ' on' : ''}" aria-pressed="${mv === g}" data-act="vote" data-v="${g}">${mv === g ? ic('check') : ''}${t(g + 'Btn')}</button>`).join('')}</div>`;
+    d = `<p class="q1">${mv ? t('voteChange') : t(easy ? 'voteEasy' : 'voteT')}</p><div class="vote${mv ? ' done' : ''}">${['truth', 'lie'].map(g => `<button class="vbtn ${g}${mv === g ? ' on' : ''}" aria-pressed="${mv === g}" data-act="vote" data-v="${g}">${mv === g ? ic('check') : roleFace(g)}${t(g + 'Btn')}</button>`).join('')}</div>`;
   }
   main += `<h3 class="k">${t('votes', nv, others.length)}</h3>${strip(others, p => v.voted.includes(p.id))}`;
-  if (all && !can) { if (v.openAt) d = d.replace(/<p class="q1">.*?<\/p>/, `<p class="q1">${openLine()}</p>`); else main += `<p class="note">${esc(t('waitReveal', a.name))}</p>`; }
-  if (can && all) d = `<p class="q1">${v.openAt ? openLine() : t('allVotedT')}</p><button class="btn main" data-act="reveal">${t('reveal')}</button>` + d.replace(/<p class="q1">.*?<\/p>/, '');
+  const wb = all && !v.openAt ? v.players.filter(p => p.wait && p.id !== v.author && !v.voted.includes(p.id)).map(p => p.name) : [], wl = wb.length ? esc(t('waitBack', wb.join(', '))) : '';
+  if (all && !can) { if (v.openAt || wl) d = d.replace(/<p class="q1">.*?<\/p>/, () => `<p class="q1">${wl || openLine()}</p>`); else main += `<p class="note">${esc(t('waitReveal', a.name))}</p>`; }
+  if (can && all) d = `<p class="q1">${wl || (v.openAt ? openLine() : t('allVotedT'))}</p><button class="btn main" data-act="reveal">${t('reveal')}</button>` + d.replace(/<p class="q1">.*?<\/p>/, '');
   else if (can) { const b = `<button class="btn ${mine ? 'line' : 'text'}" data-act="reveal">${t('revealEarly')}</button>`; if (mine) d = b; else main += `<div class="hostrow">${b}</div>`; }
   if (v.last && can) main += `<div class="hostrow"><button class="btn text" data-act="lastSkip">${t('lastSkip')}</button></div>`;
   return `${bar}<div class="play"><main>${main}${dock(d)}</main>${side()}</div>`;
@@ -2545,9 +2677,9 @@ function resultView() {
   const grp = (ok, title) => { const l = votes.filter(([id]) => !!r[id].ok === ok); return `<div class="grp"><span class="k">${title}</span>${l.length ? `<ul class="strip">${l.map(([id]) => `<li>${face(ok ? 'sly' : 'oh', P(id).color)}<span>${esc(P(id).name)}</span></li>`).join('')}</ul>` : `<p>${t('nobody')}</p>`}</div>`; };
   return `<div class="flood"></div><div class="moment res">${big(truth ? 'oh' : 'sly')}<h1 class="disp word">${t(truth ? 'bigTruth' : 'bigLie')}</h1>
     <p class="say1">${say}${pts ? ` <b class="disp">+${pts}</b>` : ''}</p>${quip ? `<p class="quip">${esc(quip)}</p>` : ''}
-    <div class="paper after"><div class="who">${face(truth ? 'ok' : 'sly', a.color)}<div><b class="disp">${esc(a.name)}</b><span>${v.fixed ? t('fixTag') : v.last ? t('lastT') : au.fooled ? t('fooled', au.d) : ''}</span></div></div><div class="qa"><span class="k">${esc(v.q.text)}</span>${v.text ? `<p class="quote">${esc(v.text)}</p>` : ''}</div>
+    <div class="paper after"><div class="who">${face(truth ? 'ok' : 'sly', a.color)}<div><b class="disp">${esc(a.name)}</b><span>${v.fixed ? t('fixTag') : v.last ? t('lastT') : au.fooled ? t('fooled', au.d) : ''}</span></div></div><div class="qa"><span class="k">${esc(qText(v.q))}</span>${v.text ? `<p class="quote">${esc(v.text)}</p>` : ''}</div>
     ${votes.length ? `<div class="grps">${grp(true, t('rightT'))}${grp(false, t('wrongT'))}</div>` : `<p>${t('nobodyVoted')}</p>`}</div></div>
-    ${dock((dp.length ? `<p class="deepw">${esc(t('deepWho', dp.map(id => P(id).name).join(', ')))}${mine ? `. ${t(truth ? 'deepT' : 'deepL')}` : ''}</p>` : '') + (mine ? '' : dp.includes(v.me) ? `<p class="deepok">${ic('check')}${t('deepOk')}</p>` : `<button class="btn line" data-act="deep">${t('deepB')}</button>`) + (mine || host ? `<button class="btn ${dp.length && !mine ? 'line' : 'main'}" data-act="next">${v.last ? t('toFinal') : v.ri + 1 < v.rn ? t('nextStory') : t('roundRes')}</button>` : `<p>${esc(t('waitNext', a.name))}</p>`) + (mine ? fixBtn() : ''))}`;
+    ${dock((dp.length ? `<p class="deepw">${esc(t('deepWho', dp.map(id => P(id).name).join(', ')))}${mine ? dot() + t(truth ? 'deepT' : 'deepL') : ''}</p>` : '') + (mine ? '' : dp.includes(v.me) ? `<p class="deepok">${ic('check')}${t('deepOk')}</p>` : `<button class="btn line" data-act="deep">${t('deepB')}</button>`) + (mine || host ? `<button class="btn ${dp.length && !mine ? 'line' : 'main'}" data-act="next">${v.last ? t('toFinal') : v.ri + 1 < v.rn ? t('nextStory') : t('roundRes')}</button>` : `<p>${esc(t('waitNext', a.name))}</p>`) + (mine ? fixBtn() : ''))}`;
 }
 
 function board(showDelta) {
@@ -2565,8 +2697,8 @@ function mvpView() {
   const v = view, others = v.players.filter(p => p.on), got = others.filter(p => v.mvpVoted.includes(p.id)).length, any = v.stories.some(s => s.a !== v.me);
   return topBar(t('final')) + `<div class="wide"><h1 class="disp h1">${t('mvpT')}</h1><p class="lead">${any ? t('mvpH') : t('mvpNoOther')}</p>
     <div class="stories">${v.stories.map((s, i) => { const mine = s.a === v.me, on = v.myMvp === i;
-      return `<button class="st${on ? ' on' : ''}" ${mine ? 'disabled' : `data-act="mvp" data-v="${i}"`} aria-pressed="${on}"><span class="who">${face(on ? 'wow' : 'ok', s.color)}<b>${esc(s.name)}</b>${roleTag(s.role)}</span><span class="k">${esc(s.q)}</span><span class="tx">${esc(s.text)}</span></button>`; }).join('')}</div></div>` +
-    dock(`<p>${t('voted', got, others.length)}${v.myMvp !== null ? '. ' + t('mvpWait') : ''}</p>${amHost() ? `<button class="btn ${got >= others.length || v.myMvp !== null || !any ? 'main' : 'line'}" data-act="finish">${t('finish')}</button>` : ''}${fixBtn(1)}`);
+      return `<button class="st${on ? ' on' : ''}" ${mine ? 'disabled' : `data-act="mvp" data-v="${i}"`} aria-pressed="${on}"><span class="who">${face(on ? 'wow' : 'ok', s.color)}<b>${esc(s.name)}</b>${roleTag(s.role)}</span><span class="k">${esc(qText(s.qp) || s.q)}</span><span class="tx">${esc(s.text)}</span></button>`; }).join('')}</div></div>` +
+    dock(`<p>${t('voted', got, others.length)}${v.myMvp !== null ? dot() + t('mvpWait') : ''}</p>${amHost() ? `<button class="btn ${got >= others.length || v.myMvp !== null || !any ? 'main' : 'line'}" data-act="finish">${t('finish')}</button>` : ''}${fixBtn(1)}`);
 }
 
 function winners() { const ps = ranked(); return ps.filter(p => p.place === 1); }
@@ -2577,8 +2709,8 @@ function finalView() {
   // главное на финале лучшая история, а очки внизу
   return topBar(t('final')) + `<div class="wide fin"><div class="champ"><div class="heads n${Math.min(4, hero.length)}">${hero.slice(0, 4).map(p => face('wow', p.color)).join('')}</div>
     ${best.length ? `<p class="disp h3">${t('mvpWin')}</p><h1 class="disp h1">${esc(bs.map(s => s.name).join(', '))}</h1><p class="lead">${t('votesN', f.votes)}</p>
-    <div class="stories">${best.map(s => `<div class="st on"><span class="k">${esc(s.q)}</span><span class="tx">${esc(s.text)}</span><span class="who">${roleTag(s.role)}${bs.length > 1 ? `<b>${esc(s.name)}</b>` : ''}</span></div>`).join('')}</div>` : `<h1 class="disp h1">${t('finT')}</h1>`}</div>
-    ${l ? `<section><h2 class="disp h3">${t('lastT')}</h2><div class="stories"><div class="st"><span class="who">${face(l.role === 'truth' ? 'ok' : 'sly', l.color)}<b>${esc(l.name)}</b>${roleTag(l.role)}</span><span class="k">${esc(l.q)}</span>${l.n ? `<span>${t('lastYes', l.yes, l.n)}</span>` : ''}</div></div></section>` : ''}
+    <div class="stories">${best.map(s => `<div class="st on"><span class="k">${esc(qText(s.qp) || s.q)}</span><span class="tx">${esc(s.text)}</span><span class="who">${roleTag(s.role)}${bs.length > 1 ? `<b>${esc(s.name)}</b>` : ''}</span></div>`).join('')}</div>` : `<h1 class="disp h1">${t('finT')}</h1>`}</div>
+    ${l ? `<section><h2 class="disp h3">${t('lastT')}</h2><div class="stories"><div class="st"><span class="who">${face(l.role === 'truth' ? 'ok' : 'sly', l.color)}<b>${esc(l.name)}</b>${roleTag(l.role)}</span><span class="k">${esc(qText(l.qp) || l.q)}</span>${l.n ? `<span>${t('lastYes', l.yes, l.n)}</span>` : ''}</div></div></section>` : ''}
     ${f && f.awards && f.awards.length ? `<section><h2 class="disp h3">${t('awardsT')}</h2><div class="awards">${f.awards.map(a => { const [name, desc] = t('aw')[a.k]; return `<div class="aw">${face({ detector: 'hm', bluffer: 'sly', honest: 'oh', gullible: 'wow' }[a.k], a.color, 'xl')}<div><b>${esc(name)}</b><span>${esc(a.name)}</span><small>${esc(desc(a.n))}</small></div></div>`; }).join('')}</div></section>` : ''}
     <section class="mini"><h2 class="disp h4">${t('score')}</h2><p class="lead">${all ? t('tieAll') + ', ' + t('winSubs', ws[0].score) : esc(t('topOne', ws.map(p => p.name).join(', '))) + ', ' + (tie ? t('winSubs', ws[0].score) : t('winSub', ws[0].score))}</p>${board(false)}</section></div>` +
     dock(`<div class="two">${amHost() ? `<button class="btn main" data-act="lobby">${t('again')}</button>` : ''}<button class="btn ${amHost() ? 'line' : 'main'}" data-act="results">${t('results')}</button></div>${amHost() ? '' : `<p>${t('hostRestart')}</p>`}`);
@@ -2665,7 +2797,7 @@ const Mic = {
     if (rec && this.srv && relayWs && relayWs.readyState === 1 && Date.now() > this.dry) return 'server';
     return this.SR && window.isSecureContext !== false ? 'browser' : '';
   },
-  lang() { return view && view.settings && view.settings.qlang || ui.lang; }, // говорят на языке комнаты, даже если кнопки у игрока на другом
+  lang() { const s = view && view.settings, x = lsGet('bs_say'); return LANGS[x] ? x : s && !s.own && LANGS[s.qlang] ? s.qlang : ui.lang; }, // на каком языке говорят: выбранный в окне записи, язык комнаты или язык кнопок
   able() { return this.open && !!this.mode(); },
   hold(on) { if (this.on === on) return; this.on = on; snd.hush = on; dispatchEvent(new CustomEvent('orly-mic', { detail: { on } })); },
   go(step, err = '') { this.step = step; this.err = err; ui.panel = 'mic'; drawPanel(); this.paint(); },
@@ -2677,14 +2809,14 @@ const Mic = {
   // пути в меню браузеров меняются, поэтому говорим только о том, что стоит на месте, а подробности всегда свежие у самого Google
   help() {
     const ua = navigator.userAgent, own = /Chrome\//.test(ua) && !/Edg|OPR|YaBrowser/.test(ua);
-    return `<p class="tip">${t('micHelp')}${own ? ` <a href="https://support.google.com/chrome/answer/2693767?hl=${ui.lang}" target="_blank" rel="noopener">${t('micHelpG')}</a>` : ''}</p>`;
+    return `<p class="tip">${t('micHelp')}${own ? ` <a href="https://support.google.com/chrome/answer/2693767?hl=${TAGS[ui.lang]}" target="_blank" rel="noopener">${t('micHelpG')}</a>` : ''}</p>`;
   },
   html() {
     const s = this.step, srv = this.mode() === 'server', box = x => `<div class="ov"><div class="sheet" role="dialog" aria-modal="true">${x}</div></div>`;
     const no = `<button class="btn line" data-act="micNo">${t('cancel')}</button>`;
     if (s === 'warn' || s === 'tune') {
       const desk = !(window.matchMedia && matchMedia('(pointer: coarse)').matches), mac = /Mac/.test(navigator.platform || '');
-      return box(`<h2 class="disp h3">${t('micT')}</h2><p>${t('micW')} <b>${desk ? t('micKey', mac ? '⌘ + Shift + M' : 'Ctrl + Shift + M') : t('micTap')}</b></p>${this.list()}<div id="mich" hidden>${this.help()}</div><button class="btn main" data-act="${s === 'tune' || !srv ? 'micGo' : 'micOn'}">${ic('mic')}${t(s === 'tune' || !srv ? 'micGo' : 'micOn')}</button>${no}<p class="tip">${t(srv ? 'micSrv' : 'micLoc')}</p>`);
+      return box(`<h2 class="disp h3">${t('micT')}</h2><p>${t('micW')} <b>${desk ? t('micKey', mac ? '⌘ + Shift + M' : 'Ctrl + Shift + M') : t('micTap')}</b></p>${this.list()}<div class="mics"><label for="say">${t('sayL')}</label>${langSel('say', 'say', this.lang())}</div><div id="mich" hidden>${this.help()}</div><button class="btn main" data-act="${s === 'tune' || !srv ? 'micGo' : 'micOn'}">${ic('mic')}${t(s === 'tune' || !srv ? 'micGo' : 'micOn')}</button>${no}<p class="tip">${t(srv ? 'micSrv' : 'micLoc')}</p>`);
     }
     if (s === 'ask') return box(`<div class="rec">${big('look')}<h2 class="disp h3">${t('micAsk')}</h2></div>${no}`);
     if (s === 'rec') return box(`<div class="recbar"><h2 class="disp h3">${t('micRec')}</h2><b class="disp" id="mict">0:00</b></div><div class="said" id="mics" aria-live="off"></div>${this.list() || '<div class="meter"><i id="micv"></i></div>'}<div id="mich" hidden>${this.help()}</div><span class="left2" id="micl"></span><button class="btn main" data-act="micStop">${t('micStop')}</button>${no}`);
@@ -2865,9 +2997,9 @@ const Mic = {
   gotKey(k) { if (this.waitKey) this.waitKey(k); },
   // подсказка для распознавания: тема и имена игроков (частые города добавит сервер). Так модель правильнее пишет имена и места
   hint() {
-    const ru = this.lang() === 'ru', q = ui.tryVoice ? QBANK[ui.lang].fun.list[13] : view.q && view.q.text || '';
+    const ru = this.lang() === 'ru', en = this.lang() === 'en', q = ui.tryVoice ? QBANK[ui.lang].fun.list[13] : qText(view.q);
     const names = view.players.map(p => p.name).filter(x => x && x.length < 24).slice(0, 14);
-    return encodeURIComponent(((names.length ? (ru ? 'Имена: ' : 'Names: ') + names.join(', ') + '. ' : '') + (ru ? 'Тема: ' : 'Topic: ') + q).slice(0, 250));
+    return encodeURIComponent(((names.length ? (ru ? 'Имена: ' : en ? 'Names: ' : '') + names.join(', ') + '. ' : '') + (ru ? 'Тема: ' : en ? 'Topic: ' : '') + (ru || en || this.lang() === ui.lang ? q : '')).slice(0, 250));
   },
   // запросы идут по одному: у каждого свой разовый ключ
   ask(w, run, part) {
@@ -2903,7 +3035,7 @@ const Mic = {
   listen(run, live) {
     let sr, fin = '', part = '';
     try { sr = run.sr = new this.SR(); } catch (e) { return this.fail('none'); }
-    sr.lang = this.lang() === 'ru' ? 'ru-RU' : 'en-US'; sr.continuous = true; sr.interimResults = true;
+    sr.lang = TAGS[this.lang()]; sr.continuous = true; sr.interimResults = true;
     run.end = () => { run.end = null; if (!live()) return; const x = (fin + ' ' + part).trim(); x ? this.put(x) : this.fail('empty'); };
     sr.onstart = () => { if (live() && this.step === 'ask') this.clock(run, live); };
     sr.onresult = e => { fin = ''; part = ''; for (const r of e.results) r.isFinal ? fin += r[0].transcript + ' ' : part += r[0].transcript; run.words = (fin + part).trim(); this.paint(); const m = $('#micv'); if (m) m.style.width = 40 + (fin + part).length % 45 + '%'; };
@@ -2914,14 +3046,14 @@ const Mic = {
   // на тишине и шуме модель иногда выдумывает титры из роликов
   clean(text) {
     const x = String(text || '').replace(/\s+/g, ' ').trim();
-    return /^(субтитры|редактор субтитров|продолжение следует|спасибо за просмотр|подписывайтесь|thanks for watching|thank you for watching|subtitles by)/i.test(x) && x.length < 80 ? '' : x;
+    return /^(субтитры|редактор субтитров|продолжение следует|спасибо за просмотр|подписывайтесь|дякую за перегляд|субтитри|subtítulos|legendas|untertitel|sous-titr|sottotitoli|napisy|altyazı|字幕|请不吝|ご視聴|시청해|자막|คำบรรยาย|amara|thanks for watching|thank you for watching|subtitles by)/i.test(x) && x.length < 80 ? '' : x;
   },
   put(text) {
     const x = this.clean(text);
     if (!/[\p{L}\d]/u.test(x)) return this.fail('empty');
     this.free(this.run); this.run = null; this.step = ''; this.hold(false); ui.panel = null; drawPanel();
     let all = (ui.draft.trim() ? ui.draft.trim() + ' ' : '') + x;
-    if (all.length > STORY) { all = all.slice(0, STORY).replace(/\s+\S*$/, ''); toast(t('micCut')); }
+    if (all.length > STORY) { all = all.slice(0, STORY).replace(/\s+\S{0,24}$/, ''); toast(t('micCut')); }
     ui.draft = all; ui.unmute = true; saveDraft(); render();
     const el = $('#draft'); if (el) { el.value = all; el.focus({ preventScroll: true }); try { el.setSelectionRange(all.length, all.length); } catch (e) {} }
   },
@@ -2951,6 +3083,7 @@ const handlers = {
   home() {
     if (isHost && S && !ui.tryVoice && savedRoom()?.S.code === S.code) markLeft();
     try { sessionStorage.removeItem(AS + 'bs_joined'); } catch (e) {}
+    if (!isHost && clientSend) try { clientSend({ t: 'bye' }); } catch (e) {}
     handlers.fixOk(); leaveNet(); S = null; isHost = false; screen = 'home'; view = null; ui.invited = false; ui.code = ''; ui.tryVoice = false; ui.unmute = false; ui.draft = '';
     if (!DISCORD && !LOCAL) history.replaceState(null, '', location.pathname + (QS.get('relay') ? '?relay=' + QS.get('relay') : ''));
     render();
@@ -2961,7 +3094,16 @@ const handlers = {
   micStop() { Mic.stop(); },
   micNo() { Mic.cancel(); },
   copy() { const v = inviteLink(); navigator.clipboard?.writeText(v).then(() => toast(t('copied')), () => toast(v)); },
-  lang(v) { ui.lang = v; lsSet('bs_lang', v); if (ui.tryVoice && S) S.settings.qlang = v; render(); drawPanel(); },
+  async lang(v) {
+    if (!LANGS[v]) return; ui.langTo = v;
+    if (!await loadLang(v)) { toast(t('langFail')); drawPanel(); render(true); for (const x of document.querySelectorAll('[data-pick=lang]')) x.value = ui.lang; return; }
+    if (ui.langTo !== v) return;
+    ui.lang = v; lsSet('bs_lang', v); try { localStorage.removeItem(AS + 'bs_say'); } catch (e) {}
+    if (ui.tryVoice && S) S.settings.qlang = v; else if (isHost && S && S.settings.own) S.settings.qlang = v;
+    render(); drawPanel();
+  },
+  async qlang(v) { if (v !== 'own' && !await loadLang(v)) { toast(t('langFail')); return render(); } act({ t: 'settings', s: { qlang: v } }); },
+  say(v) { if (LANGS[v]) lsSet('bs_say', v); },
   snd() { snd.set(snd.vol || 32, !(snd.on && snd.vol)); if (snd.on) snd.play('voteTruth'); render(); drawPanel(); },
   panel() { ui.panel = 'settings'; drawPanel(); $('#vol')?.focus({ preventScroll: true }); },
   closePanel() { ui.panel = null; drawPanel(); },
@@ -2972,7 +3114,7 @@ const handlers = {
   leave() { ask(isHost ? t('leaveHostQ') : t('leaveQ'), () => handlers.home(), t('leave')); },
   ownRoom() { ui.invited = false; ui.code = ''; if (!DISCORD) history.replaceState(null, '', location.pathname); if (!lsGet('bs_tut')) ui.tut = 0; render(); },
   more() { if (Date.now() < moreUntil) return; moreUntil = Date.now() + 6000; const q = askNow(), k = askKey(); ui.askN = ui.askK === k ? ui.askN + 1 : 1; ui.askK = k; act({ t: 'more', q }); render(); setTimeout(render, 6050); },
-  dark(v) { lsSet('bs_dark', v ? '1' : '0'); render(); drawPanel(); },
+  theme(v) { if (!THEMES.includes(v)) return; lsSet('bs_theme', v); lsSet('bs_dark', v === 'night' ? '1' : '0'); render(); drawPanel(); $('.th.on')?.focus({ preventScroll: true }); },
   deep() { act({ t: 'deep' }); },
   lastSkip() { act({ t: 'lastSkip' }); },
   moreTime() { ui.draft = $('#draft')?.value ?? ui.draft; act({ t: 'time' }); },
@@ -3024,6 +3166,7 @@ let lastReact = 0;
 function needName() { ui.name = ui.name.trim(); if (!ui.name) { toast(t('needName')); $('#name')?.focus(); return false; } lsSet('bs_name', ui.name); return true; }
 
 document.addEventListener('click', e => {
+  if (e.target.closest('select')) return; // иначе список языков не откроется на iPhone
   const b = e.target.closest('[data-act]'); if (!b) return;
   e.preventDefault();
   const a = b.dataset.act;
@@ -3040,6 +3183,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'micsel') return Mic.pick(e.target.value);
+  if (e.target.dataset.pick) return handlers[e.target.dataset.pick](e.target.value);
   if (e.target.id === 'vol') { snd.prime(); snd.play('voteTruth'); return render(); }
   if (e.target.dataset.commit === 'custom') act({ t: 'settings', s: { custom: ui.custom } }); });
 document.addEventListener('keydown', e => {
@@ -3052,10 +3196,14 @@ document.addEventListener('keydown', e => {
 // обновил страницу посреди игры — заходим обратно сами
 snowfall();
 drawPanel();
+const boot = () => {
 if (!GENUINE) $('#app').innerHTML = `<div class="mid">${big('hm')}<h1 class="disp h2">${t('copyT')}</h1><p>${t('copyP')}</p><a class="btn main" href="https://${RELAY_HOST}/">${t('copyB')}</a></div>`;
 else if (QS.has('voice') && !ui.code) { ui.tryVoice = true; ui.tut = -1; hostCreate(null); }
 else if (ui.code && ui.name && ssGet('bs_joined') === ui.code) clientJoin(ui.code);
 else if (!tryBack(render)) render();
+};
+if (T[LANG0]) boot();
+else Promise.race([loadLang(LANG0), new Promise(r => setTimeout(r, 6000))]).then(ok => { if (ok) ui.lang = LANG0; boot(); if (!ok) loadLang(LANG0).then(x => x && ui.lang === 'en' && !ui.langTo && handlers.lang(LANG0)); });
 </script>
 </body>
 </html>

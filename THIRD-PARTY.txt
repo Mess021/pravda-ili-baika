@@ -212,3 +212,12 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
+
+=== Black Han Sans (disp-ko.woff2) ===
+Copyright 2015 The Black Han Sans Project Authors (https://github.com/zesstype/Black-Han-Sans)
+=== Kanit (disp-th.woff2) ===
+Copyright 2020 The Kanit Project Authors (https://github.com/cadsondemak/kanit)
+=== Noto Sans SC (disp-zh.woff2) ===
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+These fonts are licensed under the SIL Open Font License, Version 1.1 (full text above), and are subset to the characters used in the game.
+disp-ja.woff2 and dela-ext.woff2 are subsets of Dela Gothic One, manrope-ext.woff2 is a subset of Manrope.

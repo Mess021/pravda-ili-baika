@@ -1,6 +1,7 @@
 // Сервер игры O RLY?! («Да Ладно?!») для Cloudflare Workers (бесплатный тариф, не засыпает).
 // Страницу и картинки Cloudflare отдаёт сам, а этот код передаёт сообщения между ведущим и игроками.
 // Каждая комната — отдельный объект Room. Партия живёт во вкладке ведущего, истории нигде не записываются.
+// Журнал связи хранит только обрывы: ник, код комнаты, время, длительность и объём. Без IP-адресов и без содержания игры, NET_DAYS дней.
 
 const HB = 2000;                 // пульс для браузеров
 const DEAD = 14000;              // столько молчит вкладка — считаем, что связь пропала
@@ -12,6 +13,7 @@ const IDLE = 2 * 3600 * 1000, ALONE = 3600 * 1000; // столько ничег�
 // Когда появится активность Discord, добавь сюда её адрес: https://НОМЕР_ПРИЛОЖЕНИЯ.discordsays.com
 const FRIENDS = ['https://mess021.github.io'];
 // отзывы: сколько знаков, сколько в сутки с одного адреса и всего, сколько хранить
+const NET_DAYS = 14, NET_KEEP = 400, NET_DAY = 300, NET_ROOM = 60, NET_WAIT = 3 * 60000; // обрывы: сколько дней храним, сколько всего, за сутки и с комнаты, сколько ждём возвращения
 const FB_TEXT = 1000, FB_IP = 10, FB_DAY = 300, FB_KEEP = 3000;
 // голосовой ввод: сколько секунд речи распознаём, чтобы бесплатного лимита хватило всем
 const STT_ONE = 46, STT_ROOM = 40 * 60, STT_IP = 40 * 60, STT_DAY = 190 * 60; // одна запись, комната, один адрес в сутки, все вместе в сутки (бесплатно около 214 минут)
@@ -23,6 +25,18 @@ const EARS = ['@cf/openai/whisper-large-v3-turbo', '@cf/openai/whisper'];
 const PLACES = {
   ru: 'Паттайя, Бангкок, Пхукет, Самуи, Краби, Хуахин, Саттахип, Чиангмай, Бали, Вьетнам, Стамбул, Анталья, Дубай, Тбилиси, Батуми, Ереван, Алматы, Минск, Москва, Питер, Сочи, Владивосток, Екатеринбург, Новосибирск, Казань.',
   en: 'Pattaya, Bangkok, Phuket, Koh Samui, Krabi, Hua Hin, Chiang Mai, Bali, Vietnam, Istanbul, Dubai, Tbilisi, Moscow, Saint Petersburg, Sochi, Vladivostok.',
+  uk: 'Київ, Львів, Одеса, Харків, Дніпро, Карпати, Варшава, Берлін, Прага, Стамбул, Анталія, Дубай, Бангкок, Паттайя, Пхукет, Балі.',
+  es: 'Madrid, Barcelona, Sevilla, Valencia, Ibiza, Ciudad de México, Cancún, Bogotá, Medellín, Buenos Aires, Lima, Santiago, Miami, Bangkok, Phuket, Bali.',
+  pt: 'São Paulo, Rio de Janeiro, Belo Horizonte, Salvador, Florianópolis, Recife, Fortaleza, Curitiba, Lisboa, Porto, Buenos Aires, Miami, Bangkok, Phuket, Bali.',
+  de: 'Berlin, Hamburg, München, Köln, Frankfurt, Wien, Zürich, Mallorca, Prag, Amsterdam, Istanbul, Antalya, Dubai, Bangkok, Phuket, Bali.',
+  fr: 'Paris, Marseille, Lyon, Toulouse, Bordeaux, Nice, Bruxelles, Genève, Montréal, Barcelone, Marrakech, Istanbul, Dubaï, Bangkok, Phuket, Bali.',
+  it: 'Roma, Milano, Napoli, Torino, Firenze, Bologna, Palermo, Rimini, Barcellona, Parigi, Istanbul, Dubai, Bangkok, Phuket, Bali.',
+  pl: 'Warszawa, Kraków, Gdańsk, Wrocław, Poznań, Zakopane, Mazury, Berlin, Praga, Barcelona, Stambuł, Dubaj, Bangkok, Phuket, Bali.',
+  tr: 'İstanbul, Ankara, İzmir, Antalya, Bodrum, Kapadokya, Trabzon, Berlin, Atina, Dubai, Bangkok, Phuket, Bali.',
+  zh: '以下是普通话，用简体中文：北京，上海，广州，深圳，成都，三亚，香港，澳门，东京，大阪，首尔，新加坡，曼谷，芭提雅，普吉岛，巴厘岛。',
+  ja: '東京、大阪、京都、名古屋、福岡、札幌、沖縄、ソウル、台北、上海、シンガポール、バンコク、パタヤ、プーケット、バリ島、ハワイ。',
+  ko: '서울, 부산, 제주도, 강릉, 경주, 인천, 도쿄, 오사카, 방콕, 파타야, 푸껫, 발리, 다낭, 싱가포르, 하와이.',
+  th: 'กรุงเทพ, พัทยา, ภูเก็ต, เชียงใหม่, สมุย, กระบี่, หัวหิน, เขาใหญ่, โตเกียว, โซล, สิงคโปร์, บาหลี.',
 };
 const MAX_GUESTS = 24, MAX_MSG = 128 * 1024, MAX_MSGS_10S = 200;
 
@@ -88,6 +102,7 @@ async function letters(req, env, url) {
   if ((await box({ op: 'tries', ip })).n >= 20) return say({ error: 'wait' }, 429);
   if (!await same(String(m.key || ''), key)) { await box({ op: 'miss', ip }); return say({ error: 'key' }, 403); }
   if (m.op === 'del') return say(await box({ op: 'del', id: String(m.id || '') }));
+  if (m.op === 'net' || m.op === 'netdel') return say(await box({ op: m.op }));
   return say(await box({ op: 'list' }));
 }
 
@@ -106,7 +121,7 @@ async function stt(req, env, url) {
   if (body.byteLength > STT_BYTES) return say({ error: 'long' }, 413);
   // адрес нужен только для суточного счётчика, поэтому дальше идёт не он сам, а отпечаток, который меняется каждый день
   const mark = await markOf(req, url);
-  const q = new URLSearchParams({ key: url.searchParams.get('key') || '', lang: url.searchParams.get('lang') === 'en' ? 'en' : 'ru', ip: mark, part: url.searchParams.get('part') ? 1 : '' });
+  const q = new URLSearchParams({ key: url.searchParams.get('key') || '', lang: Object.hasOwn(PLACES, url.searchParams.get('lang') || '') ? url.searchParams.get('lang') : 'ru', ip: mark, part: url.searchParams.get('part') ? 1 : '' });
   const r = await env.ROOM.get(env.ROOM.idFromName(code)).fetch('https://room/stt?' + q, { method: 'POST', body, headers: { 'x-hint': (req.headers.get('x-hint') || '').slice(0, 2400) } });
   return say(await r.json(), r.status);
 }
@@ -119,13 +134,16 @@ function wavSeconds(b) {
 }
 function base64(b) { const a = new Uint8Array(b); let s = ''; for (let i = 0; i < a.length; i += 8190) s += btoa(String.fromCharCode(...a.subarray(i, i + 8190))); return s; } // 8190 делится на 3, куски склеиваются без зазоров
 
-const send = (c, o) => { if (c) try { c.ws.send(JSON.stringify(o)); } catch (e) {} };
+const enc = new TextEncoder();
+const send = (c, o) => { if (c) try { const s = JSON.stringify(o); c.ws.send(s); c.out += enc.encode(s).length; c.msgs++; } catch (e) {} };
+const word = (x, n) => String(x || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ').trim().slice(0, n), num = (x, top) => Math.max(0, Math.min(top, Math.round(+x) || 0));
 
 export class Room {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env || {};
     this.keys = new Map();     // разовые ключи на распознавание: ключ -> { c, at }
     this.spoken = 0; this.working = 0;
+    this.lost = new Map(); this.noted = 0; // кто пропал и ещё не вернулся: метка вкладки -> что было
     this.all = new Set();      // все сокеты: { ws, role, cid, seen, n }
     this.guests = new Map();   // cid -> игрок
     this.host = null; this.token = null;
@@ -134,21 +152,22 @@ export class Room {
 
   async fetch(req) {
     const url = new URL(req.url);
+    this.code = this.code || word(url.searchParams.get('room'), 4).toUpperCase();
     if (url.hostname === 'room' && url.pathname === '/stt') return this.stt(req, url);
     if (url.hostname === 'room' && url.pathname === '/meter') return this.meter(url);
     if (url.hostname === 'room' && url.pathname === '/box') return Response.json(await this.box(await req.json()));
     const [client, ws] = Object.values(new WebSocketPair());
     ws.accept();
-    const c = { ws, role: null, cid: null, seen: Date.now(), n: 0 };
+    const c = { ws, role: null, cid: null, seen: Date.now(), n: 0, at: Date.now(), out: 0, msgs: 0, who: '', tag: '' };
     this.all.add(c);
     ws.addEventListener('message', ev => this.onMessage(c, ev.data));
-    ws.addEventListener('close', () => this.bye(c));
+    ws.addEventListener('close', ev => this.bye(c, ev.code));
     ws.addEventListener('error', () => this.bye(c));
     this.timer = this.timer || setInterval(() => this.tick(), HB);
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  end(c, code, why) { this.bye(c); try { c.ws.close(code, why); } catch (e) {} }
+  end(c, code, why) { this.bye(c, code); try { c.ws.close(code, why); } catch (e) {} }
 
   onMessage(c, raw) {
     if (!this.all.has(c)) return;
@@ -164,6 +183,22 @@ export class Room {
     else if (this.host === c) send(this.guests.get(m.c), { op: 'm', d: m.d });
   }
 
+  // вернулся после обрыва: страница сама рассказывает, сколько молчала связь и сколько успело прийти
+  met(c, m) {
+    c.who = word(m.name, 16); c.tag = word(m.tag, 16);
+    if (!c.tag) return;
+    for (const o of this.all) if (o !== c && o.tag === c.tag && o.role) o.dup = true; // старое соединение ещё числится живым
+    const b = m.back && typeof m.back === 'object' ? m.back : null, l = this.lost.get(c.tag); this.lost.delete(c.tag);
+    if (b) this.note({ end: 'back', who: c.who, role: m.op === 'host' ? 'host' : 'guest', away: num(b.away, 36e5), quiet: num(b.quiet, 36e5), code: num(b.code, 4999), sec: num(b.sec, 1e6), b: num(b.b, 1e9), n: num(b.n, 1e6), tries: num(b.tries, 999), hid: b.hid ? 1 : 0 });
+    else if (l) this.note({ ...l.was, end: 'reload', away: Date.now() - l.at });
+  }
+  note(x) {
+    if (++this.noted > NET_ROOM) return;
+    const p = this.env.ROOM.get(this.env.ROOM.idFromName('!box')).fetch('https://room/box', { method: 'POST', body: JSON.stringify({ op: 'netadd', item: { room: this.code, ...x } }) }).then(r => r.text()).catch(() => {});
+    if (this.ctx.waitUntil) this.ctx.waitUntil(p);
+  }
+  noteLost(all) { const now = Date.now(); for (const [k, l] of this.lost) if (all || now - l.at > NET_WAIT) { this.lost.delete(k); this.note({ ...l.was, end: 'gone', away: 0 }); } }
+
   hello(c, m) {
     const refuse = (op, code) => { send(c, { op }); this.end(c, code, op); };
     if (m.op === 'host') {
@@ -171,14 +206,14 @@ export class Room {
       if (token.length < 16 || token.length > 64) return this.end(c, 4000, 'bad token');
       if (this.token && this.token !== token) return refuse('taken', 4002);
       const old = this.host;
-      this.token = token; this.host = c; this.goneAt = 0; this.busyAt = Date.now(); c.role = 'host';
+      this.token = token; this.host = c; this.goneAt = 0; this.busyAt = Date.now(); c.role = 'host'; this.met(c, m);
       if (old) { old.role = 'old'; this.end(old, 4001, 'replaced'); } // ведущий открыл комнату в другой вкладке
       send(c, { op: 'ok', mic: !!this.env.AI }); this.peek(c);
       for (const g of this.guests.values()) send(g, { op: 'host', on: true }); // игроки представятся заново
     } else if (m.op === 'join') {
       if (!this.token) return refuse('noroom', 4005);
       if (this.guests.size >= MAX_GUESTS) return refuse('full', 4004);
-      c.role = 'guest'; c.cid = 'c' + (++this.seq);
+      c.role = 'guest'; c.cid = 'c' + (++this.seq); this.met(c, m);
       this.guests.set(c.cid, c);
       send(c, { op: 'ok', on: !!this.host, mic: !!this.env.AI }); this.peek(c);
     } else this.end(c, 4000, 'bad hello');
@@ -225,7 +260,7 @@ export class Room {
       }
       let text = String(r && r.text || '').trim().slice(0, 2000);
       const low = s => s.toLowerCase().match(/[\p{L}\d]+/gu) || [], known = new Set(low(hint + ' ' + PLACES[lang]));
-      if (low(text).length > 3 && low(text).every(w => known.has(w)) && text.split(',').length > 3) text = ''; // на шуме модель может просто повторить подсказку
+      if (low(text).length > 3 && low(text).every(w => known.has(w)) && text.split(/[,，、]/).length > 3) text = ''; // на шуме модель может просто повторить подсказку
       return say({ text });
     } catch (e) {
       const m = String(e && e.message || e);
@@ -250,9 +285,28 @@ export class Room {
     return Response.json({ ok: true, full: full() });
   }
 
-  // ящик с отзывами: одна комната с особым именем
+  // старые записи об обрывах удаляются сами, даже если никто не играет и не смотрит
+  async netClean() {
+    const st = this.ctx.storage, l = [...(await st.list({ prefix: 'n:', limit: 1000 })).keys()], old = 'n:' + new Date(Date.now() - NET_DAYS * 864e5).toISOString();
+    const kill = l.filter((k, i) => k < old || i < l.length - NET_KEEP);
+    for (let i = 0; i < kill.length; i += 100) await st.delete(kill.slice(i, i + 100));
+    return l.length - kill.length;
+  }
+  async alarm() { if (await this.netClean()) await this.ctx.storage.setAlarm(Date.now() + 864e5); }
+
+  // ящик с отзывами и журнал связи: одна комната с особым именем
   async box(q) {
     const st = this.ctx.storage, day = new Date().toISOString().slice(0, 10);
+    if (q.op === 'netadd') {
+      let m = await st.get('nday'); if (!m || m.day !== day) m = { day, n: 0 };
+      if (++m.n > NET_DAY) return { error: 'limit' };
+      await st.put({ nday: m, ['n:' + new Date().toISOString() + Math.random().toString(36).slice(2, 6)]: { at: Date.now(), ...q.item } });
+      if (m.n % 50 === 0) await this.netClean();
+      if (!await st.getAlarm()) await st.setAlarm(Date.now() + 864e5);
+      return { ok: true };
+    }
+    if (q.op === 'net') { await this.netClean(); return { items: [...(await st.list({ prefix: 'n:', reverse: true, limit: NET_KEEP })).values()], days: NET_DAYS }; }
+    if (q.op === 'netdel') { for (;;) { const l = [...(await st.list({ prefix: 'n:', limit: 100 })).keys()]; if (!l.length) return { ok: true }; await st.delete(l); } }
     if (q.op === 'list') return { items: [...(await st.list({ prefix: 'f:', reverse: true, limit: 500 })).entries()].map(([id, x]) => ({ id, ...x })), all: await st.get('fcount') || 0 };
     if (q.op === 'del') { if (!/^f:/.test(q.id) || !await st.delete(q.id)) return { ok: false }; await st.put('fcount', Math.max(0, (await st.get('fcount') || 0) - 1)); return { ok: true }; }
     let m = await st.get('fday'); if (!m || m.day !== day) m = { day, all: 0, ip: {}, miss: {} };
@@ -266,8 +320,11 @@ export class Room {
     return { ok: true };
   }
 
-  bye(c) {
+  bye(c, code) {
     if (!this.all.delete(c)) return;
+    // 1000 и 1005: вышел сам; 4001, 4006 и 4009 закрыли мы. Остальное похоже на обрыв
+    if (c.role && c.tag && !c.dup && ![1000, 1005, 4001, 4006, 4009].includes(code || 1006) && (c.role === 'host' || this.token))
+      this.lost.set(c.tag, { at: Date.now(), was: { who: c.who, role: c.role === 'host' ? 'host' : 'guest', quiet: num(Date.now() - c.seen, 36e5), code: code || 1006, sec: num((Date.now() - c.at) / 1000, 1e6), b: c.out, n: c.msgs, tries: 0, hid: 0 } });
     if (this.host === c) {
       this.host = null; this.goneAt = Date.now();
       for (const g of this.guests.values()) send(g, { op: 'host', on: false });
@@ -286,6 +343,7 @@ export class Room {
       this.token = null;
       for (const g of [...this.guests.values()]) this.end(g, 4006, 'room closed');
     }
+    this.noteLost(!this.token);
     if (!this.all.size && !this.token) { clearInterval(this.timer); this.timer = null; }
   }
 }
