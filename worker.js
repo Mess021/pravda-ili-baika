@@ -38,7 +38,10 @@ const PLACES = {
   ko: '서울, 부산, 제주도, 강릉, 경주, 인천, 도쿄, 오사카, 방콕, 파타야, 푸껫, 발리, 다낭, 싱가포르, 하와이.',
   th: 'กรุงเทพ, พัทยา, ภูเก็ต, เชียงใหม่, สมุย, กระบี่, หัวหิน, เขาใหญ่, โตเกียว, โซล, สิงคโปร์, บาหลี.',
 };
-const MAX_GUESTS = 24, MAX_MSG = 128 * 1024, MAX_MSGS_10S = 200;
+// Запасная связь. У вкладки одна линия (c) и до нескольких соединений (k): основное и почти пустое запасное.
+// Сообщения пронумерованы, и получатель отвечает на каждое. Нет ответа за RTO: повторяем по запасному, а живое соединение не рвём.
+const LINGER = 3000, RTO = 800; // столько линия ждёт нового соединения, когда закрылись все; столько ждём ответа
+const MAX_GUESTS = 24, MAX_MSG = 128 * 1024, MAX_MSGS_10S = 800;
 
 export default {
   async fetch(req, env) {
@@ -60,11 +63,11 @@ function ours(req, url) {
   const from = req.headers.get('origin') || '', local = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
   return from === url.origin || FRIENDS.includes(from) || local.test(url.origin) && local.test(from);
 }
-// один адрес не открывает комнаты сотнями: 150 подключений за 10 минут хватает и большой компании за одним VPN
+// один адрес не открывает комнаты сотнями: 300 подключений за 10 минут хватает и большой компании за одним VPN
 const opened = new Map(); let openedAt = 0;
 function often(ip) {
   if (Date.now() - openedAt > 600000) { opened.clear(); openedAt = Date.now(); }
-  const n = (opened.get(ip) || 0) + 1; opened.set(ip, n); return n > 150;
+  const n = (opened.get(ip) || 0) + 1; opened.set(ip, n); return n > 300;
 }
 // вместо адреса игрока дальше идёт отпечаток, который меняется каждый день
 async function markOf(req, url) { return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(new Date().toISOString().slice(0, 10) + (req.headers.get('cf-connecting-ip') || 'x') + url.host))).slice(0, 8).join(''); }
@@ -135,7 +138,16 @@ function wavSeconds(b) {
 function base64(b) { const a = new Uint8Array(b); let s = ''; for (let i = 0; i < a.length; i += 8190) s += btoa(String.fromCharCode(...a.subarray(i, i + 8190))); return s; } // 8190 делится на 3, куски склеиваются без зазоров
 
 const enc = new TextEncoder();
-const send = (c, o) => { if (c) try { const s = JSON.stringify(o); c.ws.send(s); c.out += enc.encode(s).length; c.msgs++; } catch (e) {} };
+const put = (k, j) => { if (k) try { k.ws.send(j); k.out += enc.encode(j).length; k.msgs++; } catch (e) {} };
+const rto = c => Math.max(RTO, Math.min(1600, 2 * c.rtt + 400)), spares = c => [...c.socks].filter(k => k !== c.k);
+function send(c, o) {
+  if (!c) return;
+  if (!c.line) return put(c.k, JSON.stringify(o));
+  const now = Date.now(), n = ++c.tx, j = JSON.stringify({ ...o, n }), k = c.k, slow = k && k.wait && now - k.wait > rto(c);
+  c.pend.push({ n, j, at: now, x: slow ? now : 0 }); put(k, j); if (k && !k.wait) k.wait = now;
+  if (slow) for (const s of spares(c)) put(s, j); // основное уже не отвечает: шлём сразу по обоим, лишнее получатель отбросит
+  c.poke();
+}
 const word = (x, n) => String(x || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ').trim().slice(0, n), num = (x, top) => Math.max(0, Math.min(top, Math.round(+x) || 0));
 
 export class Room {
@@ -143,8 +155,9 @@ export class Room {
     this.ctx = ctx; this.env = env || {};
     this.keys = new Map();     // разовые ключи на распознавание: ключ -> { c, at }
     this.spoken = 0; this.working = 0;
-    this.lost = new Map(); this.noted = 0; // кто пропал и ещё не вернулся: метка вкладки -> что было
+    this.lost = new Map(); this.noted = 0; this.swaps = 0; this.poked = null; // кто пропал и ещё не вернулся: метка вкладки -> что было
     this.all = new Set();      // все сокеты: { ws, role, cid, seen, n }
+    this.lines = new Map();    // ключ линии -> c, по нему вкладка подключает запасное соединение
     this.guests = new Map();   // cid -> игрок
     this.host = null; this.token = null;
     this.goneAt = 0; this.busyAt = 0; this.beat = 0; this.seq = 0; this.timer = null;
@@ -158,24 +171,36 @@ export class Room {
     if (url.hostname === 'room' && url.pathname === '/box') return Response.json(await this.box(await req.json()));
     const [client, ws] = Object.values(new WebSocketPair());
     ws.accept();
-    const c = { ws, role: null, cid: null, seen: Date.now(), n: 0, at: Date.now(), out: 0, msgs: 0, who: '', tag: '' };
+    const now = Date.now(), k = { ws, seen: now, at: now, out: 0, msgs: 0, wait: 0 };
+    const c = k.c = { k, socks: new Set([k]), line: '', tx: 0, got: 0, pend: [], hold: new Map(), rtt: 300, gone: 0, poke: () => this.poke(), role: null, cid: null, seen: now, n: 0, who: '', tag: '' };
     this.all.add(c);
-    ws.addEventListener('message', ev => this.onMessage(c, ev.data));
-    ws.addEventListener('close', ev => this.bye(c, ev.code));
-    ws.addEventListener('error', () => this.bye(c));
+    ws.addEventListener('message', ev => this.onMessage(k, ev.data));
+    ws.addEventListener('close', ev => this.off(k, ev.code));
+    ws.addEventListener('error', () => this.off(k));
     this.timer = this.timer || setInterval(() => this.tick(), HB);
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  end(c, code, why) { this.bye(c, code); try { c.ws.close(code, why); } catch (e) {} }
+  end(c, code, why) { const l = [...c.socks]; this.bye(c, code); for (const k of l) try { k.ws.close(code >= 4000 ? code : 1000, why); } catch (e) {} }
 
-  onMessage(c, raw) {
-    if (!this.all.has(c)) return;
-    c.seen = Date.now();
+  onMessage(k, raw) {
+    const c = k.c;
+    if (!this.all.has(c) || !c.socks.has(k)) return;
+    c.seen = k.seen = Date.now();
     if (++c.n > MAX_MSGS_10S || typeof raw !== 'string' || raw.length > MAX_MSG) return this.end(c, 4008, 'too much');
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m !== 'object' || m.op === 'p') return;
-    if (!c.role) return this.hello(c, m);
+    if (!c.role) return m.op === 'line' ? this.attach(k, m) : this.hello(c, m);
+    if (!c.line) return this.take(c, m);
+    if (m.op === 'a') return this.acked(c, k, m.a);
+    if (m.op === 'q') return put(k, '{"op":"hb"}');
+    if (m.op === 'use') return this.use(c, k, m.was);
+    if (!Number.isInteger(m.n) || m.n > c.got + 500) return;
+    if (m.n > c.got) c.hold.set(m.n, m);
+    while (c.hold.has(c.got + 1)) { const x = c.hold.get(++c.got); c.hold.delete(c.got); this.take(c, x); }
+    put(k, '{"op":"a","a":' + c.got + '}');
+  }
+  take(c, m) {
     if (m.op === 'mic') return this.key(c);
     if (m.op !== 'm') return;
     this.busyAt = c.seen;
@@ -183,11 +208,51 @@ export class Room {
     else if (this.host === c) send(this.guests.get(m.c), { op: 'm', d: m.d });
   }
 
+  // ---- линия из нескольких соединений ----
+  acked(c, k, a) {
+    const now = Date.now(), h = c.pend.find(p => p.n === a); if (h && !h.x) c.rtt += (now - h.at - c.rtt) / 4;
+    while (c.pend.length && c.pend[0].n <= a) c.pend.shift();
+    k.wait = c.pend.length ? now : 0;
+  }
+  attach(k, m) { // вкладка подключает ещё одно соединение к своей линии
+    const c = this.lines.get(String(m.line)), now = Date.now(); this.all.delete(k.c);
+    if (!c || !this.all.has(c)) { put(k, '{"op":"noline"}'); try { k.ws.close(4010, 'noline'); } catch (e) {} return; }
+    k.c = c; c.socks.add(k); c.seen = now; c.gone = 0;
+    if (c.socks.size > 4) this.drop(spares(c)[0]);
+    put(k, JSON.stringify({ op: 'line', a: c.got }));
+    if (!c.k) this.use(c, k); else if (c.pend.length && now - c.pend[0].at > RTO) this.again(c, [k]);
+  }
+  again(c, l) { const now = Date.now(); for (const p of c.pend) { p.x = now; for (const k of l) put(k, p.j); } }
+  use(c, k, was) { // основным становится k
+    if (c.k !== k) { c.k = k; this.again(c, [k]); k.wait = c.pend.length ? Date.now() : 0; }
+    if (was && typeof was === 'object' && ++this.swaps <= NET_ROOM / 2) this.note({ end: 'swap', who: c.who, role: c.role === 'host' ? 'host' : 'guest', away: 0, quiet: num(was.quiet, 36e5), code: num(was.code, 4999), sec: num(was.sec, 1e6), b: num(was.b, 1e9), n: num(was.n, 1e6), tries: 0, hid: was.hid ? 1 : 0 });
+  }
+  drop(k) { if (k) { this.off(k, 4011); try { k.ws.close(4011); } catch (e) {} } }
+  off(k, code) { // закрылось одно соединение
+    const c = k.c; if (!this.all.has(c) || !c.socks.has(k)) return;
+    if (!c.line || k === c.k && [1000, 1001, 1005].includes(code)) return this.end(c, code || 1006); // вкладку закрыли или вышли; запасное могло закрыться чуть раньше последнего слова по основному
+    c.socks.delete(k);
+    if (c.k === k) { const s = [...c.socks].sort((a, b) => b.seen - a.seen)[0]; c.last = k; c.k = null; if (s) this.use(c, s); }
+    if (!c.socks.size) { const at = c.gone = Date.now(); setTimeout(() => { if (c.gone === at) this.bye(c, code); }, LINGER); }
+  }
+  poke() {
+    this.poked = this.poked || setTimeout(() => {
+      this.poked = null; let more = false; const now = Date.now();
+      for (const c of [...this.all]) {
+        if (!c.line || !c.pend.length) continue;
+        if (c.pend.length > 400) { this.end(c, 4007, 'slow'); continue; }
+        more = true; const s = spares(c);
+        if (!c.pend[0].x && s.length && now - c.pend[0].at > rto(c)) this.again(c, s);
+      }
+      if (more) this.poke();
+    }, 200);
+  }
+
   // вернулся после обрыва: страница сама рассказывает, сколько молчала связь и сколько успело прийти
   met(c, m) {
     c.who = word(m.name, 16); c.tag = word(m.tag, 16);
     if (!c.tag) return;
-    for (const o of this.all) if (o !== c && o.tag === c.tag && o.role) o.dup = true; // старое соединение ещё числится живым
+    for (const o of [...this.all]) if (o !== c && o.tag === c.tag && o.role) { o.dup = true; if (!o.socks.size) this.bye(o); } // старое соединение ещё числится живым
     const b = m.back && typeof m.back === 'object' ? m.back : null, l = this.lost.get(c.tag); this.lost.delete(c.tag);
     if (b) this.note({ end: 'back', who: c.who, role: m.op === 'host' ? 'host' : 'guest', away: num(b.away, 36e5), quiet: num(b.quiet, 36e5), code: num(b.code, 4999), sec: num(b.sec, 1e6), b: num(b.b, 1e9), n: num(b.n, 1e6), tries: num(b.tries, 999), hid: b.hid ? 1 : 0 });
     else if (l) this.note({ ...l.was, end: 'reload', away: Date.now() - l.at });
@@ -208,16 +273,19 @@ export class Room {
       const old = this.host;
       this.token = token; this.host = c; this.goneAt = 0; this.busyAt = Date.now(); c.role = 'host'; this.met(c, m);
       if (old) { old.role = 'old'; this.end(old, 4001, 'replaced'); } // ведущий открыл комнату в другой вкладке
-      send(c, { op: 'ok', mic: !!this.env.AI }); this.peek(c);
+      this.ready(c, m, { op: 'ok', mic: !!this.env.AI }); this.peek(c);
       for (const g of this.guests.values()) send(g, { op: 'host', on: true }); // игроки представятся заново
     } else if (m.op === 'join') {
       if (!this.token) return refuse('noroom', 4005);
       if (this.guests.size >= MAX_GUESTS) return refuse('full', 4004);
       c.role = 'guest'; c.cid = 'c' + (++this.seq); this.met(c, m);
       this.guests.set(c.cid, c);
-      send(c, { op: 'ok', on: !!this.host, mic: !!this.env.AI }); this.peek(c);
+      this.ready(c, m, { op: 'ok', on: !!this.host, mic: !!this.env.AI }); this.peek(c);
     } else this.end(c, 4000, 'bad hello');
   }
+
+  // страница новой версии получает ключ линии, старая работает с одним соединением, как раньше
+  ready(c, m, o) { const line = m.v >= 3 ? crypto.randomUUID() : ''; put(c.k, JSON.stringify(line ? { ...o, line } : o)); if (line) { c.line = line; this.lines.set(line, c); } }
 
   // разовый ключ получает только тот, кто сидит в комнате с ведущим
   key(c) {
@@ -322,13 +390,14 @@ export class Room {
 
   bye(c, code) {
     if (!this.all.delete(c)) return;
+    this.lines.delete(c.line); const k = c.k || c.last || {}, ago = c.gone ? Date.now() - c.gone : 0;
     // 1000 и 1005: вышел сам; 4001, 4006 и 4009 закрыли мы. Остальное похоже на обрыв
     if (c.role && c.tag && !c.dup && ![1000, 1005, 4001, 4006, 4009].includes(code || 1006) && (c.role === 'host' || this.token))
-      this.lost.set(c.tag, { at: Date.now(), was: { who: c.who, role: c.role === 'host' ? 'host' : 'guest', quiet: num(Date.now() - c.seen, 36e5), code: code || 1006, sec: num((Date.now() - c.at) / 1000, 1e6), b: c.out, n: c.msgs, tries: 0, hid: 0 } });
+      this.lost.set(c.tag, { at: Date.now(), was: { who: c.who, role: c.role === 'host' ? 'host' : 'guest', quiet: num(Date.now() - c.seen, 36e5), code: code || 1006, sec: num((Date.now() - k.at) / 1000, 1e6), b: k.out, n: k.msgs, tries: 0, hid: 0 } });
     if (this.host === c) {
       this.host = null; this.goneAt = Date.now();
       for (const g of this.guests.values()) send(g, { op: 'host', on: false });
-    } else if (c.role === 'guest' && this.guests.delete(c.cid)) send(this.host, { op: 'out', c: c.cid });
+    } else if (c.role === 'guest' && this.guests.delete(c.cid)) send(this.host, { op: 'out', c: c.cid, ago });
   }
 
   tick() {
@@ -336,7 +405,11 @@ export class Room {
     for (const c of [...this.all]) {
       if (now - c.seen > DEAD) { this.end(c, 4007, 'silent'); continue; }
       if (reset) c.n = 0;
-      if (c.role) send(c, { op: 'hb' });
+      if (!c.role) continue;
+      put(c.k, '{"op":"hb"}');
+      if (!c.line) continue;
+      const deaf = c.k && now - c.k.seen > 5000; // вкладка нас по основному не слышит или мы её: говорим ей об этом по запасному
+      for (const k of spares(c)) if (now - k.seen > 45000) this.drop(k); else if (deaf) put(k, '{"op":"hb","deaf":1}'); else if (this.beat % 10 === 0) put(k, '{"op":"hb"}');
     }
     if (this.host && now - this.busyAt > (this.guests.size ? IDLE : ALONE)) this.end(this.host, 4009, 'idle');
     if (this.token && !this.host && now - this.goneAt > (this.guests.size ? KEEP : EMPTY)) {

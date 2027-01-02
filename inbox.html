@@ -45,10 +45,10 @@ const when = t => new Date(t).toLocaleString('ru', { day: 'numeric', month: 'lon
 const kind = x => x.kind === 'idea' ? 'Идея' : 'Проблема';
 // журнал связи: кто пропадал, на сколько и сколько успело прийти по соединению
 const KB = b => (b / 1024).toFixed(1).replace('.', ',') + ' КБ', sec = ms => ms < 60000 ? Math.round(ms / 1000) + ' с' : Math.round(ms / 60000) + ' мин', mid = l => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
-const END = { back: 'Обрыв', gone: 'Не вернулся', reload: 'Обновил страницу' };
+const END = { swap: 'Запасная связь', back: 'Обрыв', gone: 'Не вернулся', reload: 'Обновил страницу' };
 function netLine(x) {
   const a = [];
-  a.push(x.end === 'gone' ? 'пропал и за 3 минуты не вернулся' : 'его не было ' + sec(x.away + x.quiet));
+  a.push(x.end === 'swap' ? 'игра сама перешла на запасную, из игры не выпал' : x.end === 'gone' ? 'пропал и за 3 минуты не вернулся' : 'его не было ' + sec(x.away + x.quiet));
   if (x.code === 4011 || x.code === 4007) a.push('связь замерла, ' + sec(x.quiet) + ' тишины'); else a.push('соединение закрылось, код ' + x.code);
   a.push('до этого прожило ' + sec(x.sec * 1000) + ', пришло ' + KB(x.b) + ' (' + x.n + ' сообщ.)');
   if (x.tries) a.push('попыток вернуться: ' + (x.tries + 1)); if (x.hid) a.push('вкладка была свёрнута');
@@ -57,11 +57,11 @@ function netLine(x) {
 async function openNet() {
   let o; try { o = await ask({ op: 'net' }); } catch (e) { o = {}; }
   for (const b of document.querySelectorAll('[data-f]')) b.className = 'off'; $('#net').className = '';
-  const l = o.items || [], cut = l.filter(x => x.end !== 'reload' && !x.hid);
-  $('#sum').textContent = !o.items ? 'Сервер не ответил. Попробуй ещё раз.' : !l.length ? 'Обрывов не было.' : `Обрывов: ${cut.length}. ` + (cut.length > 2 ? `Обычно связь пропадает через ${sec(mid(cut.map(x => x.sec)) * 1000)}, когда пришло ${KB(mid(cut.map(x => x.b)))}. ` : '') + `Записи хранятся ${o.days} дней.`;
+  const l = o.items || [], cut = l.filter(x => x.end !== 'reload' && !x.hid), sw = l.filter(x => x.end === 'swap').length;
+  $('#sum').textContent = !o.items ? 'Сервер не ответил. Попробуй ещё раз.' : !l.length ? 'Обрывов не было.' : `Обрывов: ${l.filter(x => x.end === 'back' || x.end === 'gone').length}, переходов на запасную связь: ${sw}. ` + (cut.length > 2 ? `Обычно связь пропадает через ${sec(mid(cut.map(x => x.sec)) * 1000)}, когда пришло ${KB(mid(cut.map(x => x.b)))}. ` : '') + `Записи хранятся ${o.days} дней.`;
   const top = el('div', 'row', ''), d = el('button', 'line', 'Удалить журнал'); top.append(d);
   d.onclick = async () => { if (d.textContent !== 'Точно удалить?') { d.textContent = 'Точно удалить?'; setTimeout(() => { d.textContent = 'Удалить журнал'; }, 4000); return; } await ask({ op: 'netdel' }).catch(() => ({})); openNet(); };
-  $('#list').replaceChildren(...l.map(x => { const c = el('article', 'card', ''), r = el('div', 'row', ''); r.append(el('span', 'tag ' + (x.end === 'reload' ? 'idea' : ''), END[x.end] || 'Обрыв'), el('b', '', x.who || 'Без имени'), el('span', 'info', (x.role === 'host' ? 'ведущий, ' : '') + 'комната ' + x.room + ', ' + when(x.at))); c.append(r, el('p', 'text', netLine(x))); return c; }), ...(l.length ? [top] : []));
+  $('#list').replaceChildren(...l.map(x => { const c = el('article', 'card', ''), r = el('div', 'row', ''); r.append(el('span', 'tag ' + (x.end === 'reload' || x.end === 'swap' ? 'idea' : ''), END[x.end] || 'Обрыв'), el('b', '', x.who || 'Без имени'), el('span', 'info', (x.role === 'host' ? 'ведущий, ' : '') + 'комната ' + x.room + ', ' + when(x.at))); c.append(r, el('p', 'text', netLine(x))); return c; }), ...(l.length ? [top] : []));
   shownNet = l;
 }
 let shownNet = null;

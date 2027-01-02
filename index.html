@@ -1236,7 +1236,7 @@ const WINTER = Date.now() < +new Date(2027, 1, 1);
 const THEMES = ['sun', 'lav', 'sky', 'zef', 'night'];
 const theme = () => { const v = lsGet('bs_theme'); return THEMES.includes(v) ? v : lsGet('bs_dark') === '1' ? 'night' : THEMES[0]; };
 const calm = () => lsGet('bs_calm') === '1' || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-const VERSION = '2027.01.01';
+const VERSION = '2027.01.02';
 // игра живёт на этих адресах. На любом другом это чужая копия: показываем ссылку на настоящую игру, а сервер такой странице откажет сам.
 // Подключишь свой домен: впиши его в HOSTS
 const HOSTS = [RELAY_HOST, 'o-rly.pavel-karp2011.workers.dev', 'mess021.github.io', 'localhost', '127.0.0.1', ''];
@@ -1354,10 +1354,10 @@ function checkGone() {
   }
   if (ch) { checkWritingDone(); checkMvp(); pub(); }
 }
-function linkClose(link, bye) {
+function linkClose(link, bye, ago) {
   if (link.pid && conns[link.pid] === link.send) {
     delete conns[link.pid];
-    const p = S.players[link.pid]; if (p) { p.on = false; if (!bye && S.phase !== 'lobby') { back.add(link.pid); gone[link.pid] = { at: Date.now() }; } }
+    const p = S.players[link.pid]; if (p) { p.on = false; if (!bye && S.phase !== 'lobby') { back.add(link.pid); gone[link.pid] = { at: Date.now() - (ago || 0) }; } }
     checkWritingDone(); checkMvp();
     pub();
   }
@@ -1799,7 +1799,7 @@ const nap = ms => new Promise(res => { const done = () => { clearTimeout(tm); wa
 function wakeNet() { for (const f of [...wakers]) f(); }
 function netBack() {
   if (document.visibilityState === 'hidden') return;
-  if (relayWs && relayWs.readyState === 1 && Date.now() - relayLast > 5000) try { relayWs.close(4011); relayWs.onclose && relayWs.onclose({ code: 4011 }); } catch (e) {}
+  if (relayWs && relayWs.readyState === 1 && Date.now() - relayLast > 5000) relayWs.wake();
   wakeNet();
 }
 document.addEventListener('visibilitychange', netBack);
@@ -1812,33 +1812,110 @@ const tag = ssGet('bs_tag') || rid(10); ssSet('bs_tag', tag);
 let drop = null;
 const size = x => new Blob([x]).size;
 const REFUSED = { taken: 4002, full: 4004, noroom: 4005 }; // отказы сервера
-// один сеанс связи с сервером; промис завершается, когда сеанс кончился: { ok, code }
+/* один сеанс связи с сервером; промис завершается, когда сеанс кончился: { ok, code }
+   Сеанс держит два соединения: основное и запасное, по которому почти ничего не ходит. Сообщения пронумерованы, на каждое приходит ответ.
+   Ответа нет RTO: повторяем по запасному, основное при этом не рвём, поэтому короткая пауза в сети ничего не портит. Повтор получатель узнаёт по номеру.
+   Основное молчит SWAP: запасное становится основным, и открывается новое запасное. Замерли оба: подключаем третье к тому же сеансу. */
+const RTO = 800, SWAP = 4500;
 function relayOnce(first, onOk, onMsg) {
   return new Promise(res => {
-    let ws, ok = false, done = false, kb = 0, n = 0, t0 = 0;
-    const end = code => {
+    let main = null, line = '', ok = false, done = false, tx = 0, got = 0, rtt = 300, pend = [], fails = 0, spareAt = 0, asked = 0;
+    const socks = new Set(), hold = new Map(), now = () => Date.now(), url = RELAY.ws + '?room=' + first.room;
+    const put = (k, j) => { if (k && k.ws.readyState === 1) try { k.ws.send(j); } catch (e) {} };
+    const rto = () => Math.max(RTO, Math.min(1600, 2 * rtt + 400)), others = () => [...socks].filter(k => k !== main && k.on), fresh = () => [...socks].filter(k => !k.on && k !== main);
+    const about = (k, code) => ({ code, quiet: now() - k.seen, sec: Math.round((now() - k.at) / 1000), b: k.b, n: k.n, hid: document.visibilityState === 'hidden' ? 1 : 0 });
+    const shut = (k, code = 4011) => { socks.delete(k); clearTimeout(k.to); k.ws.onopen = k.ws.onmessage = k.ws.onclose = null; try { code ? k.ws.close(code) : k.ws.close(); } catch (e) {} };
+    const end = (code, self) => {
       if (done) return; done = true;
-      if (ok) drop = { at: Date.now(), code, quiet: Date.now() - relayLast, sec: Math.round((Date.now() - t0) / 1000), b: kb, n, hid: document.visibilityState === 'hidden' ? 1 : 0, tries: 0 }; else if (drop) drop.tries++;
+      if (ok && !self) drop = { at: now(), tries: 0, ...about(main, code) }; else if (drop) drop.tries++;
       clearTimeout(openT); clearInterval(watch);
-      if (relayWs === ws) relayWs = null;
-      try { ws.onmessage = ws.onclose = null; code === 4011 ? ws.close(4011) : ws.close(); } catch (e) {}
+      if (relayWs === face) relayWs = null;
+      for (const k of [...socks]) shut(k, code === 4011 ? 4011 : 0);
       res({ ok, code });
     };
-    const openT = setTimeout(() => { if (!ok) end(0); }, first.back ? 5000 : 10000);
-    const quiet = first.op === 'join' ? QUIET : 12000, watch = setInterval(() => { if (ok && Date.now() - relayLast > quiet) end(4011); }, 500);
-    try { ws = relayWs = new WebSocket(RELAY.ws + '?room=' + first.room); } catch (e) { return end(0); }
-    ws.onopen = () => ws.send(JSON.stringify({ ...first, name: ui.name, tag, back: drop ? { ...drop, at: undefined, away: Date.now() - drop.at } : undefined }));
-    ws.onclose = e => end(e.code || 0);
-    ws.onmessage = ev => {
-      relayLast = Date.now(); kb += size(ev.data); n++;
-      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-      if (m.op === 'hb') try { ws.send('{"op":"p"}'); } catch (e) {} // отвечаем на пульс: сервер видит, что вкладка жива
+    const ask = (k, j) => { k.q = k.q || now(); put(k, j); }; // ждём от запасного ответа: не ответит, заменим
+    const again = l => { const at = now(); for (const p of pend) { p.x = at; for (const k of l) ask(k, p.j); } };
+    const push = o => {
+      if (!line) { if (done || !ok || main.ws.readyState !== 1) throw new Error('offline'); return main.ws.send(JSON.stringify(o)); }
+      if (done) throw new Error('offline');
+      const at = now(), n = ++tx, j = JSON.stringify({ ...o, n }), slow = main.dead || main.wait && at - main.wait > rto();
+      pend.push({ n, j, at, x: slow ? at : 0 }); put(main, j); main.wait = main.wait || at;
+      if (slow) for (const k of others()) ask(k, j);
+    };
+    const acked = (k, a) => {
+      const p = pend.find(p => p.n === a); if (p && !p.x) rtt += (now() - p.at - rtt) / 4;
+      pend = pend.filter(p => p.n > a); k.wait = pend.length ? now() : 0;
+    };
+    const swap = k => {
+      const old = main; main = k; put(k, JSON.stringify({ op: 'use', was: about(old, old.dead || 4011) })); again([k]); k.wait = pend.length ? now() : 0;
+      shut(old); spareAt = now() + 1000; for (const s of others()) ask(s, '{"op":"q"}');
+    };
+    const lost = (k, code) => { // закрылось одно соединение
+      if (done) return; socks.delete(k); clearTimeout(k.to);
+      if (!line || code >= 4000 && code < 4011) return end(code || 0);
+      if (!k.on) { fails++; spareAt = now() + Math.min(60000, 2500 * 2 ** fails); if (main.dead && !others().length && fails > 1) return end(main.dead); }
+      if (k === main) { main.dead = code || 1006; fails = 0; const s = others()[0]; if (s) swap(s); }
+      if (main.dead && !fresh().length) fails ? setTimeout(() => { if (!done && main.dead && !fresh().length) open(); }, 500) : open();
+    };
+    const open = () => {
+      const k = { at: now(), seen: now(), b: 0, n: 0, wait: 0, on: false, dead: 0 };
+      try { k.ws = new WebSocket(url); } catch (e) { if (!main) end(0); else { fails++; spareAt = now() + 10000; } return; }
+      socks.add(k);
+      if (!main) { main = k; k.ws.onopen = () => k.ws.send(JSON.stringify({ ...first, v: 3, name: ui.name, tag, back: drop ? { ...drop, at: undefined, away: now() - drop.at } : undefined })); }
+      else { k.ws.onopen = () => put(k, JSON.stringify({ op: 'line', line })); k.to = setTimeout(() => { if (!k.on && !done) { shut(k); lost(k, 0); } }, 6000); }
+      k.ws.onclose = e => lost(k, e.code);
+      k.ws.onmessage = ev => hear(k, ev.data);
+    };
+    const hear = (k, data) => {
+      if (done) return;
+      relayLast = k.seen = now(); k.q = 0; k.b += size(data); k.n++;
+      let m; try { m = JSON.parse(data); } catch (e) { return; }
+      if (m.op === 'hb') { put(k, '{"op":"p"}'); if (m.deaf && k !== main && k.on) swap(k); } // отвечаем на пульс: сервер видит, что вкладка жива
+      else if (m.op === 'a') return acked(k, m.a);
+      else if (m.op === 'noline') return end(4010);
+      else if (m.op === 'line') {
+        k.on = true; fails = 0; clearTimeout(k.to); acked(k, m.a);
+        if (main.dead) swap(k); // основное пока только молчит: новое ждёт рядом, решит часовой ниже
+        else { for (const s of others()) if (s !== k) shut(s); if (pend.length && now() - pend[0].at > rto()) again([k]); }
+        return;
+      }
+      if (!line || !Number.isInteger(m.n)) return take(m, k);
+      if (m.n > got) hold.set(m.n, m);
+      while (!done && hold.has(got + 1)) { const x = hold.get(++got); hold.delete(got); take(x, k); }
+      put(k, '{"op":"a","a":' + got + '}');
+    };
+    const take = (m, k) => {
       if (m.op === 'mic') return Mic.gotKey(m.key);
       if (m.op === 'full') return Mic.spend();
-      if (m.op === 'ok') { ok = true; t0 = Date.now(); drop = null; Mic.srv = !!m.mic; onOk(m, o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); else throw new Error('offline'); }); }
+      if (m.op === 'ok') { ok = k.on = true; k.at = now(); drop = null; Mic.srv = !!m.mic; line = m.line || ''; spareAt = now() + 1500; onOk(m, push); }
       else if (REFUSED[m.op]) end(REFUSED[m.op]);
       else onMsg(m);
     };
+    const openT = setTimeout(() => { if (!ok) end(0); }, first.back ? 5000 : 10000), join = first.op === 'join';
+    const watch = setInterval(() => {
+      if (!ok) return;
+      const at = now(), quiet = at - relayLast, mute = at - main.seen;
+      if (quiet > (join ? line ? 7000 : QUIET : 12000)) return end(4011); // не слышно ничего и нигде: начинаем сначала
+      if (!line) return;
+      const s = others(), h = pend[0]; let need = false;
+      for (const k of s) if (at - k.seen > 30000 || k.q && at - k.q > 2500) shut(k); // пульс по запасному раз в 20 секунд
+      if (h && !h.x && at - h.at > rto()) s.length ? again(s) : need = true;
+      if (h && h.x && at - h.x > 1000) need = true;
+      if (mute > 3000) {
+        if (!s.length) need = true;
+        else if (!asked) { asked = at; for (const k of s) ask(k, '{"op":"q"}'); }
+        else if (!s.some(k => k.seen > asked) && at - asked > 1000) need = true;
+      } else asked = 0;
+      const live = s.find(k => at - k.seen < 2000);
+      if (live && (mute > SWAP || main.wait && at - main.wait > SWAP)) { asked = 0; return swap(live); }
+      const f = fresh();
+      if (need ? !f.length || f.length < 2 && at - f[0].at > 2500 : !others().length && !f.length && at > spareAt) open();
+    }, 200);
+    const face = relayWs = {
+      get readyState() { return done ? 3 : ok ? 1 : 0; }, send: j => push(JSON.parse(j)), close() { end(1000, true); },
+      wake() { if (!line || now() - relayLast > 7000) end(4011); else if (!fresh().length) open(); },
+    };
+    open();
   });
 }
 
@@ -1913,7 +1990,7 @@ async function hostRelay(alive, goLive, isLive) {
         let l = links[m.c];
         if (!l) { const c = m.c, to = msg => out({ op: 'm', c, d: msg }); to.relay = true; l = links[c] = makeLink(to); }
         linkData(l, m.d);
-      } else if (m.op === 'out') { const l = links[m.c]; delete links[m.c]; if (l) linkClose(l); }
+      } else if (m.op === 'out') { const l = links[m.c]; delete links[m.c]; if (l) linkClose(l, false, m.ago); }
       else if (m.op === 'hb') checkDeadline(); // во вкладке на заднем плане таймеры спят, а сообщения приходят
     });
     if (!alive()) return;
@@ -2034,7 +2111,7 @@ async function joinRelay(code, alive) {
   }, m => {
     if (!alive()) return;
     if (m.op === 'm') { got = true; handleFromHost(m.d); }
-    else if (m.op === 'host') { if (m.on) { if (clientSend) clientSend(hello()); } else lostBanner('host'); }
+    else if (m.op === 'host') { if (m.on) { recheck = true; if (clientSend) clientSend(hello()); } else lostBanner('host'); }
   });
   return r.code === 4006 ? 'closed' : got ? 'joined' : r.code === 4005 ? 'noroom' : r.code === 4004 ? 'full' : 'fail';
 }
